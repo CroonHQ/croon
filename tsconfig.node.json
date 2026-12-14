@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["node"],
+    "strict": true,
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "verbatimModuleSyntax": true,
+    "noUncheckedIndexedAccess": true
+  },
+  "include": [
+    "vite.config.ts",
+    "panel/module-preset.ts",
+    "panel/bundled-modules.ts",
+    "kit/build.ts",
+    "kit/build.test.ts",
+    "kit/src/**/*.ts",
+    "playwright.config.ts",
+    "eslint.config.js",
+    "tests/e2e/**/*.ts",
+    "tests/fixtures/**/*.ts"
+  ]
+}

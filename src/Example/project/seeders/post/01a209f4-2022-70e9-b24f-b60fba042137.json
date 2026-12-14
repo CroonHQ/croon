@@ -1,0 +1,53 @@
+{
+  "id": "01a209f4-2022-70e9-b24f-b60fba042137",
+  "modelId": "m_snyjfxvvt12o",
+  "status": "draft",
+  "locales": null,
+  "position": 3072,
+  "sample": true,
+  "values": {
+    "f_peqy7o8nxzoi": {
+      "en": "This post is a draft",
+      "ca": "Aquesta entrada és un esborrany",
+      "es": "Esta entrada es un borrador",
+      "fr": "Cet article est un brouillon",
+      "de": "Dieser Beitrag ist ein Entwurf",
+      "it": "Questo articolo è una bozza",
+      "pt": "Este artigo é um rascunho"
+    },
+    "f_vsxbitpf3eec": "this-post-is-a-draft",
+    "f_ktb1cupjd29i": "2026-11-16",
+    "f_76ygs03qbroh": "01a209f4-1f1b-7082-bdc5-64a23622cc5b",
+    "f_77cc2bjaoxo6": ["guide"],
+    "f_tcnded54e17i": {
+      "en": "Drafts are saved but not published. Press Publish to see its status change.",
+      "ca": "Els esborranys es desen però no es publiquen. Prem Publish per veure com canvia l'estat.",
+      "es": "Los borradores se guardan pero no se publican. Pulsa Publish para ver cómo cambia el estado.",
+      "fr": "Les brouillons sont enregistrés mais pas publiés. Cliquez sur Publish pour voir le statut de celui-ci changer.",
+      "de": "Entwürfe werden gespeichert, aber nicht veröffentlicht. Klicke auf Publish, um zu sehen, wie sich der Status ändert.",
+      "it": "Le bozze vengono salvate ma non pubblicate. Premi Publish per vedere lo stato cambiare.",
+      "pt": "Os rascunhos são guardados mas não publicados. Prima Publish para ver o estado mudar."
+    },
+    "f_soy21f5lq3du": "01a209f4-1fba-75a8-af0b-05f5eef01b70"
+  },
+  "assets": [
+    {
+      "id": "01a209f4-1fba-75a8-af0b-05f5eef01b70",
+      "file": "assets/01a209f4-1fba-75a8-af0b-05f5eef01b70/sample-3x2-3.png",
+      "name": "sample-3x2-3.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "01a209f4-1f1b-7082-bdc5-64a23622cc5b",
+  "modelId": "m_fzd7dxz1u13e",
+  "status": "published",
+  "locales": null,
+  "position": 3072,
+  "sample": true,
+  "values": {
+    "f_iu5ocqdalynx": "Mei Tanaka",
+    "f_9kat3rn1s4pl": "developer",
+    "f_3irwpsvf6zdt": "01a209f4-1f0c-77d0-8f39-9983b1a29f4d",
+    "f_v8059ahu9qyx": "mei@example.com",
+    "f_qw4nocdg4dqu": {
+      "en": "Mei builds the websites. Her portrait suggests a 3:4 shape; the focal point decides the crop.",
+      "ca": "La Mei construeix els webs. El seu retrat suggereix una proporció 3:4; el punt focal decideix el retall.",
+      "es": "Mei construye los sitios web. Su retrato sugiere una proporción 3:4; el punto focal decide el recorte.",
+      "fr": "Mei développe les sites. Son portrait suggère un format 3:4 ; le point focal décide du recadrage.",
+      "de": "Mei baut die Websites. Ihr Porträt schlägt das Format 3:4 vor; der Fokuspunkt bestimmt den Ausschnitt.",
+      "it": "Mei sviluppa i siti web. Il suo ritratto suggerisce un formato 3:4; il punto focale decide il ritaglio.",
+      "pt": "A Mei constrói os sites. O seu retrato sugere um formato 3:4; o ponto focal decide o recorte."
+    }
+  },
+  "assets": [
+    {
+      "id": "01a209f4-1f0c-77d0-8f39-9983b1a29f4d",
+      "file": "assets/01a209f4-1f0c-77d0-8f39-9983b1a29f4d/sample-3x4-3.png",
+      "name": "sample-3x4-3.png",
+      "alt": {
+        "en": "Placeholder portrait",
+        "ca": "Retrat de mostra",
+        "es": "Retrato de muestra",
+        "fr": "Portrait provisoire",
+        "de": "Platzhalter-Porträt",
+        "it": "Ritratto di esempio",
+        "pt": "Retrato de exemplo"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

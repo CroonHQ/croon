@@ -1,0 +1,346 @@
+{
+  "id": "m_0ogobazqipdc",
+  "apiKey": "project",
+  "kind": "collection",
+  "label": "Projects",
+  "description": "The studio's work: relations, media, rich text, and SEO, arranged in tabs.",
+  "publicRead": true,
+  "titleField": "f_h4mfr7zr2bwv",
+  "previewImageField": "f_05l92g3nbeqk",
+  "fields": [
+    {
+      "id": "f_h4mfr7zr2bwv",
+      "apiKey": "title",
+      "type": "text",
+      "label": "Title",
+      "required": true,
+      "localized": true,
+      "default": null,
+      "settings": {},
+      "validations": {
+        "length": {
+          "max": 120
+        }
+      },
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_c21difj2og67",
+      "apiKey": "slug",
+      "type": "slug",
+      "label": "Slug",
+      "required": true,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "source": "f_h4mfr7zr2bwv"
+      },
+      "validations": {
+        "unique": true
+      },
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 100,
+        "prefix": "work/"
+      }
+    },
+    {
+      "id": "f_o4wr6xkzs96r",
+      "apiKey": "summary",
+      "type": "longText",
+      "label": "Summary",
+      "required": false,
+      "localized": true,
+      "default": null,
+      "settings": {
+        "format": "plain"
+      },
+      "validations": {
+        "length": {
+          "max": 300
+        }
+      },
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "textarea",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_hvosflx5wzkq",
+      "apiKey": "description",
+      "type": "longText",
+      "label": "Description",
+      "required": false,
+      "localized": true,
+      "default": null,
+      "settings": {
+        "format": "html",
+        "toolbar": [
+          "bold",
+          "italic",
+          "link",
+          "heading2",
+          "heading3",
+          "bulletList",
+          "numberedList",
+          "blockquote"
+        ]
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "wysiwyg",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_05l92g3nbeqk",
+      "apiKey": "cover",
+      "type": "media",
+      "label": "Cover",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "kinds": ["image"],
+        "aspectRatio": "16:9"
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "library",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_xk0g759y1dyt",
+      "apiKey": "gallery",
+      "type": "gallery",
+      "label": "Gallery",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "kinds": ["image"],
+        "aspectRatio": "3:2"
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "library",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_qubc0a2g65n2",
+      "apiKey": "client",
+      "type": "relation",
+      "label": "Client",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "models": ["m_31lkhwft9tjz"]
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "picker",
+        "width": 50
+      }
+    },
+    {
+      "id": "f_uvebpafcxexf",
+      "apiKey": "year",
+      "type": "number",
+      "label": "Year",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "integer": true
+      },
+      "validations": {
+        "range": {
+          "min": 2000,
+          "max": 2100
+        }
+      },
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 25
+      }
+    },
+    {
+      "id": "f_ou57yqi86m85",
+      "apiKey": "featured",
+      "type": "boolean",
+      "label": "Featured",
+      "required": false,
+      "localized": false,
+      "default": false,
+      "settings": {},
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "switch",
+        "width": 25
+      }
+    },
+    {
+      "id": "f_xfcgtsm2kxe5",
+      "apiKey": "services",
+      "type": "relations",
+      "label": "Services",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "models": ["m_fgstin5crc72"]
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "picker",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_uik7hvfn6pth",
+      "apiKey": "team",
+      "type": "relations",
+      "label": "Team",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "models": ["m_fzd7dxz1u13e"]
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "picker",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_03l083bqyo3j",
+      "apiKey": "brandColor",
+      "type": "color",
+      "label": "Brand colour",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "alpha": false
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "picker",
+        "width": 50
+      }
+    },
+    {
+      "id": "f_12a6bwa50mva",
+      "apiKey": "liveUrl",
+      "type": "url",
+      "label": "Live address",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {},
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 50
+      }
+    },
+    {
+      "id": "f_mtbz0x5pwpmt",
+      "apiKey": "seo",
+      "type": "seo",
+      "label": "SEO",
+      "required": false,
+      "localized": true,
+      "default": null,
+      "settings": {
+        "titleLimit": 70,
+        "descriptionLimit": 160
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "seo",
+        "width": 100
+      }
+    }
+  ],
+  "layout": [
+    "f_h4mfr7zr2bwv",
+    "f_c21difj2og67",
+    {
+      "id": "s_ypodjiairzh8",
+      "kind": "tab",
+      "label": "Content",
+      "items": ["f_o4wr6xkzs96r", "f_hvosflx5wzkq", "f_05l92g3nbeqk", "f_xk0g759y1dyt"]
+    },
+    {
+      "id": "s_slt8s00xx3zj",
+      "kind": "tab",
+      "label": "Details",
+      "items": [
+        "f_qubc0a2g65n2",
+        "f_uvebpafcxexf",
+        "f_ou57yqi86m85",
+        "f_xfcgtsm2kxe5",
+        "f_uik7hvfn6pth",
+        "f_03l083bqyo3j",
+        "f_12a6bwa50mva"
+      ]
+    },
+    {
+      "id": "s_0wjlonoti0ms",
+      "kind": "tab",
+      "label": "SEO",
+      "items": ["f_mtbz0x5pwpmt"]
+    }
+  ],
+  "listColumns": {
+    "fields": ["f_qubc0a2g65n2", "f_uvebpafcxexf", "f_ou57yqi86m85"],
+    "languages": true,
+    "status": true,
+    "updated": false
+  },
+  "defaultOrder": {
+    "by": "f_uvebpafcxexf",
+    "direction": "desc"
+  },
+  "seoFallbacks": {
+    "title": "f_h4mfr7zr2bwv",
+    "description": "f_o4wr6xkzs96r",
+    "image": "f_05l92g3nbeqk"
+  }
+}

@@ -1,0 +1,51 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Writes the single-file installer that ships beside a release: a copy of
+ * web-installer/install.php with the release feed, the trusted public
+ * keys, and the minimum PHP version of the release it installs, read from
+ * that release's own code through its autoloader.
+ *
+ * Usage: bin/build-web-installer <install.php source> <package-folder> <output-file>
+ */
+
+declare(strict_types=1);
+
+[, $source, $package, $output] = $argv + [1 => '', 2 => '', 3 => ''];
+
+if ($source === '' || $package === '' || $output === '') {
+    fwrite(STDERR, "Usage: bin/build-web-installer <install.php source> <package-folder> <output-file>\n");
+    exit(2);
+}
+
+$describe = 'require $argv[1]; echo json_encode([Croon\Update\ReleaseFeed::DEFAULT_URL, Croon\Update\ReleaseKeys::PUBLIC_KEYS, Croon\Install\Requirements::MINIMUM_PHP]);';
+$described = json_decode((string) shell_exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($describe) . ' ' . escapeshellarg($package . '/vendor/autoload.php')), true);
+$code = @file_get_contents($source);
+
+if (! is_array($described) || ! is_string($described[0] ?? null) || ! is_array($described[1] ?? null) || ! is_string($described[2] ?? null) || ! is_string($code)) {
+    fwrite(STDERR, "Error: could not read the installer or the package's settings.\n");
+    exit(1);
+}
+
+$values = [
+    'FEED_URL' => var_export($described[0], true),
+    'PUBLIC_KEYS' => '[' . implode(', ', array_map(static fn(mixed $key): string => var_export((string) (is_string($key) ? $key : ''), true), $described[1])) . ']',
+    'MINIMUM_PHP' => var_export($described[2], true),
+];
+
+foreach ($values as $name => $value) {
+    $code = preg_replace('/^const ' . $name . ' = .*;$/m', 'const ' . $name . ' = ' . $value . ';', $code, 1, $count);
+
+    if (! is_string($code) || $count !== 1) {
+        fwrite(STDERR, "Error: the installer has no {$name} line to fill in.\n");
+        exit(1);
+    }
+}
+
+if (file_put_contents($output, $code) === false) {
+    fwrite(STDERR, "Error: could not write {$output}.\n");
+    exit(1);
+}
+
+printf("%s: installs from %s, %d trusted key(s)\n", basename($output), $described[0], count(array_filter($described[1], static fn(mixed $key): bool => is_string($key) && strlen((string) base64_decode($key, true)) === 32)));

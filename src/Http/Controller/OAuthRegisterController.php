@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Croon\Http\Controller;
+
+use Croon\Container;
+use Croon\Http\Controller;
+use Croon\Http\HttpError;
+use Croon\OAuth\OAuthClients;
+use JsonException;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * `POST /api/oauth/register`: dynamic client registration (RFC 7591),
+ * for agents that cannot name a metadata document as their ID. Anyone
+ * may register, as the protocol means it: a client gets an ID and
+ * nothing else, no secret and no access, and still needs a person to
+ * sign in and agree. Only public clients are registered, with the
+ * addresses they may be sent back to.
+ */
+final readonly class OAuthRegisterController implements Controller
+{
+    public function __construct(private Container $container) {}
+
+    public function __invoke(Request $request): Response
+    {
+        if (! $this->container->installed()) {
+            throw new HttpError(Response::HTTP_SERVICE_UNAVAILABLE, 'Croon is not installed yet.');
+        }
+
+        try {
+            $metadata = json_decode($request->getContent(), true, 16, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            $metadata = null;
+        }
+
+        if (! is_array($metadata) || OAuthClients::errors($metadata) !== []) {
+            $invalid = is_array($metadata) && isset(OAuthClients::errors($metadata)['redirect_uris']) ? 'invalid_redirect_uri' : 'invalid_client_metadata';
+
+            return self::answer(['error' => $invalid, 'error_description' => 'A client needs a client_name of one line and up to ten redirect_uris, HTTPS or on this machine.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $client = $this->container->oauthClients()->register(
+            is_string($metadata['client_name'] ?? null) ? $metadata['client_name'] : '',
+            array_values(array_filter((array) ($metadata['redirect_uris'] ?? []), is_string(...))),
+            $this->container->clock->now(),
+        );
+
+        return self::answer([
+            'client_id' => $client->clientId,
+            'client_name' => $client->name,
+            'redirect_uris' => $client->redirectUris,
+            'token_endpoint_auth_method' => 'none',
+            'grant_types' => ['authorization_code', 'refresh_token'],
+            'response_types' => ['code'],
+        ], Response::HTTP_CREATED);
+    }
+
+    /**
+     * @param  array<string, mixed>  $body
+     */
+    private static function answer(array $body, int $status): JsonResponse
+    {
+        return (new JsonResponse($body, $status, ['Cache-Control' => 'no-store']))
+            ->setEncodingOptions(JsonResponse::DEFAULT_ENCODING_OPTIONS | JSON_UNESCAPED_SLASHES);
+    }
+}

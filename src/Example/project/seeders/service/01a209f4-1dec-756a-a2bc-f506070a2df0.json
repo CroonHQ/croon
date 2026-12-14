@@ -1,0 +1,32 @@
+{
+  "id": "01a209f4-1dec-756a-a2bc-f506070a2df0",
+  "modelId": "m_fgstin5crc72",
+  "status": "published",
+  "locales": null,
+  "position": 3072,
+  "sample": true,
+  "values": {
+    "f_h9962trobbgh": {
+      "en": "Illustration",
+      "ca": "Il·lustració",
+      "es": "Ilustración",
+      "fr": "Illustration",
+      "de": "Illustration",
+      "it": "Illustrazione",
+      "pt": "Ilustração"
+    },
+    "f_tcz3u12oe7ew": "illustration",
+    "f_szpd2vogeks4": {
+      "en": "The price is a number field with a range: it refuses anything below zero.",
+      "ca": "El preu és un camp numèric amb un rang: no accepta res per sota de zero.",
+      "es": "El precio es un campo numérico con un rango: no acepta nada por debajo de cero.",
+      "fr": "Le prix est un champ numérique avec une plage : il refuse toute valeur négative.",
+      "de": "Der Preis ist ein Zahlenfeld mit Bereich: Werte unter null werden abgelehnt.",
+      "it": "Il prezzo è un campo numerico con un intervallo: non accetta valori sotto zero.",
+      "pt": "O preço é um campo numérico com um intervalo: recusa valores abaixo de zero."
+    },
+    "f_l6oomf45ainp": 1200,
+    "f_jcnwz09uvty0": "#15803d"
+  },
+  "assets": []
+}

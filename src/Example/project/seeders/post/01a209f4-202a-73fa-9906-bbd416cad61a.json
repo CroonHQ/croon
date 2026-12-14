@@ -1,0 +1,53 @@
+{
+  "id": "01a209f4-202a-73fa-9906-bbd416cad61a",
+  "modelId": "m_snyjfxvvt12o",
+  "status": "draft",
+  "locales": null,
+  "position": 4096,
+  "sample": true,
+  "values": {
+    "f_peqy7o8nxzoi": {
+      "en": "This post is scheduled",
+      "ca": "Aquesta entrada està programada",
+      "es": "Esta entrada está programada",
+      "fr": "Cet article est programmé",
+      "de": "Dieser Beitrag ist geplant",
+      "it": "Questo articolo è programmato",
+      "pt": "Este artigo está agendado"
+    },
+    "f_vsxbitpf3eec": "this-post-is-scheduled",
+    "f_ktb1cupjd29i": "2026-11-23",
+    "f_76ygs03qbroh": "01a209f4-1eb2-7040-ab2c-f73c251cc460",
+    "f_77cc2bjaoxo6": ["news"],
+    "f_tcnded54e17i": {
+      "en": "It publishes itself a week after the installation, with no cron job to set up.",
+      "ca": "Es publica sola una setmana després de la instal·lació, sense cap tasca cron per configurar.",
+      "es": "Se publica sola una semana después de la instalación, sin ninguna tarea cron que configurar.",
+      "fr": "Il se publie tout seul une semaine après l'installation, sans tâche cron à configurer.",
+      "de": "Er veröffentlicht sich eine Woche nach der Installation von selbst, ganz ohne Cronjob.",
+      "it": "Si pubblica da solo una settimana dopo l'installazione, senza cron da configurare.",
+      "pt": "Publica-se sozinho uma semana depois da instalação, sem tarefas cron para configurar."
+    },
+    "f_soy21f5lq3du": "01a209f4-1f50-77e5-9b7c-2a2abf51dafd"
+  },
+  "assets": [
+    {
+      "id": "01a209f4-1f50-77e5-9b7c-2a2abf51dafd",
+      "file": "assets/01a209f4-1f50-77e5-9b7c-2a2abf51dafd/sample-3x2-1.png",
+      "name": "sample-3x2-1.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

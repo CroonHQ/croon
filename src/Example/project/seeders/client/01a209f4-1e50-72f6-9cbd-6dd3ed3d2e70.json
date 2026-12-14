@@ -1,0 +1,34 @@
+{
+  "id": "01a209f4-1e50-72f6-9cbd-6dd3ed3d2e70",
+  "modelId": "m_31lkhwft9tjz",
+  "status": "published",
+  "locales": null,
+  "position": 2048,
+  "sample": true,
+  "values": {
+    "f_l719u28lasnr": "Linden Museum",
+    "f_m52pibgdid9t": "01a209f4-1e42-720c-9084-60e04392397b",
+    "f_rrca3yo9rd9t": "https://example.com/linden-museum",
+    "f_8mr4t1ozpne1": "culture"
+  },
+  "assets": [
+    {
+      "id": "01a209f4-1e42-720c-9084-60e04392397b",
+      "file": "assets/01a209f4-1e42-720c-9084-60e04392397b/sample-1x1-2.png",
+      "name": "sample-1x1-2.png",
+      "alt": {
+        "en": "Placeholder logo",
+        "ca": "Logotip de mostra",
+        "es": "Logotipo de muestra",
+        "fr": "Logo provisoire",
+        "de": "Platzhalter-Logo",
+        "it": "Logo di esempio",
+        "pt": "Logótipo de exemplo"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

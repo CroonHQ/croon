@@ -1,0 +1,427 @@
+{
+  "id": "01a209f4-203e-728e-9611-345fa99120bd",
+  "modelId": "m_bx6op8hadli2",
+  "status": "published",
+  "locales": null,
+  "position": 1024,
+  "sample": true,
+  "values": {
+    "f_xllus6liguxi": {
+      "en": "Home",
+      "ca": "Inici",
+      "es": "Inicio",
+      "fr": "Accueil",
+      "de": "Startseite",
+      "it": "Home",
+      "pt": "Início"
+    },
+    "f_4ax3k2g4cc9g": "home",
+    "f_825xmp29unww": {
+      "en": [
+        {
+          "id": "01a209f4-203a-7432-b70e-354ff216ec13",
+          "type": "m_o06o3kbr6lhj",
+          "values": {
+            "f_48o3voax8j6w": "A small studio with a big toolbox",
+            "f_oibhf3wf1lqs": "This page is built from blocks: a hero, a text, a gallery, and a quote. Drag them to reorder.",
+            "f_4guj1zxy6cx8": "01a209f4-1f31-7424-8fdc-fd937186ad43",
+            "f_rm6so57dbaiw": "See the project",
+            "f_uo8j28gthaqm": {
+              "type": "record",
+              "value": "01a209f4-1f83-756b-9b4e-ae96f031152c"
+            }
+          }
+        },
+        {
+          "id": "01a209f4-203a-7433-817f-110d1ab03b57",
+          "type": "m_ukxhxzdmmxvn",
+          "values": {
+            "f_4lc74ftz8jw3": "<p>Each block is a model of its own, made in Schema › Blocks, and a page uses them in any order.</p>"
+          }
+        },
+        {
+          "id": "01a209f4-203a-7434-9983-4928208fe179",
+          "type": "m_oqgz1ak4yayf",
+          "values": {
+            "f_s8fsk78ju0mm": [
+              "01a209f4-1f50-77e5-9b7c-2a2abf51dafd",
+              "01a209f4-1f70-753a-a311-7c70753cfc9b",
+              "01a209f4-1fba-75a8-af0b-05f5eef01b70"
+            ],
+            "f_6eb85ey9bsld": "A gallery holds several images of the media library. These are drawn by Croon."
+          }
+        },
+        {
+          "id": "01a209f4-203a-7435-ae2a-5ef3cf0f62a5",
+          "type": "m_9x1lfuqvcsu0",
+          "values": {
+            "f_zfauuamuqb0s": "A block field is translated as a whole: each language has its own list of blocks.",
+            "f_2ijxid8zsxra": "Croon"
+          }
+        }
+      ],
+      "ca": [
+        {
+          "id": "01a209f4-203a-7436-82f2-d9095151024c",
+          "type": "m_o06o3kbr6lhj",
+          "values": {
+            "f_48o3voax8j6w": "Un estudi petit amb moltes eines",
+            "f_oibhf3wf1lqs": "Aquesta pàgina està feta amb blocs: un hero, un text, una galeria i una cita. Arrossega'ls per reordenar-los.",
+            "f_4guj1zxy6cx8": "01a209f4-1f31-7424-8fdc-fd937186ad43",
+            "f_rm6so57dbaiw": "Mira el projecte",
+            "f_uo8j28gthaqm": {
+              "type": "record",
+              "value": "01a209f4-1f83-756b-9b4e-ae96f031152c"
+            }
+          }
+        },
+        {
+          "id": "01a209f4-203a-7437-b770-4cd59eeae7ac",
+          "type": "m_ukxhxzdmmxvn",
+          "values": {
+            "f_4lc74ftz8jw3": "<p>Cada bloc és un model propi, fet a Schema › Blocks, i una pàgina els fa servir en qualsevol ordre.</p>"
+          }
+        },
+        {
+          "id": "01a209f4-203a-7438-b67b-1949b96a9ea6",
+          "type": "m_oqgz1ak4yayf",
+          "values": {
+            "f_s8fsk78ju0mm": [
+              "01a209f4-1f50-77e5-9b7c-2a2abf51dafd",
+              "01a209f4-1f70-753a-a311-7c70753cfc9b",
+              "01a209f4-1fba-75a8-af0b-05f5eef01b70"
+            ],
+            "f_6eb85ey9bsld": "Una galeria conté diverses imatges de la biblioteca de mèdia. Aquestes les dibuixa Croon."
+          }
+        },
+        {
+          "id": "01a209f4-203a-7439-b560-75e547d6dc0b",
+          "type": "m_9x1lfuqvcsu0",
+          "values": {
+            "f_zfauuamuqb0s": "Un camp de blocs es tradueix sencer: cada idioma té la seva llista de blocs.",
+            "f_2ijxid8zsxra": "Croon"
+          }
+        }
+      ],
+      "es": [
+        {
+          "id": "01a209f4-203b-751e-a9e2-1f819353f82b",
+          "type": "m_o06o3kbr6lhj",
+          "values": {
+            "f_48o3voax8j6w": "Un estudio pequeño con muchas herramientas",
+            "f_oibhf3wf1lqs": "Esta página está hecha con bloques: un hero, un texto, una galería y una cita. Arrástralos para reordenarlos.",
+            "f_4guj1zxy6cx8": "01a209f4-1f31-7424-8fdc-fd937186ad43",
+            "f_rm6so57dbaiw": "Mira el proyecto",
+            "f_uo8j28gthaqm": {
+              "type": "record",
+              "value": "01a209f4-1f83-756b-9b4e-ae96f031152c"
+            }
+          }
+        },
+        {
+          "id": "01a209f4-203b-751f-ae45-f2fce48767e3",
+          "type": "m_ukxhxzdmmxvn",
+          "values": {
+            "f_4lc74ftz8jw3": "<p>Cada bloque es un modelo propio, hecho en Schema › Blocks, y una página los usa en cualquier orden.</p>"
+          }
+        },
+        {
+          "id": "01a209f4-203b-7520-b498-d44a2de74aa2",
+          "type": "m_oqgz1ak4yayf",
+          "values": {
+            "f_s8fsk78ju0mm": [
+              "01a209f4-1f50-77e5-9b7c-2a2abf51dafd",
+              "01a209f4-1f70-753a-a311-7c70753cfc9b",
+              "01a209f4-1fba-75a8-af0b-05f5eef01b70"
+            ],
+            "f_6eb85ey9bsld": "Una galería contiene varias imágenes de la biblioteca de medios. Estas las dibuja Croon."
+          }
+        },
+        {
+          "id": "01a209f4-203b-7521-8e11-14ca7dc7e9dd",
+          "type": "m_9x1lfuqvcsu0",
+          "values": {
+            "f_zfauuamuqb0s": "Un campo de bloques se traduce entero: cada idioma tiene su lista de bloques.",
+            "f_2ijxid8zsxra": "Croon"
+          }
+        }
+      ],
+      "fr": [
+        {
+          "id": "01a209f4-203b-7522-83fd-12db0674ca02",
+          "type": "m_o06o3kbr6lhj",
+          "values": {
+            "f_48o3voax8j6w": "Un petit studio bien outillé",
+            "f_oibhf3wf1lqs": "Cette page est faite de blocs : un hero, un texte, une galerie et une citation. Faites-les glisser pour les réordonner.",
+            "f_4guj1zxy6cx8": "01a209f4-1f31-7424-8fdc-fd937186ad43",
+            "f_rm6so57dbaiw": "Voir le projet",
+            "f_uo8j28gthaqm": {
+              "type": "record",
+              "value": "01a209f4-1f83-756b-9b4e-ae96f031152c"
+            }
+          }
+        },
+        {
+          "id": "01a209f4-203b-7523-b4da-761b459e99c9",
+          "type": "m_ukxhxzdmmxvn",
+          "values": {
+            "f_4lc74ftz8jw3": "<p>Chaque bloc est un modèle à part, créé dans Schema › Blocks, et une page les utilise dans n'importe quel ordre.</p>"
+          }
+        },
+        {
+          "id": "01a209f4-203b-7524-a89d-331f4e435d69",
+          "type": "m_oqgz1ak4yayf",
+          "values": {
+            "f_s8fsk78ju0mm": [
+              "01a209f4-1f50-77e5-9b7c-2a2abf51dafd",
+              "01a209f4-1f70-753a-a311-7c70753cfc9b",
+              "01a209f4-1fba-75a8-af0b-05f5eef01b70"
+            ],
+            "f_6eb85ey9bsld": "Une galerie contient plusieurs images de la médiathèque. Celles-ci sont dessinées par Croon."
+          }
+        },
+        {
+          "id": "01a209f4-203b-7525-820f-dcde2f11c10e",
+          "type": "m_9x1lfuqvcsu0",
+          "values": {
+            "f_zfauuamuqb0s": "Un champ de blocs est traduit en entier : chaque langue a sa propre liste de blocs.",
+            "f_2ijxid8zsxra": "Croon"
+          }
+        }
+      ],
+      "de": [
+        {
+          "id": "01a209f4-203b-7526-9f2f-b4469cf420c4",
+          "type": "m_o06o3kbr6lhj",
+          "values": {
+            "f_48o3voax8j6w": "Ein kleines Studio mit großem Werkzeugkasten",
+            "f_oibhf3wf1lqs": "Diese Seite besteht aus Blöcken: Hero, Text, Galerie und Zitat. Ziehe sie, um sie neu anzuordnen.",
+            "f_4guj1zxy6cx8": "01a209f4-1f31-7424-8fdc-fd937186ad43",
+            "f_rm6so57dbaiw": "Zum Projekt",
+            "f_uo8j28gthaqm": {
+              "type": "record",
+              "value": "01a209f4-1f83-756b-9b4e-ae96f031152c"
+            }
+          }
+        },
+        {
+          "id": "01a209f4-203b-7527-8977-c74d2d70dca2",
+          "type": "m_ukxhxzdmmxvn",
+          "values": {
+            "f_4lc74ftz8jw3": "<p>Jeder Block ist ein eigenes Modell aus Schema › Blocks, und eine Seite nutzt sie in beliebiger Reihenfolge.</p>"
+          }
+        },
+        {
+          "id": "01a209f4-203b-7528-ab59-876777fdcdbf",
+          "type": "m_oqgz1ak4yayf",
+          "values": {
+            "f_s8fsk78ju0mm": [
+              "01a209f4-1f50-77e5-9b7c-2a2abf51dafd",
+              "01a209f4-1f70-753a-a311-7c70753cfc9b",
+              "01a209f4-1fba-75a8-af0b-05f5eef01b70"
+            ],
+            "f_6eb85ey9bsld": "Eine Galerie enthält mehrere Bilder der Mediathek. Diese hier zeichnet Croon."
+          }
+        },
+        {
+          "id": "01a209f4-203b-7529-85bc-6ec3a0000cbb",
+          "type": "m_9x1lfuqvcsu0",
+          "values": {
+            "f_zfauuamuqb0s": "Ein Blockfeld wird als Ganzes übersetzt: Jede Sprache hat ihre eigene Blockliste.",
+            "f_2ijxid8zsxra": "Croon"
+          }
+        }
+      ],
+      "it": [
+        {
+          "id": "01a209f4-203b-752a-a28b-7059ddbb14a8",
+          "type": "m_o06o3kbr6lhj",
+          "values": {
+            "f_48o3voax8j6w": "Un piccolo studio con molti strumenti",
+            "f_oibhf3wf1lqs": "Questa pagina è fatta di blocchi: un hero, un testo, una galleria e una citazione. Trascinali per riordinarli.",
+            "f_4guj1zxy6cx8": "01a209f4-1f31-7424-8fdc-fd937186ad43",
+            "f_rm6so57dbaiw": "Vedi il progetto",
+            "f_uo8j28gthaqm": {
+              "type": "record",
+              "value": "01a209f4-1f83-756b-9b4e-ae96f031152c"
+            }
+          }
+        },
+        {
+          "id": "01a209f4-203b-752b-a08e-549ca2c65f0c",
+          "type": "m_ukxhxzdmmxvn",
+          "values": {
+            "f_4lc74ftz8jw3": "<p>Ogni blocco è un modello a sé, creato in Schema › Blocks, e una pagina li usa in qualsiasi ordine.</p>"
+          }
+        },
+        {
+          "id": "01a209f4-203b-752c-acee-60646e11433e",
+          "type": "m_oqgz1ak4yayf",
+          "values": {
+            "f_s8fsk78ju0mm": [
+              "01a209f4-1f50-77e5-9b7c-2a2abf51dafd",
+              "01a209f4-1f70-753a-a311-7c70753cfc9b",
+              "01a209f4-1fba-75a8-af0b-05f5eef01b70"
+            ],
+            "f_6eb85ey9bsld": "Una galleria contiene più immagini della libreria multimediale. Queste le disegna Croon."
+          }
+        },
+        {
+          "id": "01a209f4-203b-752d-9cc8-84c97cabf404",
+          "type": "m_9x1lfuqvcsu0",
+          "values": {
+            "f_zfauuamuqb0s": "Un campo di blocchi è tradotto per intero: ogni lingua ha il proprio elenco di blocchi.",
+            "f_2ijxid8zsxra": "Croon"
+          }
+        }
+      ],
+      "pt": [
+        {
+          "id": "01a209f4-203b-752e-8b65-a590be69ad7c",
+          "type": "m_o06o3kbr6lhj",
+          "values": {
+            "f_48o3voax8j6w": "Um pequeno estúdio com muitas ferramentas",
+            "f_oibhf3wf1lqs": "Esta página é feita de blocos: um hero, um texto, uma galeria e uma citação. Arraste-os para os reordenar.",
+            "f_4guj1zxy6cx8": "01a209f4-1f31-7424-8fdc-fd937186ad43",
+            "f_rm6so57dbaiw": "Ver o projeto",
+            "f_uo8j28gthaqm": {
+              "type": "record",
+              "value": "01a209f4-1f83-756b-9b4e-ae96f031152c"
+            }
+          }
+        },
+        {
+          "id": "01a209f4-203b-752f-8b70-acb705e92b2c",
+          "type": "m_ukxhxzdmmxvn",
+          "values": {
+            "f_4lc74ftz8jw3": "<p>Cada bloco é um modelo próprio, criado em Schema › Blocks, e uma página usa-os em qualquer ordem.</p>"
+          }
+        },
+        {
+          "id": "01a209f4-203b-7530-9078-62bc462d9369",
+          "type": "m_oqgz1ak4yayf",
+          "values": {
+            "f_s8fsk78ju0mm": [
+              "01a209f4-1f50-77e5-9b7c-2a2abf51dafd",
+              "01a209f4-1f70-753a-a311-7c70753cfc9b",
+              "01a209f4-1fba-75a8-af0b-05f5eef01b70"
+            ],
+            "f_6eb85ey9bsld": "Uma galeria contém várias imagens da biblioteca multimédia. Estas são desenhadas pelo Croon."
+          }
+        },
+        {
+          "id": "01a209f4-203b-7531-af20-b8f833b27d41",
+          "type": "m_9x1lfuqvcsu0",
+          "values": {
+            "f_zfauuamuqb0s": "Um campo de blocos é traduzido por inteiro: cada idioma tem a sua lista de blocos.",
+            "f_2ijxid8zsxra": "Croon"
+          }
+        }
+      ]
+    },
+    "f_x1uo4tu80euc": {
+      "en": {
+        "title": "Studio Example",
+        "description": "The home page of the example project that comes with Croon."
+      },
+      "ca": {
+        "title": "Studio Example",
+        "description": "La pàgina d'inici del projecte d'exemple que ve amb Croon."
+      },
+      "es": {
+        "title": "Studio Example",
+        "description": "La página de inicio del proyecto de ejemplo que viene con Croon."
+      },
+      "fr": {
+        "title": "Studio Example",
+        "description": "La page d'accueil du projet d'exemple fourni avec Croon."
+      },
+      "de": {
+        "title": "Studio Example",
+        "description": "Die Startseite des Beispielprojekts, das Croon mitbringt."
+      },
+      "it": {
+        "title": "Studio Example",
+        "description": "La home page del progetto di esempio incluso in Croon."
+      },
+      "pt": {
+        "title": "Studio Example",
+        "description": "A página inicial do projeto de exemplo que vem com o Croon."
+      }
+    }
+  },
+  "assets": [
+    {
+      "id": "01a209f4-1f31-7424-8fdc-fd937186ad43",
+      "file": "assets/01a209f4-1f31-7424-8fdc-fd937186ad43/sample-16x9-1.png",
+      "name": "sample-16x9-1.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    },
+    {
+      "id": "01a209f4-1f50-77e5-9b7c-2a2abf51dafd",
+      "file": "assets/01a209f4-1f50-77e5-9b7c-2a2abf51dafd/sample-3x2-1.png",
+      "name": "sample-3x2-1.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    },
+    {
+      "id": "01a209f4-1f70-753a-a311-7c70753cfc9b",
+      "file": "assets/01a209f4-1f70-753a-a311-7c70753cfc9b/sample-3x2-2.png",
+      "name": "sample-3x2-2.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    },
+    {
+      "id": "01a209f4-1fba-75a8-af0b-05f5eef01b70",
+      "file": "assets/01a209f4-1fba-75a8-af0b-05f5eef01b70/sample-3x2-3.png",
+      "name": "sample-3x2-3.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "m_31lkhwft9tjz",
+  "apiKey": "client",
+  "kind": "collection",
+  "label": "Clients",
+  "description": "Who the studio works for; projects link to them.",
+  "publicRead": true,
+  "titleField": "f_l719u28lasnr",
+  "previewImageField": "f_m52pibgdid9t",
+  "fields": [
+    {
+      "id": "f_l719u28lasnr",
+      "apiKey": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "localized": false,
+      "default": null,
+      "settings": {},
+      "validations": {
+        "unique": true
+      },
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_m52pibgdid9t",
+      "apiKey": "logo",
+      "type": "media",
+      "label": "Logo",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "kinds": ["image"],
+        "aspectRatio": "1:1"
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "library",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_rrca3yo9rd9t",
+      "apiKey": "website",
+      "type": "url",
+      "label": "Website",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {},
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 50
+      }
+    },
+    {
+      "id": "f_8mr4t1ozpne1",
+      "apiKey": "sector",
+      "type": "select",
+      "label": "Sector",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "options": [
+          {
+            "value": "culture",
+            "label": "Culture"
+          },
+          {
+            "value": "food",
+            "label": "Food"
+          },
+          {
+            "value": "retail",
+            "label": "Retail"
+          },
+          {
+            "value": "technology",
+            "label": "Technology"
+          }
+        ]
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "dropdown",
+        "width": 50
+      }
+    }
+  ],
+  "listColumns": {
+    "fields": ["f_8mr4t1ozpne1", "f_rrca3yo9rd9t"],
+    "languages": false,
+    "status": true,
+    "updated": false
+  },
+  "defaultOrder": {
+    "by": "title",
+    "direction": "asc"
+  }
+}

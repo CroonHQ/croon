@@ -1,0 +1,34 @@
+{
+  "id": "01a209f4-1e81-722f-a7e3-b6cad6f5dcf7",
+  "modelId": "m_31lkhwft9tjz",
+  "status": "published",
+  "locales": null,
+  "position": 3072,
+  "sample": true,
+  "values": {
+    "f_l719u28lasnr": "Northwind Bikes",
+    "f_m52pibgdid9t": "01a209f4-1e72-7632-91f8-5be6752fed87",
+    "f_rrca3yo9rd9t": "https://example.com/northwind-bikes",
+    "f_8mr4t1ozpne1": "retail"
+  },
+  "assets": [
+    {
+      "id": "01a209f4-1e72-7632-91f8-5be6752fed87",
+      "file": "assets/01a209f4-1e72-7632-91f8-5be6752fed87/sample-1x1-3.png",
+      "name": "sample-1x1-3.png",
+      "alt": {
+        "en": "Placeholder logo",
+        "ca": "Logotip de mostra",
+        "es": "Logotipo de muestra",
+        "fr": "Logo provisoire",
+        "de": "Platzhalter-Logo",
+        "it": "Logo di esempio",
+        "pt": "Logótipo de exemplo"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

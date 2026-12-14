@@ -1,0 +1,196 @@
+#!/usr/bin/env bash
+#
+# Builds the distributable Croon package: dist/croon-<version>.zip, and
+# beside it the single-file installer, dist/install.php, and the example
+# extensions of the extension kit, built for this version, in
+# dist/examples/croon-extension-<name>.zip.
+#
+# The package is built from a commit (HEAD by default), never from the working
+# tree, so its contents are reproducible. Only the runtime paths below are
+# shipped, plus production Composer dependencies and the compiled admin panel;
+# the Composer manifests are used to install and then removed. The package
+# carries its software bill of materials, sbom.cdx.json (bin/write-sbom): the
+# Composer packages installed and the npm packages the panel build compiled
+# in, and the license texts of those npm packages, THIRD-PARTY-NOTICES.md
+# (bin/write-notices), beside Croon's own LICENSE.md. The package is booted
+# and checked before it is zipped.
+#
+# With --sign, the release is also signed with the secret key in that file
+# (made offline by bin/release-key, never kept in the repository): its
+# manifest, dist/croon-<version>.json, and a release feed naming it,
+# dist/stable.json, are written for the built-in updater and install.php,
+# and the bill of materials is copied beside them, dist/croon-<version>.cdx.json.
+# --notes gives the release notes' URL for the manifest.
+#
+# --feed gives the release feed published before, whose latest release
+# of each other major version the new feed keeps.
+#
+# Usage: bin/package [--sign <secret-key-file>] [--notes <url>] [--feed <stable.json>] [<commit>]
+
+set -euo pipefail
+
+secret_key=''
+notes=''
+feed=''
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --sign)
+      secret_key="${2:?--sign needs the secret key file}"
+      shift 2
+      ;;
+    --notes)
+      notes="${2:?--notes needs a URL}"
+      shift 2
+      ;;
+    --feed)
+      feed="${2:?--feed needs the published stable.json}"
+      shift 2
+      ;;
+    -*)
+      printf 'Usage: bin/package [--sign <secret-key-file>] [--notes <url>] [--feed <stable.json>] [<commit>]\n' >&2
+      exit 2
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+readonly RUNTIME_PATHS=(.htaccess index.php serve.php LICENSE.md composer.json composer.lock src storage media)
+readonly REQUIRED_FILES=(
+  .htaccess
+  index.php
+  serve.php
+  LICENSE.md
+  THIRD-PARTY-NOTICES.md
+  sbom.cdx.json
+  src/.htaccess
+  src/Example/project/example.json
+  storage/.htaccess
+  media/.htaccess
+  vendor/.htaccess
+  vendor/autoload.php
+  assets/panel/index.html
+  assets/panel/install.html
+  assets/panel/favicon.svg
+)
+readonly SMOKE_PORT=8199
+
+ref="${1:-HEAD}"
+root="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
+
+if [[ -n "$secret_key" && ! -f "$secret_key" ]]; then
+  printf 'Error: %s does not exist.\n' "$secret_key" >&2
+  exit 1
+fi
+commit="$(git -C "$root" rev-parse --short "$ref")"
+work="$(mktemp -d)"
+package="$work/croon"
+trap 'rm -rf "$work"' EXIT
+
+if [[ -t 1 ]]; then
+  readonly BOLD=$'\033[1m' RED=$'\033[31m' RESET=$'\033[0m'
+else
+  readonly BOLD='' RED='' RESET=''
+fi
+
+step() {
+  printf '\n%s%s%s\n' "$BOLD" "$1" "$RESET"
+}
+
+fail() {
+  printf '%sError:%s %s\n' "$RED" "$RESET" "$1" >&2
+  exit 1
+}
+
+if [[ "$ref" == HEAD && -n "$(git -C "$root" status --porcelain)" ]]; then
+  printf 'Note: uncommitted changes are not included; packaging %s.\n' "$commit"
+fi
+
+step "Building the admin panel from $commit"
+mkdir "$work/source"
+git -C "$root" archive "$ref" | tar -x -C "$work/source"
+(
+  cd "$work/source"
+  pnpm install --frozen-lockfile --silent
+  CROON_BUNDLED_MODULES="$work/bundled-modules.json" pnpm build
+)
+
+step 'Building the example extensions'
+(
+  cd "$work/source"
+  # The kit's PHP stubs are read from the classes, with the development autoloader.
+  composer install --no-interaction --no-progress --quiet
+  node kit/build.ts --examples
+)
+
+step 'Installing production dependencies'
+mkdir "$package"
+git -C "$root" archive "$ref" -- "${RUNTIME_PATHS[@]}" | tar -x -C "$package"
+composer install --working-dir="$package" --no-dev --classmap-authoritative \
+  --no-interaction --no-progress
+rm "$package/composer.json" "$package/composer.lock"
+printf '# Dependencies are never served, even without mod_rewrite.\nRequire all denied\n' \
+  >"$package/vendor/.htaccess"
+cp -R "$work/source/assets" "$package/assets"
+version="$(php -r 'require $argv[1]; echo Croon\Application::VERSION;' "$package/vendor/autoload.php")"
+
+step 'Writing the software bill of materials and the third-party notices'
+# A commit from before the panel build listed its modules cannot be packaged.
+[[ -f "$work/bundled-modules.json" ]] || fail "the panel build of $commit lists no modules"
+php "$root/bin/write-sbom" --composer "$package/vendor/composer/installed.json" \
+  --modules "$work/bundled-modules.json" Croon "$version" "$package/sbom.cdx.json"
+php "$root/bin/write-notices" "$work/bundled-modules.json" Croon "$package/THIRD-PARTY-NOTICES.md"
+
+step 'Checking the package'
+for file in "${REQUIRED_FILES[@]}"; do
+  [[ -f "$package/$file" ]] || fail "missing $file"
+done
+
+php -S "127.0.0.1:$SMOKE_PORT" -t "$package" "$package/serve.php" >"$work/server.log" 2>&1 &
+server=$!
+disown "$server"
+trap 'kill "$server" 2>/dev/null; rm -rf "$work"' EXIT
+
+health=''
+for _ in {1..50}; do
+  kill -0 "$server" 2>/dev/null || fail "the smoke server stopped: $(cat "$work/server.log")"
+  health="$(curl -fsS "http://127.0.0.1:$SMOKE_PORT/api/health" 2>/dev/null)" && break
+  sleep 0.1
+done
+[[ "$health" == *'"status":"ok"'* ]] || fail 'the package does not answer /api/health'
+installer="$(curl -fsS "http://127.0.0.1:$SMOKE_PORT/install/")"
+[[ "$installer" == *'<base href="/assets/panel/">'* ]] || fail 'the package does not serve the installer'
+curl -fsS -o /dev/null "http://127.0.0.1:$SMOKE_PORT/assets/panel/favicon.svg" || fail 'the package does not serve the panel'
+status="$(curl -fsS "http://127.0.0.1:$SMOKE_PORT/api/install")"
+[[ "$status" == *'"requirements"'* ]] || fail 'the package does not answer /api/install'
+[[ "$status" == *'"example":true'* ]] || fail 'the package does not offer the example project'
+
+printf 'Package boots: Croon %s\n' "$version"
+
+step 'Creating the archive'
+mkdir -p "$root/dist"
+archive="$root/dist/croon-$version.zip"
+rm -f "$archive"
+(cd "$work" && zip -qrX "$archive" croon)
+
+files="$(find "$package" -type f | wc -l | tr -d ' ')"
+unpacked="$(du -sh "$package" | cut -f1)"
+vendor="$(du -sh "$package/vendor" | cut -f1)"
+zipped="$(du -h "$archive" | cut -f1)"
+printf '%s\n  %s files, %s unpacked (vendor %s), %s zipped\n' \
+  "${archive#"$root"/}" "$files" "$unpacked" "$vendor" "$zipped"
+
+step 'Building the single-file installer'
+php "$root/bin/build-web-installer" "$work/source/web-installer/install.php" "$package" "$root/dist/install.php"
+
+rm -rf "$root/dist/examples"
+mkdir "$root/dist/examples"
+cp "$work"/source/dist/kit-examples/croon-extension-*.zip "$root/dist/examples/"
+
+if [[ -n "$secret_key" ]]; then
+  step 'Signing the release'
+  php "$root/bin/sign-release" ${feed:+--feed "$feed"} "$package" "$archive" "$secret_key" ${notes:+"$notes"}
+  cp "$package/sbom.cdx.json" "$root/dist/croon-$version.cdx.json"
+fi

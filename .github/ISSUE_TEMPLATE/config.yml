@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/croonhq/croon/discussions
+    about: Ask how to do something, or suggest a feature, in Discussions.
+  - name: Report a vulnerability
+    url: https://croon.dev/security
+    about: Never in an issue. Email security@croon.dev, as this page explains.
+  - name: Croon Pro support
+    url: https://croon.dev/pricing
+    about: License holders get help with product errors by email at support@croon.dev.
+  - name: Documentation
+    url: https://croon.dev/docs
+    about: Installing, modelling content, the APIs, and extensions.

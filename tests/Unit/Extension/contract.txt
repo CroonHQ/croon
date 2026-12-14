@@ -1,0 +1,595 @@
+contract 1
+interface Croon\Extension\Extension
+    register(Croon\Extension\Registry $registry): void
+interface Croon\Extension\Registry
+    addFieldType(Croon\Schema\FieldTypes\FieldType $type): void
+    addOperation(Croon\Operations\Operation $operation): void
+    addConversion(Croon\Schema\Conversions\Converter $converter): void
+    addValidation(Croon\Schema\Validations\Validation $validation): void
+    addMigration(Croon\Database\Migration $migration): void
+    addRecordWriteRule(Croon\Extension\RecordWriteRule $rule): void
+    addRecordWriteGuard(Croon\Extension\RecordWriteGuard $guard): void
+    addRoleLanguages(Croon\Extension\RoleLanguages $languages): void
+    enableTeam(Croon\Extension\TeamAccess $access): void
+    setFieldConditions(Croon\Extension\FieldConditions $conditions): void
+    addPanelModule(string $path): void
+    enableModelKind(Croon\Schema\ModelKind $kind): void
+    addPublicEndpoint(string $name, Croon\Extension\PublicEndpoint $endpoint): void
+    addRecordWatcher(Croon\Extension\RecordWatcher $watcher): void
+    addHousekeeping(Croon\Extension\Housekeeping $task): void
+interface Croon\Extension\RecordWriteRule
+    allowsValue(Croon\Auth\Actor $actor, Croon\Schema\Model $model, Croon\Schema\Field $field, ?string $locale): bool
+    allowsLocale(Croon\Auth\Actor $actor, Croon\Schema\Model $model, ?string $locale): bool
+interface Croon\Extension\RecordWriteGuard
+    holder(Croon\Auth\Actor $actor, string $recordId, Croon\Extension\ExtensionServices $services): ?Croon\Extension\RecordHolder
+interface Croon\Extension\RoleLanguages
+    check(array $locales, array $projectLocales): ?string
+interface Croon\Extension\TeamAccess
+    allowed(): bool
+interface Croon\Extension\People
+    invite(string $email, string $name, string $role): array
+    reinvite(string $id): array
+    resetLink(string $id): array
+    changeRole(string $id, string $role): array
+    deactivate(string $id, Croon\Auth\Actor $by): array
+    reactivate(string $id): array
+    createRole(Croon\Operations\Roles\RoleInput $input, Croon\Auth\Access $viewer): array
+    updateRole(Croon\Operations\Roles\RoleInput $input, Croon\Auth\Access $viewer): array
+    deleteRole(string $id): void
+interface Croon\Extension\FieldConditions
+    check(Croon\Schema\Condition $condition, Croon\Schema\Model $model, Croon\Schema\Field|Croon\Schema\Section $target): array
+    shows(Croon\Schema\Condition $condition, Croon\Schema\Model $model, array $values, ?string $locale): bool
+interface Croon\Extension\LoadsExtensions
+    extensions(): array
+interface Croon\Extension\PublicHttp
+    get(string $url, int $maxBytes): Croon\Extension\PublicResponse
+    post(string $url, array $form, int $maxBytes): Croon\Extension\PublicResponse
+    postJson(string $url, string $json, array $headers, int $maxBytes, int $timeoutSeconds): Croon\Extension\PublicResponse
+interface Croon\Extension\PublicEndpoint
+    handle(Croon\Extension\PublicRequest $request, Croon\Extension\PublicServices $services): Croon\Extension\PublicAnswer
+interface Croon\Extension\AnswersTooLarge extends Croon\Extension\PublicEndpoint
+    tooLarge(Croon\Extension\PublicRequest $request, array $refused, Croon\Extension\PublicServices $services): Croon\Extension\PublicAnswer
+interface Croon\Extension\ExtensionServices
+    settings(string $package): Croon\Extension\ExtensionSettings
+    files(string $package): Croon\Extension\PrivateFiles
+    signer(): Croon\Extension\Signer
+    mail(): Croon\Extension\ExtensionMail
+    panelUrl(string $path = ''): ?string
+    installationUrl(string $path = ''): ?string
+    now(): DateTimeImmutable
+    imageCopy(string $assetId, int $longestSide): ?Croon\Extension\ImageCopy
+    schema(): Croon\Schema\Schema
+    people(): Croon\Extension\People
+    connection(): Croon\Database\Connection
+interface Croon\Extension\PublicServices extends Croon\Extension\ExtensionServices
+    schema(): Croon\Schema\Schema
+    records(): Croon\Extension\PublicRecords
+    throttle(): Croon\Extension\PublicThrottle
+    http(): Croon\Extension\PublicHttp
+interface Croon\Extension\PublicRecords
+    submit(Croon\Schema\Model $form, array $values): string
+    validate(Croon\Schema\Model $form, array $values): array
+interface Croon\Extension\PublicThrottle
+    retryAfter(string $key, int $max, int $windowSeconds): ?int
+    hit(string $key): void
+interface Croon\Extension\PrivateFiles
+    store(string $tmpPath, string $name, string $type): string
+    open(string $id): ?Croon\Extension\PrivateFile
+    delete(string $id): void
+    workPath(): string
+interface Croon\Extension\ExtensionMail
+    ready(): bool
+    send(array $to, string $subject, string $text, ?string $replyTo = NULL): void
+    sendHtml(array $to, string $subject, string $text, string $html, ?string $replyTo = NULL): void
+interface Croon\Extension\ExtensionSettings
+    get(string $name): mixed
+    set(string $name, mixed $value): void
+    secret(string $name): ?string
+    setSecret(string $name, ?string $value): void
+interface Croon\Extension\Signer
+    sign(string $payload, int $ttlSeconds): string
+    verify(string $payload, string $signature): bool
+interface Croon\Extension\RecordWatcher
+    recordChanged(Croon\Content\RecordChange $change, Croon\Extension\ExtensionServices $services): void
+interface Croon\Extension\Housekeeping
+    tidy(Croon\Extension\ExtensionServices $services): void
+interface Croon\Schema\FieldTypes\FieldType
+    name(): string
+    normalizeSettings(array $settings): array
+    validate(mixed $value, array $settings): ?string
+    normalizeValue(mixed $value, array $settings): mixed
+    fixedSettings(): array
+    acceptsDefault(): bool
+    validations(): array
+    editors(array $settings): array
+    canBeTitle(): bool
+    canBeListColumn(): bool
+    referencedModels(array $settings): array
+    canReference(Croon\Schema\ModelKind $kind): bool
+    referencedFields(array $settings): array
+    canReferenceField(string $type): bool
+    indexKind(): Croon\Schema\FieldTypes\IndexKind
+    index(mixed $value, array $settings): array
+    indexQuery(string $value, array $settings): ?Croon\Schema\FieldTypes\IndexValue
+interface Croon\Schema\FieldTypes\AlwaysAnswered
+    startingValue(array $settings): mixed
+interface Croon\Schema\FieldTypes\ContainsBlocks
+    blockModels(array $settings): array
+    blocks(mixed $value, array $settings): array
+    withBlocks(mixed $value, array $blocks, array $settings): mixed
+    forSite(mixed $value, array $blocks, callable $record, array $settings): mixed
+interface Croon\Schema\FieldTypes\DeclaresSiteTypes extends Croon\Schema\FieldTypes\TypedForSites
+    siteDeclarations(): string
+interface Croon\Schema\FieldTypes\DescribesPage
+    page(mixed $value): Croon\Seo\SeoValue
+interface Croon\Schema\FieldTypes\FitsForms
+    fitsForms(array $settings): bool
+interface Croon\Schema\FieldTypes\OnlyInForms extends Croon\Schema\FieldTypes\FitsForms
+interface Croon\Schema\FieldTypes\MakesSamples
+    sample(Croon\Schema\Field $field, Croon\Schema\FieldTypes\SampleSource $source): mixed
+interface Croon\Schema\FieldTypes\NamesCopies
+    copyOf(mixed $value, int $number): mixed
+interface Croon\Schema\FieldTypes\ReferencesAssets
+    assetRules(array $settings): Croon\Schema\FieldTypes\AssetRules
+    assetIds(mixed $value, array $settings): array
+    withAssets(mixed $value, callable $asset, array $settings): mixed
+interface Croon\Schema\FieldTypes\ReferencesRecords
+    recordModels(array $settings): array
+    recordIds(mixed $value, array $settings): array
+interface Croon\Schema\FieldTypes\SampleSource
+    integer(int $min, int $max): int
+    pick(array $items): mixed
+    words(int $min, int $max): string
+    sentence(): string
+    paragraph(): string
+    now(): DateTimeImmutable
+    records(array $modelIds, int $count): array
+    assets(Croon\Schema\FieldTypes\AssetRules $rules, int $count, ?string $aspectRatio = NULL): array
+    block(string $modelId): ?array
+    sibling(string $fieldId): mixed
+interface Croon\Schema\FieldTypes\ServesList
+    servesList(array $settings): bool
+interface Croon\Schema\FieldTypes\ServesRecordLink extends Croon\Schema\FieldTypes\ReferencesRecords
+    linkForSite(mixed $value, callable $target, array $settings): ?array
+interface Croon\Schema\FieldTypes\SiteTypeNames
+    records(array $modelIds): string
+    blocks(array $modelIds): string
+    apiNames(array $modelIds): string
+interface Croon\Schema\FieldTypes\TypedForSites
+    siteType(array $settings, Croon\Schema\FieldTypes\SiteTypeNames $names): string
+interface Croon\Operations\Operation
+    name(): string
+    permission(): ?Croon\Auth\Permission
+    changesData(): bool
+    describe(): Croon\Operations\Description
+    parse(array $input): object
+    execute(object $input, Croon\Operations\OperationContext $context): array
+interface Croon\Operations\Destructive extends Croon\Operations\Operation
+    consequence(object $input, Croon\Operations\OperationContext $context): string
+interface Croon\Operations\ForPeople extends Croon\Operations\Operation
+interface Croon\Operations\LogsItself extends Croon\Operations\Operation
+interface Croon\Operations\MasksLoggedInput extends Croon\Operations\Operation
+    loggedInput(array $input): array
+interface Croon\Operations\PreparesAhead extends Croon\Operations\Operation
+    prepare(object $input, Croon\Operations\OperationContext $context): object
+interface Croon\Operations\RecordsRejection extends Croon\Operations\Operation
+    rejected(object $input, Croon\Operations\OperationContext $context, Croon\Validation\ValidationFailed $exception): void
+interface Croon\Schema\Conversions\Converter
+    targets(Croon\Schema\Field $field): array
+    convert(mixed $value, Croon\Schema\Field $from, Croon\Schema\Field $to, Croon\Schema\Conversions\RecordModels $records): Croon\Schema\Conversions\ConvertedValue
+interface Croon\Schema\Conversions\RecordModels
+    modelsOf(array $recordIds): array
+interface Croon\Schema\Validations\Validation
+    name(): string
+    normalize(mixed $config, Croon\Schema\FieldTypes\FieldType $type, array $settings): mixed
+    check(mixed $value, mixed $config): ?string
+interface Croon\Database\Migration
+    id(): string
+    up(Croon\Database\Connection $connection): void
+class Croon\Extension\MailFailed, made by extensions
+class Croon\Extension\PublicAnswer, made by extensions
+    readonly int $status
+    readonly array $body
+    readonly array $headers
+    readonly ?Croon\Extension\PrivateFile $file
+    __construct(int $status, array $body, array $headers = [], ?Croon\Extension\PrivateFile $file = NULL)
+    static file(Croon\Extension\PrivateFile $file): self
+    static json(array $body, int $status = 200, array $headers = []): self
+    static problem(int $status, string $detail, ?string $reason = NULL, array $members = [], array $headers = []): self
+    static errors(array $errors, int $status = 422): self
+class Croon\Extension\RecordHolder, made by extensions
+    readonly string $id
+    readonly string $name
+    __construct(string $id, string $name)
+class Croon\Extension\ScopedRegistry, made by extensions
+    const NAME = '/^[a-z][a-z0-9]*$/D'
+    __construct(Croon\Extension\Registry $registry, string $name)
+    addFieldType(Croon\Schema\FieldTypes\FieldType $type): void
+    addOperation(Croon\Operations\Operation $operation): void
+    addConversion(Croon\Schema\Conversions\Converter $converter): void
+    addValidation(Croon\Schema\Validations\Validation $validation): void
+    addMigration(Croon\Database\Migration $migration): void
+    addRecordWriteRule(Croon\Extension\RecordWriteRule $rule): void
+    addRecordWriteGuard(Croon\Extension\RecordWriteGuard $guard): void
+    addRoleLanguages(Croon\Extension\RoleLanguages $languages): void
+    setFieldConditions(Croon\Extension\FieldConditions $conditions): void
+    enableTeam(Croon\Extension\TeamAccess $access): void
+    enableModelKind(Croon\Schema\ModelKind $kind): void
+    addPublicEndpoint(string $name, Croon\Extension\PublicEndpoint $endpoint): void
+    addRecordWatcher(Croon\Extension\RecordWatcher $watcher): void
+    addHousekeeping(Croon\Extension\Housekeeping $task): void
+    addPanelModule(string $path): void
+class Croon\Operations\Description, made by extensions
+    readonly string $summary
+    readonly Croon\Operations\Shape $input
+    __construct(string $summary, Croon\Operations\Shape $input)
+class Croon\Operations\NoInput, made by extensions
+class Croon\Operations\OperationConflict, made by extensions
+    readonly string $reason
+    readonly array $details
+    __construct(string $reason, array $details = [])
+class Croon\Operations\OperationDenied, made by extensions
+    readonly string $reason
+    __construct(string $reason)
+class Croon\Operations\ResourceNotFound, made by extensions
+    readonly ?string $detail
+    __construct(string $message = '', ?string $detail = NULL)
+class Croon\Operations\Roles\RoleInput, made by extensions
+    const NAME_MAX_LENGTH = 100
+    const DESCRIPTION_MAX_LENGTH = 500
+    readonly ?string $id
+    readonly string $name
+    readonly string $description
+    readonly array $permissions
+    readonly Croon\Auth\ContentScope $scope
+    __construct(?string $id, string $name, string $description, array $permissions, Croon\Auth\ContentScope $scope)
+    static properties(): array
+    static read(array $input, bool $withId): self
+class Croon\Operations\Shape, made by extensions
+    static string(string $description, ?int $maxLength = NULL): self
+    static uuid(string $description): self
+    static dateTime(string $description): self
+    static enum(string $description, array $values): self
+    static integer(string $description, ?int $minimum = NULL, ?int $maximum = NULL): self
+    static number(string $description): self
+    static boolean(string $description): self
+    static list(string $description, self $items): self
+    static object(array $properties, string $description = ''): self
+    static map(string $description, self $values): self
+    static any(string $description): self
+    static none(): self
+    optional(): self
+    nullable(): self
+    isObject(): bool
+    requiredProperties(): array
+    toArray(): array
+class Croon\Schema\Conversions\ConvertedValue, made by extensions
+    readonly mixed $value
+    readonly Croon\Schema\Conversions\ValueOutcome $outcome
+    static kept(mixed $value): self
+    static changed(mixed $value): self
+    static cleared(): self
+    static compared(mixed $original, mixed $value): self
+class Croon\Schema\FieldTypes\AssetRules, made by extensions
+    readonly array $kinds
+    readonly ?int $minSize
+    readonly ?int $maxSize
+    readonly array $refusedTypes
+    readonly array $extensions
+    __construct(array $kinds, ?int $minSize = NULL, ?int $maxSize = NULL, array $refusedTypes = [], array $extensions = [])
+    check(Croon\Media\Asset $asset): ?string
+class Croon\Schema\FieldTypes\IndexValue, made by extensions
+    const TEXT_LENGTH = 191
+    readonly ?string $text
+    readonly ?float $number
+    static text(string $value): self
+    static number(int|float $value): self
+class Croon\Schema\FieldTypes\Settings, made by extensions
+    __construct(array $values)
+    bool(string $key, bool $default): bool
+    choice(string $key, array $allowed, string $default): string
+    subset(string $key, array $allowed, array $default): array
+    optionalString(string $key, string $pattern): ?string
+    stringList(string $key, string $pattern): array
+    fail(string $key, string $code): void
+    validate(array $known): void
+class Croon\Seo\SeoValue, made by extensions
+    const TITLE_MAX_LENGTH = 300
+    const DESCRIPTION_MAX_LENGTH = 1000
+    const TWITTER_CARDS = ["summary","summary_large_image"]
+    readonly ?string $title
+    readonly ?string $description
+    readonly ?string $image
+    readonly bool $noIndex
+    readonly ?string $canonical
+    readonly ?string $twitterCard
+    __construct(?string $title = NULL, ?string $description = NULL, ?string $image = NULL, bool $noIndex = false, ?string $canonical = NULL, ?string $twitterCard = NULL)
+    static check(mixed $value): ?string
+    static from(mixed $value): self
+    toStored(): ?array
+class Croon\Support\Slugifier, made by extensions
+    const MAXIMUM_LENGTH = 255
+    __construct(?bool $normalizer = NULL)
+    slug(string $text): string
+class Croon\Validation\Input, made by extensions
+    __construct(array $values)
+    text(string $key, int $maxLength = 191): string
+    email(string $key): string
+    optionalText(string $key, int $maxLength = 191): string
+    matching(string $key, string $pattern): string
+    bool(string $key, bool $default = false): bool
+    int(string $key, int $default, int $min, int $max): int
+    enum(string $key, string $enum): ?BackedEnum
+    uuid(string $key, bool $required = true): ?string
+    validate(): void
+class Croon\Validation\ValidationFailed, made by extensions
+    readonly array $errors
+    __construct(array $errors)
+class Croon\Auth\Access
+    readonly array $permissions
+    readonly Croon\Auth\ContentScope $scope
+    permits(Croon\Auth\Permission $permission): bool
+    reachesAllContent(): bool
+    reachesAllForms(): bool
+class Croon\Auth\Actor
+    const SYSTEM_ID = 'system'
+    readonly Croon\Auth\ActorType $type
+    readonly string $id
+    readonly string $name
+    readonly ?string $email
+    readonly string $role
+    readonly bool $readOnly
+    readonly Croon\Auth\Access $access
+    readonly ?string $creatorRole
+    can(Croon\Auth\Permission $permission): bool
+class Croon\Auth\ContentScope
+    readonly ?array $models
+    readonly ?array $locales
+    readonly ?array $forms
+    reachesAllContent(): bool
+    reachesAllForms(): bool
+    allows(string $modelId, Croon\Auth\ContentAction $action): bool
+    reads(string $modelId): bool
+    allowsForm(string $formId, Croon\Auth\ContentAction $action): bool
+    readsForm(string $formId): bool
+    editsLocale(?string $locale): bool
+class Croon\Content\Record
+    readonly string $id
+    readonly string $modelId
+    readonly array $draft
+    readonly ?array $published
+    readonly string $createdAt
+    readonly string $updatedAt
+    readonly ?string $publishedAt
+    readonly ?array $draftLocales
+    readonly ?array $publishedLocales
+    readonly ?string $createdBy
+    readonly ?string $updatedBy
+    readonly ?string $firstPublishedAt
+    readonly int $position
+    readonly bool $sample
+class Croon\Content\RecordChange
+    readonly Croon\Content\RecordChangeKind $kind
+    readonly Croon\Content\Record $record
+    readonly Croon\Schema\Model $model
+    readonly bool $published
+    readonly bool $renumbered
+    readonly Croon\Content\ChangeOrigin $origin
+    readonly ?Croon\Content\Record $before
+class Croon\Database\Connection
+    readonly Croon\Config\DatabaseDriver $driver
+    table(string $name): string
+    createIndex(string $name, string $table, array $columns, bool $unique = false): void
+    addColumn(string $table, string $column, string $definition): void
+    widenColumn(string $table, string $column, string $definition): void
+    folded(string $column): string
+    binaryCollation(): string
+    documentType(): string
+    tableOptions(): string
+    execute(string $sql, array $parameters = []): int
+    fetchAll(string $sql, array $parameters = []): array
+    fetchValue(string $sql, array $parameters = []): mixed
+    afterCommit(callable $callback): void
+    transaction(callable $callback): mixed
+class Croon\Extension\Contract
+    static version(): int
+    static croonVersion(): string
+    static of(string $croonVersion): int
+class Croon\Extension\ImageCopy
+    readonly string $mime
+    readonly string $bytes
+    readonly int $width
+    readonly int $height
+class Croon\Extension\InstalledExtension
+    readonly string $name
+    readonly ?string $version
+    readonly ?Croon\Extension\Extension $extension
+    readonly ?string $reason
+    static loaded(string $name, string $version, Croon\Extension\Extension $extension): self
+    static refused(string $name, ?string $version, string $reason): self
+    toArray(): array
+class Croon\Extension\PrivateFile
+    readonly string $id
+    readonly string $name
+    readonly string $type
+    readonly int $size
+    readonly string $path
+class Croon\Extension\PublicRequest
+    readonly string $method
+    readonly string $path
+    readonly array $query
+    readonly ?array $json
+    readonly array $fields
+    readonly array $files
+    readonly string $clientIp
+    header(string $name): ?string
+class Croon\Extension\PublicResponse
+    readonly ?int $status
+    readonly string $body
+    static none(): self
+class Croon\Extension\PublicUpload
+    readonly string $field
+    readonly string $name
+    readonly string $type
+    readonly int $size
+    readonly string $path
+class Croon\Extension\SubmissionRefused
+    readonly array $errors
+class Croon\Operations\OperationContext
+    readonly Croon\Auth\Actor $actor
+    readonly DateTimeImmutable $now
+    http(): Croon\Extension\PublicHttp
+    services(): Croon\Extension\ExtensionServices
+    read(string $operation, array $input): array
+    personId(): string
+class Croon\Schema\Condition
+    readonly string $field
+    readonly array $values
+class Croon\Schema\Field
+    readonly string $id
+    readonly string $apiKey
+    readonly string $type
+    readonly string $label
+    readonly bool $required
+    readonly bool $localized
+    readonly mixed $default
+    readonly array $settings
+    readonly array $validations
+    readonly Croon\Schema\Presentation $presentation
+    readonly ?Croon\Schema\Condition $condition
+    readonly ?Croon\Schema\Generation $generation
+    hasValidation(string $name): bool
+class Croon\Schema\FieldTypes\BlockInstance
+    const ID = '/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/'
+    static fits(mixed $item): bool
+    static normalize(array $item): array
+    static distinctIds(array $items): bool
+    static read(mixed $item): ?array
+class Croon\Schema\FieldTypes\Toolbar
+    const OPTIONS = ["bold","italic","strikethrough","code","link","heading2","heading3","heading4","bulletList","numberedList","blockquote","horizontalRule"]
+    const DEFAULT = ["bold","italic","link","heading2","heading3","bulletList","numberedList"]
+class Croon\Schema\Generation
+    readonly array $fields
+    readonly string $instruction
+    readonly ?int $limit
+class Croon\Schema\Ids
+    const MODEL_PATTERN = '/^m_[a-z0-9]{12}$/D'
+    const FIELD_PATTERN = '/^f_[a-z0-9]{12}$/D'
+    const SECTION_PATTERN = '/^s_[a-z0-9]{12}$/D'
+class Croon\Schema\Layout
+    readonly array $items
+    hasSections(): bool
+    fieldIds(): array
+    groups(): array
+    groupOf(string $fieldId): ?Croon\Schema\Section
+class Croon\Schema\Locale
+    readonly string $code
+    readonly string $name
+    readonly Croon\Schema\LocaleStatus $status
+    isPublic(): bool
+class Croon\Schema\Model
+    readonly array $fields
+    readonly Croon\Schema\Layout $layout
+    readonly bool $personalData
+    readonly string $id
+    readonly string $apiKey
+    readonly Croon\Schema\ModelKind $kind
+    readonly string $label
+    readonly string $description
+    readonly bool $publicRead
+    readonly ?string $titleField
+    readonly bool $publishOnSave
+    field(string $id): ?Croon\Schema\Field
+    hasConditions(): bool
+class Croon\Schema\Presentation
+    readonly string $help
+    readonly string $placeholder
+    readonly string $editor
+    readonly int $width
+    readonly string $prefix
+class Croon\Schema\Schema
+    readonly array $locales
+    primaryLocale(): string
+    localeCodes(): array
+    publicLocaleCodes(): array
+    locale(string $code): ?Croon\Schema\Locale
+    modelByApiKey(string $apiKey): ?Croon\Schema\Model
+    models(): array
+    model(string $id): ?Croon\Schema\Model
+class Croon\Schema\Section
+    readonly string $id
+    readonly Croon\Schema\SectionKind $kind
+    readonly string $label
+    readonly array $items
+    readonly ?Croon\Schema\Condition $condition
+    fieldIds(): array
+class Croon\Users\Roles
+    static idPattern(): string
+class Croon\Users\User
+    const MAXIMUM_TEXT_LENGTH = 191
+enum Croon\Auth\ActorType
+    case User = 'user'
+    case Token = 'token'
+    case Scheduler = 'scheduler'
+    case System = 'system'
+enum Croon\Auth\ContentAction
+    case Read = 'read'
+    case Create = 'create'
+    case Edit = 'edit'
+    case Publish = 'publish'
+    case Delete = 'delete'
+enum Croon\Auth\Permission
+    case ManageTokens = 'tokens.manage'
+    case ViewOperationLog = 'operations.view'
+    case ManageSchema = 'schema.manage'
+    case ManageContent = 'content.manage'
+    case ManageForms = 'forms.manage'
+    case ManageMedia = 'media.manage'
+    case ManageProject = 'project.manage'
+    case EditProjectNote = 'project.note'
+    case UseAi = 'ai.use'
+    case TriggerDeploys = 'deploys.trigger'
+    case ManageUsers = 'users.manage'
+enum Croon\Config\DatabaseDriver
+    case Sqlite = 'sqlite'
+    case Mysql = 'mysql'
+enum Croon\Content\ChangeOrigin
+    case Edit = 'edit'
+    case Restore = 'restore'
+    case Import = 'import'
+    case Seed = 'seed'
+    case Schedule = 'schedule'
+enum Croon\Content\RecordChangeKind
+    case Created = 'created'
+    case Updated = 'updated'
+    case Published = 'published'
+    case Unpublished = 'unpublished'
+    case Deleted = 'deleted'
+    case Rewritten = 'rewritten'
+    case Moved = 'moved'
+    case Kept = 'kept'
+enum Croon\Media\AssetKind
+    case Image = 'image'
+    case Video = 'video'
+    case Audio = 'audio'
+    case Document = 'document'
+    case File = 'file'
+enum Croon\Schema\Conversions\ValueOutcome
+    case Kept = 'kept'
+    case Changed = 'changed'
+    case Cleared = 'cleared'
+enum Croon\Schema\FieldTypes\IndexKind
+    case Text
+    case Number
+    case None
+enum Croon\Schema\LocaleStatus
+    case Public = 'public'
+    case Hidden = 'hidden'
+enum Croon\Schema\ModelKind
+    case Collection = 'collection'
+    case Singleton = 'singleton'
+    case Block = 'block'
+    case Form = 'form'
+enum Croon\Schema\SectionKind
+    case Tab = 'tab'
+    case Group = 'group'

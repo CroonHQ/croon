@@ -1,0 +1,96 @@
+{
+  "id": "01a209f4-1ffa-70a3-82ff-137d9b4eecdc",
+  "modelId": "m_0ogobazqipdc",
+  "status": "draft",
+  "locales": null,
+  "position": 4096,
+  "sample": true,
+  "values": {
+    "f_h4mfr7zr2bwv": {
+      "en": "A project still in progress",
+      "ca": "Un projecte encara en curs",
+      "es": "Un proyecto todavía en curso",
+      "fr": "Un projet encore en cours",
+      "de": "Ein Projekt in Arbeit",
+      "it": "Un progetto ancora in corso",
+      "pt": "Um projeto ainda em curso"
+    },
+    "f_c21difj2og67": "project-in-progress",
+    "f_o4wr6xkzs96r": {
+      "en": "This project is a draft: the Content API does not serve it until someone publishes it.",
+      "ca": "Aquest projecte és un esborrany: l'API de contingut no el serveix fins que algú el publica.",
+      "es": "Este proyecto es un borrador: la API de contenido no lo sirve hasta que alguien lo publica.",
+      "fr": "Ce projet est un brouillon : l'API de contenu ne le sert pas tant que personne ne le publie.",
+      "de": "Dieses Projekt ist ein Entwurf: Die Content-API liefert es erst aus, wenn es jemand veröffentlicht.",
+      "it": "Questo progetto è una bozza: l'API dei contenuti non lo serve finché qualcuno non lo pubblica.",
+      "pt": "Este projeto é um rascunho: a API de conteúdo não o serve até alguém o publicar."
+    },
+    "f_05l92g3nbeqk": "01a209f4-1f31-7424-8fdc-fd937186ad43",
+    "f_xk0g759y1dyt": [
+      "01a209f4-1f50-77e5-9b7c-2a2abf51dafd",
+      "01a209f4-1f70-753a-a311-7c70753cfc9b"
+    ],
+    "f_qubc0a2g65n2": "01a209f4-1e21-7012-ba98-d614c0774552",
+    "f_uvebpafcxexf": 2026,
+    "f_ou57yqi86m85": false,
+    "f_xfcgtsm2kxe5": ["01a209f4-1dec-756a-a2bc-f506070a2df0"],
+    "f_uik7hvfn6pth": ["01a209f4-1ee7-7580-8a24-0283b04b515d"],
+    "f_03l083bqyo3j": "#7c3aed"
+  },
+  "assets": [
+    {
+      "id": "01a209f4-1f31-7424-8fdc-fd937186ad43",
+      "file": "assets/01a209f4-1f31-7424-8fdc-fd937186ad43/sample-16x9-1.png",
+      "name": "sample-16x9-1.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    },
+    {
+      "id": "01a209f4-1f50-77e5-9b7c-2a2abf51dafd",
+      "file": "assets/01a209f4-1f50-77e5-9b7c-2a2abf51dafd/sample-3x2-1.png",
+      "name": "sample-3x2-1.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    },
+    {
+      "id": "01a209f4-1f70-753a-a311-7c70753cfc9b",
+      "file": "assets/01a209f4-1f70-753a-a311-7c70753cfc9b/sample-3x2-2.png",
+      "name": "sample-3x2-2.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

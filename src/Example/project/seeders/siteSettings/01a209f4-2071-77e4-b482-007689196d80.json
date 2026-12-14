@@ -1,0 +1,52 @@
+{
+  "id": "01a209f4-2071-77e4-b482-007689196d80",
+  "modelId": "m_ats2mijraaqk",
+  "status": "published",
+  "locales": null,
+  "position": 1024,
+  "sample": true,
+  "values": {
+    "f_8rwmw4swv5jn": "Studio Example",
+    "f_elcz8pzulc9n": {
+      "en": "Sample content to explore Croon",
+      "ca": "Contingut de mostra per explorar Croon",
+      "es": "Contenido de muestra para explorar Croon",
+      "fr": "Du contenu d'exemple pour explorer Croon",
+      "de": "Beispielinhalte, um Croon zu erkunden",
+      "it": "Contenuti di esempio per esplorare Croon",
+      "pt": "Conteúdo de exemplo para explorar o Croon"
+    },
+    "f_p8nxjd1owcnd": "01a209f4-203e-728e-9611-345fa99120bd",
+    "f_498dbozq2vff": "01a209f4-2061-7317-a3a7-ff91581857b1",
+    "f_b42o2jlyhg2l": "hello@example.com",
+    "f_4yfd1wlyjqyx": "12 Example Street\n08001 Barcelona",
+    "f_rbq3ebzny621": {
+      "latitude": 41.3874,
+      "longitude": 2.1686
+    },
+    "f_2j56i3trgkf4": {
+      "instagram": "https://example.com/instagram",
+      "linkedin": "https://example.com/linkedin"
+    }
+  },
+  "assets": [
+    {
+      "id": "01a209f4-2061-7317-a3a7-ff91581857b1",
+      "file": "assets/01a209f4-2061-7317-a3a7-ff91581857b1/sample-40x21-1.png",
+      "name": "sample-40x21-1.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

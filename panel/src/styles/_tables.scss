@@ -1,0 +1,45 @@
+// The panel's tables of records, people, tokens, deploys, and the rest: as
+// wide as the column, small faint headers between hairlines, and rows of
+// one height. Every cell keeps its padding, the first and last included, so
+// a row's text never touches the edge of a highlighted or hovered row. A
+// component adds only what its own table needs, such as a column's width or
+// a sticky header.
+
+// Wider tables scroll inside the column instead of the page. Positioned, so
+// what a cell hides for screen readers (`visually-hidden`, absolute) stays
+// inside it too, and never widens the page.
+@mixin wrapper {
+  position: relative;
+  overflow-x: auto;
+}
+
+@mixin table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: var(--space-2xs) var(--space-s);
+    font-size: 0.84375rem;
+    font-weight: 400;
+    color: var(--color-muted);
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  // The checkbox's cell of a header heads no column, so it may be a `td`.
+  thead th,
+  thead td {
+    padding-block: var(--space-xs);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--color-faint);
+    border-top: 1px solid var(--color-border);
+  }
+
+  tbody th,
+  tbody td {
+    height: 2.75rem;
+  }
+}

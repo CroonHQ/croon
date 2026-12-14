@@ -1,0 +1,32 @@
+{
+  "id": "01a209f4-1dda-7273-93b3-6a57e1e0c751",
+  "modelId": "m_fgstin5crc72",
+  "status": "published",
+  "locales": null,
+  "position": 1024,
+  "sample": true,
+  "values": {
+    "f_h9962trobbgh": {
+      "en": "Branding",
+      "ca": "Identitat de marca",
+      "es": "Identidad de marca",
+      "fr": "Image de marque",
+      "de": "Markenidentität",
+      "it": "Identità di marca",
+      "pt": "Identidade de marca"
+    },
+    "f_tcz3u12oe7ew": "branding",
+    "f_szpd2vogeks4": {
+      "en": "Services are listed in a manual order: drag this row in the list to move it.",
+      "ca": "Els serveis es llisten en ordre manual: arrossega aquesta fila a la llista per moure-la.",
+      "es": "Los servicios se listan en orden manual: arrastra esta fila en la lista para moverla.",
+      "fr": "Les services suivent un ordre manuel : faites glisser cette ligne dans la liste pour la déplacer.",
+      "de": "Leistungen stehen in manueller Reihenfolge: Ziehe diese Zeile in der Liste, um sie zu verschieben.",
+      "it": "I servizi seguono un ordine manuale: trascina questa riga nella lista per spostarla.",
+      "pt": "Os serviços seguem uma ordem manual: arraste esta linha na lista para a mover."
+    },
+    "f_l6oomf45ainp": 4500,
+    "f_jcnwz09uvty0": "#c2410c"
+  },
+  "assets": []
+}

@@ -1,0 +1,28 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Writes the PHP stubs of the extension contract (`Croon\Build\ContractStubs`)
+ * to `<output>`, for the extension kit (`kit/build.ts`): authors' editors
+ * and PHPStan read Croon's types from them.
+ *
+ * Usage: bin/write-extension-stubs <output>
+ */
+
+declare(strict_types=1);
+
+use Croon\Build\ContractStubs;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$output = $argv[1] ?? '';
+
+if ($output === '' || count($argv) !== 2) {
+    fwrite(STDERR, "Usage: bin/write-extension-stubs <output>\n");
+    exit(2);
+}
+
+if (file_put_contents($output, ContractStubs::source()) === false) {
+    fwrite(STDERR, "Error: could not write {$output}.\n");
+    exit(1);
+}

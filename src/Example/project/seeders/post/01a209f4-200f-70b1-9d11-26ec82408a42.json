@@ -1,0 +1,62 @@
+{
+  "id": "01a209f4-200f-70b1-9d11-26ec82408a42",
+  "modelId": "m_snyjfxvvt12o",
+  "status": "published",
+  "locales": null,
+  "position": 1024,
+  "sample": true,
+  "values": {
+    "f_peqy7o8nxzoi": {
+      "en": "Welcome to the example project",
+      "ca": "Et donem la benvinguda al projecte d'exemple",
+      "es": "Te damos la bienvenida al proyecto de ejemplo",
+      "fr": "Bienvenue dans le projet d'exemple",
+      "de": "Willkommen im Beispielprojekt",
+      "it": "Benvenuto nel progetto di esempio",
+      "pt": "Bem-vindo ao projeto de exemplo"
+    },
+    "f_vsxbitpf3eec": "welcome-to-the-example-project",
+    "f_ktb1cupjd29i": "2026-11-02",
+    "f_76ygs03qbroh": "01a209f4-1eb2-7040-ab2c-f73c251cc460",
+    "f_77cc2bjaoxo6": ["news"],
+    "f_tcnded54e17i": {
+      "en": "Everything here is sample content, marked as such. Remove it all in Schema › Sample content.",
+      "ca": "Tot el que hi ha aquí és contingut de mostra, marcat com a tal. Retira-ho tot a Schema › Sample content.",
+      "es": "Todo lo que hay aquí es contenido de muestra, marcado como tal. Retíralo todo en Schema › Sample content.",
+      "fr": "Tout ici est du contenu d'exemple, marqué comme tel. Retirez tout dans Schema › Sample content.",
+      "de": "Alles hier ist Beispielinhalt und so markiert. Entferne alles unter Schema › Sample content.",
+      "it": "Tutto qui è contenuto di esempio, contrassegnato come tale. Rimuovi tutto in Schema › Sample content.",
+      "pt": "Tudo aqui é conteúdo de exemplo, marcado como tal. Remova tudo em Schema › Sample content."
+    },
+    "f_88y0pfjwzdgd": {
+      "en": "<p>This body is a long text in <strong>HTML</strong>, written with a visual editor and cleaned when it is saved.</p>",
+      "ca": "<p>Aquest cos és un text llarg en <strong>HTML</strong>, escrit amb un editor visual i netejat en desar-lo.</p>",
+      "es": "<p>Este cuerpo es un texto largo en <strong>HTML</strong>, escrito con un editor visual y limpiado al guardarlo.</p>",
+      "fr": "<p>Ce corps est un texte long en <strong>HTML</strong>, écrit avec un éditeur visuel et nettoyé à l&#039;enregistrement.</p>",
+      "de": "<p>Dieser Text ist ein langer Text in <strong>HTML</strong>, mit einem visuellen Editor geschrieben und beim Speichern bereinigt.</p>",
+      "it": "<p>Questo corpo è un testo lungo in <strong>HTML</strong>, scritto con un editor visuale e ripulito al salvataggio.</p>",
+      "pt": "<p>Este corpo é um texto longo em <strong>HTML</strong>, escrito com um editor visual e limpo ao guardar.</p>"
+    },
+    "f_soy21f5lq3du": "01a209f4-1f50-77e5-9b7c-2a2abf51dafd"
+  },
+  "assets": [
+    {
+      "id": "01a209f4-1f50-77e5-9b7c-2a2abf51dafd",
+      "file": "assets/01a209f4-1f50-77e5-9b7c-2a2abf51dafd/sample-3x2-1.png",
+      "name": "sample-3x2-1.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

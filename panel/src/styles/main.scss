@@ -1,0 +1,346 @@
+// Design tokens. Quiet neutrals, one accent, hairline borders; dark follows the
+// system unless `data-theme` on <html> says otherwise. Text colours keep at
+// least 4.5:1 contrast on the surfaces they are used on, in both themes.
+:root {
+  --color-text: #17181c;
+  --color-muted: #62666e;
+  --color-faint: #6b6f76;
+  --color-border: #e8e9ec;
+  --color-border-strong: #d8dade;
+  /* The page behind everything, the sidebar, the inset panel, and cards. */
+  --color-canvas: #fbfbfc;
+  --color-surface: #f4f4f6;
+  --color-background: #fff;
+  --color-surface-raised: #fff;
+  /* An open block's body: a step back from the cards nested in it. */
+  --color-surface-open: #fafafa;
+  --color-input: #fff;
+  --color-hover: rgb(0 0 0 / 4%);
+  --color-selected: rgb(0 0 0 / 6%);
+  --color-neutral-soft: rgb(0 0 0 / 5%);
+  --color-accent: #5b5bd6;
+  --color-accent-hover: #4f4fc6;
+  --color-accent-soft: rgb(91 91 214 / 10%);
+  --color-on-accent: #fff;
+  /* Accent text on the accent's tint (12 % over the input surface), kept at 4.5:1; a project's accent derives its own. */
+  --color-accent-text: var(--color-accent);
+  /* Status colours: `-fill` for bars and dots, the plain token for text, kept at 4.5:1 on its `-soft` tint. */
+  --color-success: #047857;
+  --color-success-fill: #10b981;
+  --color-success-soft: #d1fae5;
+  --color-warning: #c2410c;
+  --color-warning-fill: #f97316;
+  --color-warning-soft: #ffedd5;
+  --color-danger: #c93838;
+  --color-danger-soft: rgb(201 56 56 / 10%);
+  /* The dashboard chart's two series, checked for colour-blind separation on cards in both themes. */
+  --color-chart-created: var(--color-accent);
+  --color-chart-published: var(--color-success-fill);
+  /* One colour per family of field types, for their icon tiles. */
+  --color-type-blue: #3b82f6;
+  --color-type-violet: #8b5cf6;
+  --color-type-green: #10b981;
+  --color-type-amber: #f59e0b;
+  --color-type-pink: #ec4899;
+  --color-type-cyan: #06b6d4;
+  --color-type-orange: #f97316;
+  --color-type-indigo: #6366f1;
+  /* Highlighted code: CodeMirror's default colours, with its orange darkened to keep 4.5:1. */
+  --color-code-keyword: #708;
+  --color-code-atom: #219;
+  --color-code-number: #164;
+  --color-code-string: #a11;
+  --color-code-regexp: #c40;
+  --color-code-comment: #940;
+  --color-code-variable: #05a;
+  --color-code-definition: #00f;
+  --color-code-function: #05a;
+  --color-code-property: #00c;
+  --color-code-type: #085;
+  --color-code-tag: #170;
+  --color-code-attribute: #00c;
+  --shadow: 0 1px 2px rgb(0 0 0 / 4%);
+  --shadow-overlay: 0 12px 32px rgb(0 0 0 / 12%), 0 0 0 1px rgb(0 0 0 / 6%);
+  --focus-ring: 0 0 0 3px var(--color-accent-soft);
+  /* Scrollbar thumbs, on a transparent track. */
+  --color-scrollbar: rgb(0 0 0 / 20%);
+  --color-scrollbar-hover: rgb(0 0 0 / 35%);
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-s: 0.75rem;
+  --space-m: 1rem;
+  --space-l: 1.5rem;
+  --space-xl: 2.5rem;
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-s: 0.8125rem;
+  --text-m: 0.875rem;
+  --text-l: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.375rem;
+  /* Hints under fields and section notes: below the text they explain. */
+  --text-hint: var(--text-xs);
+  --radius-s: 6px;
+  --radius: 7px;
+  --radius-m: 8px;
+  --radius-l: 10px;
+  --radius-xl: 12px;
+  /* Every single-line control: inputs, selects, buttons, segmented controls. */
+  --control-height: 2rem;
+  /* Icon buttons of toolbars and "⋯" menus. */
+  --control-height-compact: 1.75rem;
+  --sidebar-width: 14.5rem;
+  /* The column of every screen: forms, editors, the builder, lists, and the dashboard. */
+  --page-width: 64rem;
+  /* The measure of a settings form inside that column, so its inputs stay readable. */
+  --form-width: 34rem;
+  --page-gutter: var(--space-l);
+  /* How far a screen's title sits below the top bar (`PageHeader`), or below the record editor's languages. */
+  --page-header-top: 1.25rem;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  color-scheme: light;
+}
+
+@mixin dark {
+  --color-text: #ececee;
+  --color-muted: #a0a3aa;
+  --color-faint: #8b8f97;
+  --color-border: #232327;
+  --color-border-strong: #2f3035;
+  --color-canvas: #0e0e10;
+  --color-surface: #0e0e10;
+  --color-background: #141416;
+  --color-surface-raised: #1a1a1d;
+  --color-surface-open: #161619;
+  --color-input: #111113;
+  --color-hover: rgb(255 255 255 / 4%);
+  --color-selected: rgb(255 255 255 / 7%);
+  --color-neutral-soft: rgb(255 255 255 / 6%);
+  --color-accent: #7c7cf0;
+  --color-accent-hover: #8d8df5;
+  --color-accent-soft: rgb(124 124 240 / 14%);
+  --color-on-accent: #0d0d14;
+  --color-success: #34d399;
+  --color-success-fill: #10b981;
+  --color-success-soft: rgb(16 185 129 / 16%);
+  --color-warning: #fb923c;
+  --color-warning-fill: #f97316;
+  --color-warning-soft: rgb(249 115 22 / 16%);
+  --color-danger: #ef6b6b;
+  --color-danger-soft: rgb(239 107 107 / 12%);
+  /* CodeMirror's One Dark colours. */
+  --color-code-keyword: #c678dd;
+  --color-code-atom: #d19a66;
+  --color-code-number: #e5c07b;
+  --color-code-string: #98c379;
+  --color-code-regexp: #56b6c2;
+  --color-code-comment: #7d8799;
+  --color-code-variable: #e06c75;
+  --color-code-definition: #abb2bf;
+  --color-code-function: #61afef;
+  --color-code-property: #e06c75;
+  --color-code-type: #e5c07b;
+  --color-code-tag: #e06c75;
+  --color-code-attribute: #d19a66;
+  --shadow: none;
+  --shadow-overlay: 0 12px 32px rgb(0 0 0 / 50%), 0 0 0 1px rgb(255 255 255 / 7%);
+  --color-scrollbar: rgb(255 255 255 / 18%);
+  --color-scrollbar-hover: rgb(255 255 255 / 30%);
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-m);
+  font-feature-settings:
+    'cv11' 1,
+    'ss01' 1;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+// Scrollbars that take room (Windows, and macOS with a mouse or with them
+// always shown) become a thin rounded thumb on a transparent track instead of
+// the system's grey gutter. `markClassicScrollbars` sets the class: overlay
+// scrollbars are left alone, since these rules would keep them on screen.
+// Chromium and Safari use `::-webkit-scrollbar`, which also drops Windows'
+// arrow buttons; Chromium ignores it on an element with the standard
+// properties, so those apply only where it does not exist (Firefox).
+// `:where` keeps them below any component that hides its own scrollbar.
+:where(.has-classic-scrollbars, .has-classic-scrollbars *) {
+  &::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  &::-webkit-scrollbar-track,
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: var(--color-scrollbar) padding-box;
+
+    &:hover {
+      background-color: var(--color-scrollbar-hover);
+    }
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scrollbar) transparent;
+  }
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+// Running text never ends on a word alone on its last line.
+p,
+li,
+dd,
+dt,
+label,
+legend,
+figcaption,
+blockquote {
+  text-wrap: pretty;
+}
+
+// Links take the project's accent; components that style their own override it.
+a {
+  color: var(--color-accent-text);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (width < 40rem) {
+  :root {
+    --page-gutter: var(--space-m);
+  }
+}
+
+/* Text areas grow only downwards, so none can be dragged wider than its column. */
+textarea {
+  max-width: 100%;
+  resize: vertical;
+}
+
+/* Checkboxes drawn in the panel's style: a tick on the accent colour. Switches draw their own. */
+input[type='checkbox']:not([role='switch']) {
+  display: inline-grid;
+  flex: none;
+  place-content: center;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  background: var(--color-input);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+  appearance: none;
+
+  &::before {
+    width: 0.625rem;
+    height: 0.625rem;
+    background: var(--color-on-accent);
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%);
+    transform: scale(0);
+    transition: transform 0.12s;
+    content: '';
+  }
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-accent);
+  }
+
+  &:checked {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+
+    &::before {
+      transform: scale(1);
+    }
+  }
+
+  /* Some of what it stands for is ticked: a dash instead of the tick. */
+  &:indeterminate {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+
+    &::before {
+      clip-path: inset(38% 0 round 1px);
+      transform: scale(1);
+    }
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+/* Text for screen readers only, such as labels of icon-only buttons. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Motion is decoration: people who ask for less get none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

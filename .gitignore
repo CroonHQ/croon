@@ -1,0 +1,31 @@
+# Dependencies
+/vendor/
+node_modules/
+
+# Build output
+/assets/panel/
+/kit/examples/*/panel/
+
+# Runtime data
+/storage/*
+!/storage/.htaccess
+/media/*
+!/media/.htaccess
+
+# Tooling
+/.phpstan/
+/.phpunit.cache/
+/playwright-report/
+/test-results/
+.DS_Store
+
+# Packages
+/dist/
+
+# Installation
+/config.php
+/pro/
+/extensions/
+
+# Schema of a local installation
+/schema/

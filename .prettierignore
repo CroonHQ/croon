@@ -1,0 +1,8 @@
+assets/
+.claude/
+vendor/
+storage/
+pnpm-lock.yaml
+composer.lock
+*.php
+tests/fixtures/site-types/croon.types.ts

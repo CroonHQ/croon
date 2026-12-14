@@ -1,0 +1,46 @@
+{
+  "id": "m_9x1lfuqvcsu0",
+  "apiKey": "quote",
+  "kind": "block",
+  "label": "Quote",
+  "description": "A sentence someone said, and who said it.",
+  "publicRead": false,
+  "fields": [
+    {
+      "id": "f_zfauuamuqb0s",
+      "apiKey": "text",
+      "type": "longText",
+      "label": "Quote",
+      "required": true,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "format": "plain"
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "textarea",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_2ijxid8zsxra",
+      "apiKey": "author",
+      "type": "text",
+      "label": "Author",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {},
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 100
+      }
+    }
+  ]
+}

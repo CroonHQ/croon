@@ -1,0 +1,38 @@
+{
+  "name": "@croonhq/extension-kit",
+  "description": "Build panel code for Croon extensions: the Vite preset, the types of @croon/panel, the panel's Sass mixins, and PHP stubs of the extension contract.",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "homepage": "https://croon.dev/docs",
+  "keywords": [
+    "croon",
+    "cms",
+    "extension",
+    "vite"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./panel": {
+      "types": "./panel.d.ts"
+    },
+    "./tsconfig.json": "./tsconfig.json",
+    "./php/*": "./php/*"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "panel.d.ts",
+    "tsconfig.json",
+    "shared-exports.json",
+    "styles",
+    "php",
+    "LICENSE.md",
+    "README.md"
+  ]
+}

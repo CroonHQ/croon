@@ -1,0 +1,64 @@
+# The media library's files, served by the web server itself. Nothing here
+# ever runs, folders are never listed, and browsers may not guess another
+# type than the one the extension gives. SVG, sanitized on upload, is sent
+# with a policy that runs and loads nothing, should it be opened on its own.
+# A derived image that does not exist yet is not a file, so the root
+# .htaccess sends its request to index.php, which makes it once.
+
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+Options -ExecCGI
+
+# Scripts never run here, whatever their extension or handler.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pl .py .cgi .shtml
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pl .py .cgi .shtml
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phar|pl|py|cgi|sh|shtml|htaccess|html?|svgz|xml)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_mime.c>
+    AddType image/webp .webp
+    AddType image/avif .avif
+    AddType image/svg+xml .svg
+    AddType application/zip .zip
+    AddType application/vnd.ms-word.document.macroEnabled.12 .docm
+    AddType application/vnd.ms-excel.sheet.macroEnabled.12 .xlsm
+    AddType application/vnd.ms-powerpoint.presentation.macroEnabled.12 .pptm
+    AddType application/octet-stream .bin
+    AddType text/plain .txt
+    AddType text/csv .csv
+    AddType text/vtt .vtt
+    AddType application/x-subrip .srt
+    AddCharset utf-8 .txt .csv .vtt .srt
+</IfModule>
+
+# Every path carries the asset's revision (`r3/`), so the bytes at a path
+# never change.
+# Documents and archives are downloaded rather than opened in the site's
+# origin; captions are not, for a <track> to read them. A file of any other
+# type is stored as file.bin, and its address goes to index.php, which sends
+# it as a download.
+# Media is public, so a site on another domain may read an image into a
+# canvas or a WebGL texture.
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Access-Control-Allow-Origin "*"
+    Header set Cache-Control "public, max-age=31536000, immutable"
+    <FilesMatch "(?i)\.(pdf|txt|csv|docx|xlsx|pptx|docm|xlsm|pptm|odt|ods|odp|zip|bin)$">
+        Header set Content-Disposition "attachment"
+    </FilesMatch>
+    <FilesMatch "(?i)\.svg$">
+        Header set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+    </FilesMatch>
+</IfModule>

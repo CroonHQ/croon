@@ -1,0 +1,106 @@
+{
+  "id": "m_o06o3kbr6lhj",
+  "apiKey": "hero",
+  "kind": "block",
+  "label": "Hero",
+  "description": "A large heading with an image and a button, for the top of a page.",
+  "publicRead": false,
+  "fields": [
+    {
+      "id": "f_48o3voax8j6w",
+      "apiKey": "heading",
+      "type": "text",
+      "label": "Heading",
+      "required": true,
+      "localized": false,
+      "default": null,
+      "settings": {},
+      "validations": {
+        "length": {
+          "max": 80
+        }
+      },
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_oibhf3wf1lqs",
+      "apiKey": "intro",
+      "type": "longText",
+      "label": "Introduction",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "format": "plain"
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "textarea",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_4guj1zxy6cx8",
+      "apiKey": "image",
+      "type": "media",
+      "label": "Image",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "kinds": ["image"],
+        "aspectRatio": "16:9"
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "library",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_rm6so57dbaiw",
+      "apiKey": "buttonLabel",
+      "type": "text",
+      "label": "Button label",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {},
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 50
+      }
+    },
+    {
+      "id": "f_uo8j28gthaqm",
+      "apiKey": "buttonLink",
+      "type": "link",
+      "label": "Button link",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "models": ["m_0ogobazqipdc", "m_bx6op8hadli2"]
+      },
+      "validations": {},
+      "presentation": {
+        "help": "A path of the site, a web address, or a project or page.",
+        "placeholder": "",
+        "editor": "picker",
+        "width": 50
+      }
+    }
+  ]
+}

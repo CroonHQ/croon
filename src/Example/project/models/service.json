@@ -1,0 +1,120 @@
+{
+  "id": "m_fgstin5crc72",
+  "apiKey": "service",
+  "kind": "collection",
+  "label": "Services",
+  "description": "What the studio offers, in an order editors arrange by dragging.",
+  "publicRead": true,
+  "titleField": "f_h9962trobbgh",
+  "fields": [
+    {
+      "id": "f_h9962trobbgh",
+      "apiKey": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "localized": true,
+      "default": null,
+      "settings": {},
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_tcz3u12oe7ew",
+      "apiKey": "slug",
+      "type": "slug",
+      "label": "Slug",
+      "required": true,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "source": "f_h9962trobbgh"
+      },
+      "validations": {
+        "unique": true
+      },
+      "presentation": {
+        "help": "Filled from the name until you change it by hand.",
+        "placeholder": "",
+        "editor": "input",
+        "width": 100,
+        "prefix": "services/"
+      }
+    },
+    {
+      "id": "f_szpd2vogeks4",
+      "apiKey": "summary",
+      "type": "longText",
+      "label": "Summary",
+      "required": false,
+      "localized": true,
+      "default": null,
+      "settings": {
+        "format": "plain"
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "textarea",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_l6oomf45ainp",
+      "apiKey": "priceFrom",
+      "type": "number",
+      "label": "Price from",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "integer": true
+      },
+      "validations": {
+        "range": {
+          "min": 0
+        }
+      },
+      "presentation": {
+        "help": "In euros, without decimals.",
+        "placeholder": "",
+        "editor": "input",
+        "width": 50
+      }
+    },
+    {
+      "id": "f_jcnwz09uvty0",
+      "apiKey": "color",
+      "type": "color",
+      "label": "Colour",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "alpha": false
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "picker",
+        "width": 50
+      }
+    }
+  ],
+  "listColumns": {
+    "fields": ["f_l6oomf45ainp", "f_jcnwz09uvty0"],
+    "languages": true,
+    "status": true,
+    "updated": false
+  },
+  "defaultOrder": {
+    "by": "manual"
+  }
+}

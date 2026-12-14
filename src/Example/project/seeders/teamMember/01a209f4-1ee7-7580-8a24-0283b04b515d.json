@@ -1,0 +1,43 @@
+{
+  "id": "01a209f4-1ee7-7580-8a24-0283b04b515d",
+  "modelId": "m_fzd7dxz1u13e",
+  "status": "published",
+  "locales": null,
+  "position": 2048,
+  "sample": true,
+  "values": {
+    "f_iu5ocqdalynx": "Jon Ibarra",
+    "f_9kat3rn1s4pl": "designer",
+    "f_3irwpsvf6zdt": "01a209f4-1ed8-777e-a7ad-4574f24062e8",
+    "f_v8059ahu9qyx": "jon@example.com",
+    "f_qw4nocdg4dqu": {
+      "en": "Jon designs identities. His role is a select field: one option from a fixed list.",
+      "ca": "En Jon dissenya identitats. El seu rol és un camp de selecció: una opció d'una llista fixa.",
+      "es": "Jon diseña identidades. Su rol es un campo de selección: una opción de una lista fija.",
+      "fr": "Jon conçoit des identités. Son rôle est un champ de sélection : une option dans une liste fixe.",
+      "de": "Jon gestaltet Markenauftritte. Seine Rolle ist ein Auswahlfeld: eine Option aus einer festen Liste.",
+      "it": "Jon progetta identità. Il suo ruolo è un campo di selezione: un'opzione da un elenco fisso.",
+      "pt": "O Jon desenha identidades. A sua função é um campo de seleção: uma opção de uma lista fixa."
+    }
+  },
+  "assets": [
+    {
+      "id": "01a209f4-1ed8-777e-a7ad-4574f24062e8",
+      "file": "assets/01a209f4-1ed8-777e-a7ad-4574f24062e8/sample-3x4-2.png",
+      "name": "sample-3x4-2.png",
+      "alt": {
+        "en": "Placeholder portrait",
+        "ca": "Retrat de mostra",
+        "es": "Retrato de muestra",
+        "fr": "Portrait provisoire",
+        "de": "Platzhalter-Porträt",
+        "it": "Ritratto di esempio",
+        "pt": "Retrato de exemplo"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "id": "m_ats2mijraaqk",
+  "apiKey": "siteSettings",
+  "kind": "singleton",
+  "label": "Site settings",
+  "description": "One record with what the whole site shares; saving publishes it.",
+  "publicRead": true,
+  "publishOnSave": true,
+  "titleField": "f_8rwmw4swv5jn",
+  "fields": [
+    {
+      "id": "f_8rwmw4swv5jn",
+      "apiKey": "siteName",
+      "type": "text",
+      "label": "Site name",
+      "required": true,
+      "localized": false,
+      "default": null,
+      "settings": {},
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 50
+      }
+    },
+    {
+      "id": "f_elcz8pzulc9n",
+      "apiKey": "tagline",
+      "type": "text",
+      "label": "Tagline",
+      "required": false,
+      "localized": true,
+      "default": null,
+      "settings": {},
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 50
+      }
+    },
+    {
+      "id": "f_p8nxjd1owcnd",
+      "apiKey": "homePage",
+      "type": "relation",
+      "label": "Home page",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "models": ["m_bx6op8hadli2"]
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "picker",
+        "width": 50
+      }
+    },
+    {
+      "id": "f_498dbozq2vff",
+      "apiKey": "shareImage",
+      "type": "media",
+      "label": "Sharing image",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "kinds": ["image"],
+        "aspectRatio": "40:21"
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "library",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_b42o2jlyhg2l",
+      "apiKey": "contactEmail",
+      "type": "email",
+      "label": "Contact email",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {},
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 50
+      }
+    },
+    {
+      "id": "f_4yfd1wlyjqyx",
+      "apiKey": "address",
+      "type": "longText",
+      "label": "Address",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "format": "plain"
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "textarea",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_rbq3ebzny621",
+      "apiKey": "location",
+      "type": "location",
+      "label": "Location",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {},
+      "validations": {},
+      "presentation": {
+        "help": "Latitude and longitude, for the site's map.",
+        "placeholder": "",
+        "editor": "coordinates",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_2j56i3trgkf4",
+      "apiKey": "social",
+      "type": "json",
+      "label": "Social networks",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {},
+      "validations": {},
+      "presentation": {
+        "help": "JSON, for data no other field type describes.",
+        "placeholder": "",
+        "editor": "code",
+        "width": 100
+      }
+    }
+  ],
+  "layout": [
+    "f_8rwmw4swv5jn",
+    "f_elcz8pzulc9n",
+    "f_p8nxjd1owcnd",
+    "f_498dbozq2vff",
+    {
+      "id": "s_45ioewfxcp5y",
+      "kind": "group",
+      "label": "Contact",
+      "collapsed": false,
+      "items": ["f_b42o2jlyhg2l", "f_4yfd1wlyjqyx", "f_rbq3ebzny621", "f_2j56i3trgkf4"]
+    }
+  ]
+}

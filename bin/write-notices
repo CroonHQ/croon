@@ -1,0 +1,41 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Writes the third-party notices of a package (`Croon\Build\ThirdPartyNotices`):
+ * the license texts of the npm packages a panel build compiled in, from the
+ * list `panel/bundled-modules.ts` writes when `CROON_BUNDLED_MODULES` names
+ * a file, for the product `<name>`. bin/package writes it as the package's
+ * `THIRD-PARTY-NOTICES.md`.
+ *
+ * Usage: bin/write-notices <bundled-modules.json> <name> <output>
+ */
+
+declare(strict_types=1);
+
+use Croon\Build\ThirdPartyNotices;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$arguments = array_slice($argv, 1);
+
+if (count($arguments) !== 3 || in_array('', $arguments, true)) {
+    fwrite(STDERR, "Usage: bin/write-notices <bundled-modules.json> <name> <output>\n");
+    exit(2);
+}
+
+[$modules, $name, $output] = $arguments;
+
+try {
+    $notices = ThirdPartyNotices::fromBundledModules($name, $modules);
+} catch (RuntimeException $exception) {
+    fwrite(STDERR, 'Error: ' . $exception->getMessage() . "\n");
+    exit(1);
+}
+
+if (file_put_contents($output, $notices->toMarkdown()) === false) {
+    fwrite(STDERR, "Error: could not write {$output}.\n");
+    exit(1);
+}
+
+printf("%s: %d packages\n", basename($output), count($notices->entries));

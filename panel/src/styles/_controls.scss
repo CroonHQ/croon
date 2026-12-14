@@ -1,0 +1,114 @@
+// Text controls drawn like the ones `FormField` styles, for editors made of
+// several controls (Markdown, color, location, JSON). Single-line controls
+// are `--control-height` tall; `$multiline` ones grow with their text.
+@mixin text-control($multiline: false) {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--color-input);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-m);
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
+
+  @if $multiline {
+    padding: 0.625rem var(--space-s);
+  } @else {
+    height: var(--control-height);
+    padding: 0 var(--space-s);
+  }
+
+  &:focus {
+    border-color: var(--color-accent);
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+}
+
+// A native select drawn like the other controls, with the panel's own
+// chevron instead of the browser's.
+@mixin select-chevron {
+  padding-right: 2rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238b8f97' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.625rem center;
+  appearance: none;
+}
+
+// A row of small icon buttons above a text area or a rich text editor.
+@mixin toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-bottom: 0;
+  border-radius: var(--radius-m) var(--radius-m) 0 0;
+}
+
+@mixin toolbar-button {
+  display: grid;
+  place-items: center;
+  width: var(--control-height-compact);
+  height: var(--control-height-compact);
+  padding: 0;
+  color: var(--color-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text);
+    background: var(--color-hover);
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+}
+
+// The description under the title of an option card (a field type, a
+// model kind, a setting with a hint): a block of small muted text set
+// tighter than body text, so a two-line description reads as one note, a
+// little below its title.
+@mixin option-description {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: var(--text-s);
+  line-height: 1.3;
+  color: var(--color-muted);
+}
+
+// The icon of a field type on a tile tinted with its family's color, with
+// one modifier per color: `&__icon { @include type-tile; }` and
+// `.block__icon--green`.
+@mixin type-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius);
+
+  @each $color in blue, violet, green, amber, pink, cyan, orange, indigo {
+    &--#{$color} {
+      color: var(--color-type-#{$color});
+      background: color-mix(in srgb, var(--color-type-#{$color}) 14%, transparent);
+    }
+  }
+}
+
+// A checkerboard behind pictures, so their transparent parts show as such.
+@mixin checkerboard {
+  background:
+    repeating-conic-gradient(var(--color-neutral-soft) 0 25%, transparent 0 50%) 50% / 1rem 1rem,
+    var(--color-surface);
+}

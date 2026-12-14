@@ -1,0 +1,20 @@
+parameters:
+    level: max
+    # The repository's own cache, not one in the system's temporary folder that
+    # every project and checkout would share when their checks run at once.
+    tmpDir: .phpstan
+    paths:
+        - src
+        - build
+        - tests
+        - kit/examples/hello/src
+        - kit/examples/icons/src
+        - index.php
+        - serve.php
+        - bin/dev-license-service.php
+        - bin/release-key
+        - bin/sign-release
+        - bin/write-sbom
+        - bin/write-extension-stubs
+        - bin/build-web-installer
+        - web-installer/install.php

@@ -1,0 +1,2 @@
+# Runtime data is never served, even without mod_rewrite.
+Require all denied

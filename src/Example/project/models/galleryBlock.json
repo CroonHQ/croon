@@ -1,0 +1,47 @@
+{
+  "id": "m_oqgz1ak4yayf",
+  "apiKey": "galleryBlock",
+  "kind": "block",
+  "label": "Gallery",
+  "description": "Several images with a caption.",
+  "publicRead": false,
+  "fields": [
+    {
+      "id": "f_s8fsk78ju0mm",
+      "apiKey": "images",
+      "type": "gallery",
+      "label": "Images",
+      "required": true,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "kinds": ["image"],
+        "aspectRatio": "3:2"
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "library",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_6eb85ey9bsld",
+      "apiKey": "caption",
+      "type": "text",
+      "label": "Caption",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {},
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 100
+      }
+    }
+  ]
+}

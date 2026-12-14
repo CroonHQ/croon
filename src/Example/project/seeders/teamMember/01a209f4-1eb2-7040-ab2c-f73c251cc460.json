@@ -1,0 +1,43 @@
+{
+  "id": "01a209f4-1eb2-7040-ab2c-f73c251cc460",
+  "modelId": "m_fzd7dxz1u13e",
+  "status": "published",
+  "locales": null,
+  "position": 1024,
+  "sample": true,
+  "values": {
+    "f_iu5ocqdalynx": "Ada Moreno",
+    "f_9kat3rn1s4pl": "founder",
+    "f_3irwpsvf6zdt": "01a209f4-1ea4-749d-808b-6a6e38f08355",
+    "f_v8059ahu9qyx": "ada@example.com",
+    "f_qw4nocdg4dqu": {
+      "en": "**Ada** founded the studio. This bio is a Markdown field: the site renders it.",
+      "ca": "L'**Ada** va fundar l'estudi. Aquesta biografia és un camp Markdown: el web el renderitza.",
+      "es": "**Ada** fundó el estudio. Esta biografía es un campo Markdown: el sitio lo renderiza.",
+      "fr": "**Ada** a fondé le studio. Cette biographie est un champ Markdown : le site en fait le rendu.",
+      "de": "**Ada** hat das Studio gegründet. Diese Biografie ist ein Markdown-Feld: Die Website rendert es.",
+      "it": "**Ada** ha fondato lo studio. Questa biografia è un campo Markdown: il sito lo visualizza.",
+      "pt": "A **Ada** fundou o estúdio. Esta biografia é um campo Markdown: o site apresenta-o."
+    }
+  },
+  "assets": [
+    {
+      "id": "01a209f4-1ea4-749d-808b-6a6e38f08355",
+      "file": "assets/01a209f4-1ea4-749d-808b-6a6e38f08355/sample-3x4-1.png",
+      "name": "sample-3x4-1.png",
+      "alt": {
+        "en": "Placeholder portrait",
+        "ca": "Retrat de mostra",
+        "es": "Retrato de muestra",
+        "fr": "Portrait provisoire",
+        "de": "Platzhalter-Porträt",
+        "it": "Ritratto di esempio",
+        "pt": "Retrato de exemplo"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

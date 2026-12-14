@@ -1,0 +1,6 @@
+{
+  "name": "hello",
+  "version": "1.0.0",
+  "contract": 1,
+  "entry": "Acme\\Hello\\HelloExtension"
+}

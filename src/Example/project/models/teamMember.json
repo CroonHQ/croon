@@ -1,0 +1,130 @@
+{
+  "id": "m_fzd7dxz1u13e",
+  "apiKey": "teamMember",
+  "kind": "collection",
+  "label": "Team",
+  "description": "The people of the studio.",
+  "publicRead": true,
+  "titleField": "f_iu5ocqdalynx",
+  "previewImageField": "f_3irwpsvf6zdt",
+  "fields": [
+    {
+      "id": "f_iu5ocqdalynx",
+      "apiKey": "name",
+      "type": "text",
+      "label": "Name",
+      "required": true,
+      "localized": false,
+      "default": null,
+      "settings": {},
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_9kat3rn1s4pl",
+      "apiKey": "role",
+      "type": "select",
+      "label": "Role",
+      "required": true,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "options": [
+          {
+            "value": "founder",
+            "label": "Founder"
+          },
+          {
+            "value": "designer",
+            "label": "Designer"
+          },
+          {
+            "value": "developer",
+            "label": "Developer"
+          }
+        ]
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "radios",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_3irwpsvf6zdt",
+      "apiKey": "portrait",
+      "type": "media",
+      "label": "Portrait",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "kinds": ["image"],
+        "aspectRatio": "3:4"
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "library",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_v8059ahu9qyx",
+      "apiKey": "email",
+      "type": "email",
+      "label": "Email",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {},
+      "validations": {
+        "unique": true
+      },
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_qw4nocdg4dqu",
+      "apiKey": "bio",
+      "type": "longText",
+      "label": "Bio",
+      "required": false,
+      "localized": true,
+      "default": null,
+      "settings": {
+        "format": "markdown",
+        "toolbar": ["bold", "italic", "link"]
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "markdown",
+        "width": 100
+      }
+    }
+  ],
+  "listColumns": {
+    "fields": ["f_9kat3rn1s4pl", "f_v8059ahu9qyx"],
+    "languages": true,
+    "status": true,
+    "updated": false
+  },
+  "defaultOrder": {
+    "by": "title",
+    "direction": "asc"
+  }
+}

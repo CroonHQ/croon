@@ -1,0 +1,40 @@
+# Croon on Apache and LiteSpeed. Only files under assets/ and media/, the
+# built panel code of Pro and extensions, and the files a certificate
+# authority reads under .well-known/ are served directly; every other
+# request goes to index.php.
+
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Pass the Authorization header to PHP (needed by API tokens on CGI/FPM).
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteRule ^index\.php$ - [L]
+
+    # The files a certificate authority reads to issue or renew the site's
+    # certificate (Let's Encrypt, cPanel's AutoSSL), named as tokens so no
+    # script runs; Croon's own addresses under .well-known/ go to index.php.
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^\.well-known/((acme-challenge|cpanel-dcv)/[A-Za-z0-9_-]+|pki-validation/[A-Za-z0-9_-]+\.txt)$ - [L]
+
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^assets/ - [L]
+
+    # The built panel code of Pro and of extensions: scripts, styles, fonts,
+    # and images only, never their PHP or anything else of theirs.
+    # The file Apache resolved, not only the address, must be one of them.
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteCond %{REQUEST_FILENAME} \.(js|css|woff2|png|jpe?g|webp)$
+    RewriteRule ^(pro|extensions/[a-z0-9][a-z0-9-]*)/panel/.+\.(js|css|woff2|png|jpe?g|webp)$ - [L]
+
+    # The media library's files; a derived image not made yet goes to index.php.
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^media/ - [L]
+
+    RewriteRule ^ index.php [L]
+</IfModule>

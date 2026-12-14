@@ -1,0 +1,104 @@
+{
+  "id": "01a209f4-1ff0-7257-a909-3ffa7a3448cb",
+  "modelId": "m_0ogobazqipdc",
+  "status": "published",
+  "locales": null,
+  "position": 3072,
+  "sample": true,
+  "values": {
+    "f_h4mfr7zr2bwv": {
+      "en": "A catalogue for Northwind Bikes",
+      "ca": "Un catàleg per a Northwind Bikes",
+      "es": "Un catálogo para Northwind Bikes",
+      "fr": "Un catalogue pour Northwind Bikes",
+      "de": "Ein Katalog für Northwind Bikes",
+      "it": "Un catalogo per Northwind Bikes",
+      "pt": "Um catálogo para a Northwind Bikes"
+    },
+    "f_c21difj2og67": "northwind-bikes-catalogue",
+    "f_o4wr6xkzs96r": {
+      "en": "Open the Details tab: year, featured, brand colour, and live address are number, boolean, colour, and URL fields.",
+      "ca": "Obre la pestanya Details: l'any, el destacat, el color de marca i l'adreça són camps de número, booleà, color i URL.",
+      "es": "Abre la pestaña Details: el año, el destacado, el color de marca y la dirección son campos de número, booleano, color y URL.",
+      "fr": "Ouvrez l'onglet Details : l'année, la mise en avant, la couleur et l'adresse sont des champs nombre, booléen, couleur et URL.",
+      "de": "Öffne den Tab Details: Jahr, Hervorhebung, Markenfarbe und Adresse sind Zahlen-, Boolesche, Farb- und URL-Felder.",
+      "it": "Apri la scheda Details: anno, in evidenza, colore del marchio e indirizzo sono campi numero, booleano, colore e URL.",
+      "pt": "Abra o separador Details: o ano, o destaque, a cor da marca e o endereço são campos de número, booleano, cor e URL."
+    },
+    "f_05l92g3nbeqk": "01a209f4-1fe1-7369-9bea-538cdf6c0540",
+    "f_xk0g759y1dyt": [
+      "01a209f4-1fba-75a8-af0b-05f5eef01b70",
+      "01a209f4-1f50-77e5-9b7c-2a2abf51dafd"
+    ],
+    "f_qubc0a2g65n2": "01a209f4-1e81-722f-a7e3-b6cad6f5dcf7",
+    "f_uvebpafcxexf": 2024,
+    "f_ou57yqi86m85": false,
+    "f_xfcgtsm2kxe5": [
+      "01a209f4-1dda-7273-93b3-6a57e1e0c751",
+      "01a209f4-1de4-70a3-8dbc-8e09c5ee01b4",
+      "01a209f4-1dec-756a-a2bc-f506070a2df0"
+    ],
+    "f_uik7hvfn6pth": [
+      "01a209f4-1eb2-7040-ab2c-f73c251cc460",
+      "01a209f4-1f1b-7082-bdc5-64a23622cc5b"
+    ],
+    "f_03l083bqyo3j": "#15803d",
+    "f_12a6bwa50mva": "https://example.com/northwind-bikes"
+  },
+  "assets": [
+    {
+      "id": "01a209f4-1f50-77e5-9b7c-2a2abf51dafd",
+      "file": "assets/01a209f4-1f50-77e5-9b7c-2a2abf51dafd/sample-3x2-1.png",
+      "name": "sample-3x2-1.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    },
+    {
+      "id": "01a209f4-1fba-75a8-af0b-05f5eef01b70",
+      "file": "assets/01a209f4-1fba-75a8-af0b-05f5eef01b70/sample-3x2-3.png",
+      "name": "sample-3x2-3.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    },
+    {
+      "id": "01a209f4-1fe1-7369-9bea-538cdf6c0540",
+      "file": "assets/01a209f4-1fe1-7369-9bea-538cdf6c0540/sample-16x9-3.png",
+      "name": "sample-16x9-3.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

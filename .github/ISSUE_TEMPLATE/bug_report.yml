@@ -1,0 +1,57 @@
+name: Bug report
+description: Something in Croon does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting it. Please search the [existing issues](https://github.com/croonhq/croon/issues) first; if the bug is there, add what you know to it.
+
+        **A vulnerability never goes here:** email security@croon.dev instead ([croon.dev/security](https://croon.dev/security)).
+  - type: input
+    id: version
+    attributes:
+      label: Croon version
+      description: Settings › Updates shows it.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: pro
+    attributes:
+      label: Is Croon Pro installed?
+      options:
+        - 'No'
+        - 'Yes'
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: PHP version, database, and web server or hosting.
+      placeholder: PHP 8.3, SQLite, Apache on shared hosting
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Click …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Include any error message, and the browser console or server log if they show one.
+    validations:
+      required: true

@@ -1,0 +1,65 @@
+{
+  "name": "croonhq/croon",
+  "description": "Self-hosted headless CMS installable on conventional PHP hosting.",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": ">=8.3",
+    "masterminds/html5": "^2.7",
+    "psr/log": "^3.0",
+    "symfony/html-sanitizer": "^7.4",
+    "symfony/http-foundation": "^7.4",
+    "symfony/mailer": "^7.4",
+    "symfony/routing": "^7.4"
+  },
+  "require-dev": {
+    "laravel/pint": "^1.32",
+    "pestphp/pest": "^4.7",
+    "phpstan/phpstan": "^2.3"
+  },
+  "autoload": {
+    "psr-4": {
+      "Croon\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Acme\\Hello\\": "kit/examples/hello/src/",
+      "Acme\\Icons\\": "kit/examples/icons/src/",
+      "Croon\\Build\\": "build/",
+      "Croon\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "serve": [
+      "Composer\\Config::disableProcessTimeout",
+      "@php serve.php"
+    ],
+    "license-service": [
+      "Composer\\Config::disableProcessTimeout",
+      "@php -S 127.0.0.1:8300 bin/dev-license-service.php"
+    ],
+    "format": "pint --parallel",
+    "lint": "pint --test --parallel",
+    "analyse": "phpstan analyse --memory-limit=512M",
+    "test": "pest --parallel",
+    "check": [
+      "@lint",
+      "@analyse",
+      "@test"
+    ]
+  },
+  "config": {
+    "platform": {
+      "php": "8.3.0"
+    },
+    "sort-packages": true,
+    "optimize-autoloader": true,
+    "allow-plugins": {
+      "pestphp/pest-plugin": true
+    },
+    "process-timeout": 0
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}

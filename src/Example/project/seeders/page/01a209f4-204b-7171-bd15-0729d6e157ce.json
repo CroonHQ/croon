@@ -1,0 +1,177 @@
+{
+  "id": "01a209f4-204b-7171-bd15-0729d6e157ce",
+  "modelId": "m_bx6op8hadli2",
+  "status": "published",
+  "locales": null,
+  "position": 2048,
+  "sample": true,
+  "values": {
+    "f_xllus6liguxi": {
+      "en": "About",
+      "ca": "Qui som",
+      "es": "Quiénes somos",
+      "fr": "À propos",
+      "de": "Über uns",
+      "it": "Chi siamo",
+      "pt": "Sobre nós"
+    },
+    "f_4ax3k2g4cc9g": "about",
+    "f_825xmp29unww": {
+      "en": [
+        {
+          "id": "01a209f4-204a-773c-b72d-fae14010945f",
+          "type": "m_o06o3kbr6lhj",
+          "values": {
+            "f_48o3voax8j6w": "About the studio",
+            "f_oibhf3wf1lqs": "A second page made from the same blocks. This hero has no image: the field is optional.",
+            "f_rm6so57dbaiw": "Get in touch",
+            "f_uo8j28gthaqm": {
+              "type": "path",
+              "value": "/contact"
+            }
+          }
+        },
+        {
+          "id": "01a209f4-204a-773d-9658-f3e9d7ccc52f",
+          "type": "m_ukxhxzdmmxvn",
+          "values": {
+            "f_4lc74ftz8jw3": "<p>The button of this hero links to a path of the site; the one on the home page links to a record.</p>"
+          }
+        }
+      ],
+      "ca": [
+        {
+          "id": "01a209f4-204a-773e-9607-5a96113dcdff",
+          "type": "m_o06o3kbr6lhj",
+          "values": {
+            "f_48o3voax8j6w": "Sobre l'estudi",
+            "f_oibhf3wf1lqs": "Una segona pàgina feta amb els mateixos blocs. Aquest hero no té imatge: el camp és opcional.",
+            "f_rm6so57dbaiw": "Contacta'ns",
+            "f_uo8j28gthaqm": {
+              "type": "path",
+              "value": "/contact"
+            }
+          }
+        },
+        {
+          "id": "01a209f4-204a-773f-be49-9b00e1136e33",
+          "type": "m_ukxhxzdmmxvn",
+          "values": {
+            "f_4lc74ftz8jw3": "<p>El botó d'aquest hero enllaça a un camí del web; el de la pàgina d'inici enllaça a un registre.</p>"
+          }
+        }
+      ],
+      "es": [
+        {
+          "id": "01a209f4-204b-7167-85f4-c613deceb54a",
+          "type": "m_o06o3kbr6lhj",
+          "values": {
+            "f_48o3voax8j6w": "Sobre el estudio",
+            "f_oibhf3wf1lqs": "Una segunda página hecha con los mismos bloques. Este hero no tiene imagen: el campo es opcional.",
+            "f_rm6so57dbaiw": "Contáctanos",
+            "f_uo8j28gthaqm": {
+              "type": "path",
+              "value": "/contact"
+            }
+          }
+        },
+        {
+          "id": "01a209f4-204b-7168-ae3a-288a6f4c10a6",
+          "type": "m_ukxhxzdmmxvn",
+          "values": {
+            "f_4lc74ftz8jw3": "<p>El botón de este hero enlaza a una ruta del sitio; el de la página de inicio enlaza a un registro.</p>"
+          }
+        }
+      ],
+      "fr": [
+        {
+          "id": "01a209f4-204b-7169-ac40-2cda32918d6e",
+          "type": "m_o06o3kbr6lhj",
+          "values": {
+            "f_48o3voax8j6w": "À propos du studio",
+            "f_oibhf3wf1lqs": "Une deuxième page faite des mêmes blocs. Ce hero n'a pas d'image : le champ est facultatif.",
+            "f_rm6so57dbaiw": "Nous contacter",
+            "f_uo8j28gthaqm": {
+              "type": "path",
+              "value": "/contact"
+            }
+          }
+        },
+        {
+          "id": "01a209f4-204b-716a-9105-4eec23c79fec",
+          "type": "m_ukxhxzdmmxvn",
+          "values": {
+            "f_4lc74ftz8jw3": "<p>Le bouton de ce hero mène à un chemin du site ; celui de la page d'accueil mène à une fiche.</p>"
+          }
+        }
+      ],
+      "de": [
+        {
+          "id": "01a209f4-204b-716b-99c0-c4f6287a17ec",
+          "type": "m_o06o3kbr6lhj",
+          "values": {
+            "f_48o3voax8j6w": "Über das Studio",
+            "f_oibhf3wf1lqs": "Eine zweite Seite aus denselben Blöcken. Dieser Hero hat kein Bild: Das Feld ist optional.",
+            "f_rm6so57dbaiw": "Kontakt aufnehmen",
+            "f_uo8j28gthaqm": {
+              "type": "path",
+              "value": "/contact"
+            }
+          }
+        },
+        {
+          "id": "01a209f4-204b-716c-a63b-8537f0e800fc",
+          "type": "m_ukxhxzdmmxvn",
+          "values": {
+            "f_4lc74ftz8jw3": "<p>Der Button dieses Heros führt zu einem Pfad der Website; der auf der Startseite zu einem Eintrag.</p>"
+          }
+        }
+      ],
+      "it": [
+        {
+          "id": "01a209f4-204b-716d-a168-9d1573678b70",
+          "type": "m_o06o3kbr6lhj",
+          "values": {
+            "f_48o3voax8j6w": "Lo studio",
+            "f_oibhf3wf1lqs": "Una seconda pagina fatta con gli stessi blocchi. Questo hero non ha immagine: il campo è facoltativo.",
+            "f_rm6so57dbaiw": "Contattaci",
+            "f_uo8j28gthaqm": {
+              "type": "path",
+              "value": "/contact"
+            }
+          }
+        },
+        {
+          "id": "01a209f4-204b-716e-8291-5c24e7cbce7b",
+          "type": "m_ukxhxzdmmxvn",
+          "values": {
+            "f_4lc74ftz8jw3": "<p>Il pulsante di questo hero porta a un percorso del sito; quello della home porta a un record.</p>"
+          }
+        }
+      ],
+      "pt": [
+        {
+          "id": "01a209f4-204b-716f-9447-3c3e1dab5beb",
+          "type": "m_o06o3kbr6lhj",
+          "values": {
+            "f_48o3voax8j6w": "Sobre o estúdio",
+            "f_oibhf3wf1lqs": "Uma segunda página feita com os mesmos blocos. Este hero não tem imagem: o campo é opcional.",
+            "f_rm6so57dbaiw": "Contacte-nos",
+            "f_uo8j28gthaqm": {
+              "type": "path",
+              "value": "/contact"
+            }
+          }
+        },
+        {
+          "id": "01a209f4-204b-7170-a1ca-7e67979a1f4c",
+          "type": "m_ukxhxzdmmxvn",
+          "values": {
+            "f_4lc74ftz8jw3": "<p>O botão deste hero liga a um caminho do site; o da página inicial liga a um registo.</p>"
+          }
+        }
+      ]
+    }
+  },
+  "assets": []
+}

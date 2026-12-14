@@ -1,0 +1,195 @@
+{
+  "id": "m_snyjfxvvt12o",
+  "apiKey": "post",
+  "kind": "collection",
+  "label": "Journal",
+  "description": "Short posts, in every status: published, draft, and scheduled.",
+  "publicRead": true,
+  "titleField": "f_peqy7o8nxzoi",
+  "previewImageField": "f_soy21f5lq3du",
+  "fields": [
+    {
+      "id": "f_peqy7o8nxzoi",
+      "apiKey": "title",
+      "type": "text",
+      "label": "Title",
+      "required": true,
+      "localized": true,
+      "default": null,
+      "settings": {},
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_vsxbitpf3eec",
+      "apiKey": "slug",
+      "type": "slug",
+      "label": "Slug",
+      "required": true,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "source": "f_peqy7o8nxzoi"
+      },
+      "validations": {
+        "unique": true
+      },
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 100,
+        "prefix": "journal/"
+      }
+    },
+    {
+      "id": "f_ktb1cupjd29i",
+      "apiKey": "publishedOn",
+      "type": "dateTime",
+      "label": "Published on",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "includeTime": false
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 50
+      }
+    },
+    {
+      "id": "f_76ygs03qbroh",
+      "apiKey": "author",
+      "type": "relation",
+      "label": "Author",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "models": ["m_fzd7dxz1u13e"]
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "picker",
+        "width": 50
+      }
+    },
+    {
+      "id": "f_77cc2bjaoxo6",
+      "apiKey": "tags",
+      "type": "multiSelect",
+      "label": "Tags",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "options": [
+          {
+            "value": "news",
+            "label": "News"
+          },
+          {
+            "value": "guide",
+            "label": "Guide"
+          },
+          {
+            "value": "studio",
+            "label": "Studio"
+          }
+        ]
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "checkboxes",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_tcnded54e17i",
+      "apiKey": "excerpt",
+      "type": "longText",
+      "label": "Excerpt",
+      "required": false,
+      "localized": true,
+      "default": null,
+      "settings": {
+        "format": "plain"
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "textarea",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_88y0pfjwzdgd",
+      "apiKey": "body",
+      "type": "longText",
+      "label": "Body",
+      "required": false,
+      "localized": true,
+      "default": null,
+      "settings": {
+        "format": "html",
+        "toolbar": ["bold", "italic", "link", "heading2", "heading3", "bulletList", "numberedList"]
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "wysiwyg",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_soy21f5lq3du",
+      "apiKey": "cover",
+      "type": "media",
+      "label": "Cover",
+      "required": false,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "kinds": ["image"],
+        "aspectRatio": "3:2"
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "library",
+        "width": 100
+      }
+    }
+  ],
+  "listColumns": {
+    "fields": ["f_ktb1cupjd29i", "f_76ygs03qbroh"],
+    "languages": true,
+    "status": true,
+    "updated": false
+  },
+  "defaultOrder": {
+    "by": "f_ktb1cupjd29i",
+    "direction": "desc"
+  },
+  "seoFallbacks": {
+    "title": "f_peqy7o8nxzoi",
+    "description": "f_tcnded54e17i",
+    "image": "f_soy21f5lq3du"
+  }
+}

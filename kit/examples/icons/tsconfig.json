@@ -1,0 +1,9 @@
+{
+  "extends": "@croonhq/extension-kit/tsconfig.json",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  },
+  "include": ["panel-src/**/*.ts", "panel-src/**/*.vue"]
+}

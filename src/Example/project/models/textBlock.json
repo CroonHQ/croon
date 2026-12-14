@@ -1,0 +1,30 @@
+{
+  "id": "m_ukxhxzdmmxvn",
+  "apiKey": "textBlock",
+  "kind": "block",
+  "label": "Text",
+  "description": "A passage of rich text.",
+  "publicRead": false,
+  "fields": [
+    {
+      "id": "f_4lc74ftz8jw3",
+      "apiKey": "body",
+      "type": "longText",
+      "label": "Body",
+      "required": true,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "format": "html",
+        "toolbar": ["bold", "italic", "link", "heading2", "heading3", "bulletList", "numberedList"]
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "wysiwyg",
+        "width": 100
+      }
+    }
+  ]
+}

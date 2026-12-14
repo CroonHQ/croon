@@ -1,0 +1,102 @@
+{
+  "locales": [
+    {
+      "code": "en",
+      "name": "English",
+      "status": "public"
+    },
+    {
+      "code": "ca",
+      "name": "Català",
+      "status": "public"
+    },
+    {
+      "code": "es",
+      "name": "Español",
+      "status": "public"
+    },
+    {
+      "code": "fr",
+      "name": "Français",
+      "status": "public"
+    },
+    {
+      "code": "de",
+      "name": "Deutsch",
+      "status": "public"
+    },
+    {
+      "code": "it",
+      "name": "Italiano",
+      "status": "public"
+    },
+    {
+      "code": "pt",
+      "name": "Português",
+      "status": "public"
+    }
+  ],
+  "navigation": {
+    "items": [
+      {
+        "id": "n_iv1fyfc68zwe",
+        "kind": "folder",
+        "label": "Work",
+        "icon": "briefcase",
+        "collapsed": false,
+        "items": [
+          {
+            "kind": "model",
+            "model": "m_0ogobazqipdc"
+          },
+          {
+            "kind": "model",
+            "model": "m_31lkhwft9tjz"
+          },
+          {
+            "kind": "model",
+            "model": "m_fgstin5crc72"
+          }
+        ]
+      },
+      {
+        "id": "n_5dgsvcfef02h",
+        "kind": "folder",
+        "label": "Studio",
+        "icon": "users",
+        "collapsed": false,
+        "items": [
+          {
+            "kind": "model",
+            "model": "m_fzd7dxz1u13e"
+          },
+          {
+            "kind": "model",
+            "model": "m_snyjfxvvt12o",
+            "icon": "newspaper"
+          }
+        ]
+      },
+      {
+        "id": "n_omeamvu7ygd9",
+        "kind": "folder",
+        "label": "Site",
+        "icon": "globe",
+        "collapsed": false,
+        "items": [
+          {
+            "kind": "model",
+            "model": "m_bx6op8hadli2"
+          },
+          {
+            "kind": "model",
+            "model": "m_ats2mijraaqk"
+          },
+          {
+            "kind": "media"
+          }
+        ]
+      }
+    ]
+  }
+}

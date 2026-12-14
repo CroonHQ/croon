@@ -1,0 +1,15 @@
+[
+  ["Hello world", "hello-world"],
+  ["Què és això?", "que-es-aixo"],
+  ["  --Ünïcödé   ünd   Ǆ  ", "unicode-und"],
+  ["C++ & Rust: 2026!", "c-rust-2026"],
+  ["日本語", ""],
+  ["", ""],
+  ["  Hello, Món! Straße — Łódź, Çà  ", "hello-mon-strasse-lodz-ca"],
+  ["İSTANBUL & Ærø", "istanbul-aero"],
+  ["Ĳsselmeer ĳs", "ijsselmeer-ijs"],
+  ["Crème brûlée, año 2026", "creme-brulee-ano-2026"],
+  ["ÞÓRR Œuvre ĦĐØ", "thorr-oeuvre-hdo"],
+  ["Ğüzel Şehir ţară", "guzel-sehir-tara"],
+  ["¿?¡!", ""]
+]

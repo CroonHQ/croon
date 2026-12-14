@@ -1,0 +1,53 @@
+{
+  "id": "01a209f4-2019-70f3-a0fa-4b30789af114",
+  "modelId": "m_snyjfxvvt12o",
+  "status": "published",
+  "locales": null,
+  "position": 2048,
+  "sample": true,
+  "values": {
+    "f_peqy7o8nxzoi": {
+      "en": "Two languages, one record",
+      "ca": "Dos idiomes, un sol registre",
+      "es": "Dos idiomas, un solo registro",
+      "fr": "Deux langues, une seule fiche",
+      "de": "Zwei Sprachen, ein Eintrag",
+      "it": "Due lingue, un solo record",
+      "pt": "Dois idiomas, um só registo"
+    },
+    "f_vsxbitpf3eec": "two-languages-one-record",
+    "f_ktb1cupjd29i": "2026-11-09",
+    "f_76ygs03qbroh": "01a209f4-1ee7-7580-8a24-0283b04b515d",
+    "f_77cc2bjaoxo6": ["guide", "studio"],
+    "f_tcnded54e17i": {
+      "en": "Switch language at the top of the editor to read each translation. The date, author, and tags are shared.",
+      "ca": "Canvia d'idioma a la part superior de l'editor per llegir cada traducció. La data, l'autor i les etiquetes són compartits.",
+      "es": "Cambia de idioma en la parte superior del editor para leer cada traducción. La fecha, el autor y las etiquetas son compartidos.",
+      "fr": "Changez de langue en haut de l'éditeur pour lire chaque traduction. La date, l'auteur et les étiquettes sont communs.",
+      "de": "Wechsle oben im Editor die Sprache, um jede Übersetzung zu lesen. Datum, Autor und Schlagwörter gelten für alle.",
+      "it": "Cambia lingua in alto nell'editor per leggere ogni traduzione. La data, l'autore e i tag sono condivisi.",
+      "pt": "Mude de idioma no topo do editor para ler cada tradução. A data, o autor e as etiquetas são partilhados."
+    },
+    "f_soy21f5lq3du": "01a209f4-1f70-753a-a311-7c70753cfc9b"
+  },
+  "assets": [
+    {
+      "id": "01a209f4-1f70-753a-a311-7c70753cfc9b",
+      "file": "assets/01a209f4-1f70-753a-a311-7c70753cfc9b/sample-3x2-2.png",
+      "name": "sample-3x2-2.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

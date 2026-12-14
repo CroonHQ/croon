@@ -1,0 +1,97 @@
+{
+  "id": "m_bx6op8hadli2",
+  "apiKey": "page",
+  "kind": "collection",
+  "label": "Pages",
+  "description": "Pages built from blocks.",
+  "publicRead": true,
+  "titleField": "f_xllus6liguxi",
+  "fields": [
+    {
+      "id": "f_xllus6liguxi",
+      "apiKey": "title",
+      "type": "text",
+      "label": "Title",
+      "required": true,
+      "localized": true,
+      "default": null,
+      "settings": {},
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_4ax3k2g4cc9g",
+      "apiKey": "slug",
+      "type": "slug",
+      "label": "Slug",
+      "required": true,
+      "localized": false,
+      "default": null,
+      "settings": {
+        "source": "f_xllus6liguxi"
+      },
+      "validations": {
+        "unique": true
+      },
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "input",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_825xmp29unww",
+      "apiKey": "sections",
+      "type": "blocks",
+      "label": "Sections",
+      "required": false,
+      "localized": true,
+      "default": null,
+      "settings": {
+        "models": ["m_o06o3kbr6lhj", "m_ukxhxzdmmxvn", "m_oqgz1ak4yayf", "m_9x1lfuqvcsu0"]
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "blocks",
+        "width": 100
+      }
+    },
+    {
+      "id": "f_x1uo4tu80euc",
+      "apiKey": "seo",
+      "type": "seo",
+      "label": "SEO",
+      "required": false,
+      "localized": true,
+      "default": null,
+      "settings": {
+        "titleLimit": 70,
+        "descriptionLimit": 160
+      },
+      "validations": {},
+      "presentation": {
+        "help": "",
+        "placeholder": "",
+        "editor": "seo",
+        "width": 100
+      }
+    }
+  ],
+  "defaultOrder": {
+    "by": "title",
+    "direction": "asc"
+  },
+  "seoFallbacks": {
+    "title": "f_xllus6liguxi",
+    "description": null,
+    "image": null
+  }
+}

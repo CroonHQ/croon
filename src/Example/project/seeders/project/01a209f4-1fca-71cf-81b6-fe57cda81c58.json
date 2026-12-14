@@ -1,0 +1,100 @@
+{
+  "id": "01a209f4-1fca-71cf-81b6-fe57cda81c58",
+  "modelId": "m_0ogobazqipdc",
+  "status": "published",
+  "locales": null,
+  "position": 2048,
+  "sample": true,
+  "values": {
+    "f_h4mfr7zr2bwv": {
+      "en": "A website for the Linden Museum",
+      "ca": "Un web per al Linden Museum",
+      "es": "Un sitio web para el Linden Museum",
+      "fr": "Un site pour le Linden Museum",
+      "de": "Eine Website für das Linden Museum",
+      "it": "Un sito per il Linden Museum",
+      "pt": "Um site para o Linden Museum"
+    },
+    "f_c21difj2og67": "linden-museum-website",
+    "f_o4wr6xkzs96r": {
+      "en": "This project has no SEO values: its page falls back to the title, this summary, and the cover.",
+      "ca": "Aquest projecte no té valors SEO: la seva pàgina fa servir el títol, aquest resum i la portada.",
+      "es": "Este proyecto no tiene valores SEO: su página usa el título, este resumen y la portada.",
+      "fr": "Ce projet n'a pas de valeurs SEO : sa page reprend le titre, ce résumé et la couverture.",
+      "de": "Dieses Projekt hat keine SEO-Werte: Seine Seite nutzt Titel, diese Zusammenfassung und das Titelbild.",
+      "it": "Questo progetto non ha valori SEO: la sua pagina usa il titolo, questo riassunto e la copertina.",
+      "pt": "Este projeto não tem valores SEO: a sua página usa o título, este resumo e a capa."
+    },
+    "f_05l92g3nbeqk": "01a209f4-1f9b-732b-b91b-32e96d70dabd",
+    "f_xk0g759y1dyt": [
+      "01a209f4-1f70-753a-a311-7c70753cfc9b",
+      "01a209f4-1fba-75a8-af0b-05f5eef01b70"
+    ],
+    "f_qubc0a2g65n2": "01a209f4-1e50-72f6-9cbd-6dd3ed3d2e70",
+    "f_uvebpafcxexf": 2025,
+    "f_ou57yqi86m85": true,
+    "f_xfcgtsm2kxe5": ["01a209f4-1de4-70a3-8dbc-8e09c5ee01b4"],
+    "f_uik7hvfn6pth": [
+      "01a209f4-1ee7-7580-8a24-0283b04b515d",
+      "01a209f4-1f1b-7082-bdc5-64a23622cc5b"
+    ],
+    "f_03l083bqyo3j": "#1d4ed8",
+    "f_12a6bwa50mva": "https://example.com/linden-museum"
+  },
+  "assets": [
+    {
+      "id": "01a209f4-1f70-753a-a311-7c70753cfc9b",
+      "file": "assets/01a209f4-1f70-753a-a311-7c70753cfc9b/sample-3x2-2.png",
+      "name": "sample-3x2-2.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    },
+    {
+      "id": "01a209f4-1f9b-732b-b91b-32e96d70dabd",
+      "file": "assets/01a209f4-1f9b-732b-b91b-32e96d70dabd/sample-16x9-2.png",
+      "name": "sample-16x9-2.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    },
+    {
+      "id": "01a209f4-1fba-75a8-af0b-05f5eef01b70",
+      "file": "assets/01a209f4-1fba-75a8-af0b-05f5eef01b70/sample-3x2-3.png",
+      "name": "sample-3x2-3.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Signs a release built by bin/package: lists every file of the package
+ * folder with its SHA-256 and size, describes the archive, and writes,
+ * next to the archive, its signed manifest (`croon-<version>.json`) and
+ * a release feed naming it (`stable.json`, with links relative to the
+ * feed, so the three files are published side by side). The feed names
+ * the latest release of each major version too (`majors`): with
+ * `--feed`, those of the feed published before are kept, and the new
+ * release replaces its own major's; `latest` is the newest of them. Each
+ * release also says when it came out and its archive's size and SHA-256,
+ * for pages that offer the download; installations read those from the
+ * signed manifest only.
+ *
+ * The version, minimum PHP version, and required extensions are read from
+ * the package's own code. The secret key file holds the base64 secret key
+ * that bin/release-key wrote; it is read and never copied.
+ *
+ * Usage: bin/sign-release [--feed <stable.json>] <package-folder> <archive.zip> <secret-key-file> [<notes-url>]
+ */
+
+declare(strict_types=1);
+
+use Croon\Extension\Contract;
+use Croon\Update\ReleaseManifest;
+use Croon\Update\ReleaseSignature;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+/**
+ * Stops with an error message.
+ */
+function fail(string $message): never
+{
+    fwrite(STDERR, "Error: {$message}\n");
+    exit(1);
+}
+
+$arguments = array_slice($argv, 1);
+$previousFeed = null;
+
+if (($arguments[0] ?? null) === '--feed') {
+    $previousFeed = $arguments[1] ?? '';
+    $arguments = array_slice($arguments, 2);
+}
+
+[$package, $archive, $keyFile] = $arguments + [0 => '', 1 => '', 2 => ''];
+$notes = $arguments[3] ?? null;
+
+if ($package === '' || $archive === '' || $keyFile === '' || $previousFeed === '') {
+    fwrite(STDERR, "Usage: bin/sign-release [--feed <stable.json>] <package-folder> <archive.zip> <secret-key-file> [<notes-url>]\n");
+    exit(2);
+}
+
+$package = realpath($package) ?: fail("{$package} is not a folder.");
+$archive = realpath($archive) ?: fail("{$archive} does not exist.");
+$secret = base64_decode(trim((string) @file_get_contents($keyFile)), true);
+
+if (! is_string($secret) || strlen($secret) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) {
+    fail("{$keyFile} does not hold a secret key from bin/release-key.");
+}
+
+// The release describes itself: read its constants with its own autoloader.
+$describe = 'require $argv[1]; echo json_encode([Croon\Application::VERSION, Croon\Install\Requirements::MINIMUM_PHP, Croon\Install\Requirements::REQUIRED_EXTENSIONS]);';
+$output = shell_exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($describe) . ' ' . escapeshellarg($package . '/vendor/autoload.php'));
+$described = is_string($output) ? json_decode($output, true) : null;
+
+if (! is_array($described) || ! is_string($described[0] ?? null) || ! is_string($described[1] ?? null) || ! is_array($described[2] ?? null)) {
+    fail('could not read the version from the package.');
+}
+
+[$version, $php, $extensions] = $described;
+$files = [];
+$entries = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($package, FilesystemIterator::SKIP_DOTS));
+
+foreach ($entries as $entry) {
+    if ($entry instanceof SplFileInfo && $entry->isFile()) {
+        $path = substr($entry->getPathname(), strlen($package) + 1);
+        $files[$path] = [(string) hash_file('sha256', $entry->getPathname()), (int) $entry->getSize()];
+    }
+}
+
+ksort($files, SORT_STRING);
+$name = 'croon-' . $version;
+$manifest = new ReleaseManifest(
+    version: $version,
+    released: gmdate('Y-m-d'),
+    php: $php,
+    extensions: array_values(array_filter($extensions, is_string(...))),
+    archiveFile: basename($archive),
+    archiveBytes: (int) filesize($archive),
+    archiveSha256: (string) hash_file('sha256', $archive),
+    notes: $notes,
+    files: $files,
+);
+$payload = $manifest->toPayload();
+
+// Reading it back checks the manifest as every installation will.
+ReleaseManifest::fromPayload($payload);
+
+$folder = dirname($archive);
+/** @var array<int, array{version: string, manifest: string, archive: string, released?: mixed, bytes?: mixed, sha256?: mixed}> $majors */
+$majors = [];
+
+// The latest release of each other major version, as the published feed names it.
+if ($previousFeed !== null) {
+    $published = json_decode((string) @file_get_contents($previousFeed), true);
+
+    if (! is_array($published) || ($published['product'] ?? null) !== ReleaseManifest::PRODUCT || ! is_array($published['latest'] ?? null)) {
+        fail("{$previousFeed} is not a release feed.");
+    }
+
+    foreach ([$published['latest'], ...array_values(is_array($published['majors'] ?? null) ? $published['majors'] : [])] as $entry) {
+        $entry = is_array($entry) ? $entry : [];
+        [$entryVersion, $entryManifest, $entryArchive] = [$entry['version'] ?? null, $entry['manifest'] ?? null, $entry['archive'] ?? null];
+
+        if (! is_string($entryVersion) || ! ReleaseManifest::isVersion($entryVersion) || ! is_string($entryManifest) || ! is_string($entryArchive)) {
+            fail("{$previousFeed} names a release it does not describe.");
+        }
+
+        $major = Contract::of($entryVersion);
+
+        if (! isset($majors[$major]) || version_compare($entryVersion, $majors[$major]['version'], '>')) {
+            // Feeds published before releases were described leave the rest out.
+            $majors[$major] = ['version' => $entryVersion, 'manifest' => $entryManifest, 'archive' => $entryArchive];
+
+            foreach (['released', 'bytes', 'sha256'] as $detail) {
+                if (isset($entry[$detail])) {
+                    $majors[$major][$detail] = $entry[$detail];
+                }
+            }
+        }
+    }
+}
+
+// Signing an older release than its major's published one would move that major back.
+if (isset($majors[Contract::of($version)]) && version_compare($version, $majors[Contract::of($version)]['version'], '<')) {
+    fail("{$version} is older than {$majors[Contract::of($version)]['version']}, which the published feed names for its major version.");
+}
+
+$majors[Contract::of($version)] = [
+    'version' => $version,
+    'manifest' => $name . '.json',
+    'archive' => basename($archive),
+    'released' => $manifest->released,
+    'bytes' => $manifest->archiveBytes,
+    'sha256' => $manifest->archiveSha256,
+];
+ksort($majors);
+$latest = $majors[Contract::of($version)];
+
+foreach ($majors as $entry) {
+    $latest = version_compare($entry['version'], $latest['version'], '>') ? $entry : $latest;
+}
+$feed = ['product' => ReleaseManifest::PRODUCT, 'latest' => $latest, 'majors' => (object) $majors]; // an object by major, even when the only key is 0
+
+if (
+    file_put_contents($folder . '/' . $name . '.json', ReleaseSignature::sign($payload, $secret)) === false
+    || file_put_contents($folder . '/stable.json', json_encode($feed, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n") === false
+) {
+    fail("could not write the manifest next to {$archive}.");
+}
+
+$public = base64_encode(sodium_crypto_sign_publickey_from_secretkey($secret));
+sodium_memzero($secret);
+printf("%s.json: %d files, signed by public key %s\n", $name, count($files), $public);

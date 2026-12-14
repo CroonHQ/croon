@@ -1,0 +1,60 @@
+{
+  "note": "**Welcome to the example project.** This installation started with a small studio website made of sample content: projects, clients, services, a team, a journal, pages built from blocks, and site settings, in two languages.\n\n- Open any record in **Content** to see what each field does: the texts explain it.\n- Look at how it is built in **Schema › Models** and **Blocks**.\n- When you are done, remove all of it in **Schema › Sample content › Remove the example project**.",
+  "pictures": {
+    "01a209f4-1e10-72ac-8dc2-22650d51a358": {
+      "ratio": "1:1",
+      "variant": 0
+    },
+    "01a209f4-1e42-720c-9084-60e04392397b": {
+      "ratio": "1:1",
+      "variant": 1
+    },
+    "01a209f4-1e72-7632-91f8-5be6752fed87": {
+      "ratio": "1:1",
+      "variant": 2
+    },
+    "01a209f4-1ea4-749d-808b-6a6e38f08355": {
+      "ratio": "3:4",
+      "variant": 0
+    },
+    "01a209f4-1ed8-777e-a7ad-4574f24062e8": {
+      "ratio": "3:4",
+      "variant": 1
+    },
+    "01a209f4-1f0c-77d0-8f39-9983b1a29f4d": {
+      "ratio": "3:4",
+      "variant": 2
+    },
+    "01a209f4-1f31-7424-8fdc-fd937186ad43": {
+      "ratio": "16:9",
+      "variant": 0
+    },
+    "01a209f4-1f50-77e5-9b7c-2a2abf51dafd": {
+      "ratio": "3:2",
+      "variant": 0
+    },
+    "01a209f4-1f70-753a-a311-7c70753cfc9b": {
+      "ratio": "3:2",
+      "variant": 1
+    },
+    "01a209f4-1f9b-732b-b91b-32e96d70dabd": {
+      "ratio": "16:9",
+      "variant": 1
+    },
+    "01a209f4-1fba-75a8-af0b-05f5eef01b70": {
+      "ratio": "3:2",
+      "variant": 2
+    },
+    "01a209f4-1fe1-7369-9bea-538cdf6c0540": {
+      "ratio": "16:9",
+      "variant": 2
+    },
+    "01a209f4-2061-7317-a3a7-ff91581857b1": {
+      "ratio": "40:21",
+      "variant": 0
+    }
+  },
+  "scheduled": {
+    "01a209f4-202a-73fa-9906-bbd416cad61a": 7
+  }
+}

@@ -1,0 +1,53 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Writes the software bill of materials of a package (CycloneDX 1.6 JSON,
+ * `Croon\Build\BillOfMaterials`): the Composer packages of an
+ * `installed.json` (`--composer`) and the npm packages of the modules a
+ * panel build compiled in (`--modules`, the list `panel/bundled-modules.ts`
+ * writes when `CROON_BUNDLED_MODULES` names a file), for the product
+ * `<name>` at `<version>`. bin/package writes it as the package's
+ * `sbom.cdx.json`.
+ *
+ * Usage: bin/write-sbom [--composer <installed.json>] [--modules <bundled-modules.json>] <name> <version> <output>
+ */
+
+declare(strict_types=1);
+
+use Croon\Build\BillOfMaterials;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$arguments = array_slice($argv, 1);
+$sources = ['--composer' => null, '--modules' => null];
+
+while (array_key_exists($arguments[0] ?? '', $sources) && isset($arguments[1])) {
+    $sources[$arguments[0]] = $arguments[1];
+    $arguments = array_slice($arguments, 2);
+}
+
+if (count($arguments) !== 3 || in_array('', $arguments, true)) {
+    fwrite(STDERR, "Usage: bin/write-sbom [--composer <installed.json>] [--modules <bundled-modules.json>] <name> <version> <output>\n");
+    exit(2);
+}
+
+[$name, $version, $output] = $arguments;
+
+try {
+    $packages = [
+        ...($sources['--composer'] === null ? [] : BillOfMaterials::composerPackages($sources['--composer'])),
+        ...($sources['--modules'] === null ? [] : BillOfMaterials::npmPackages($sources['--modules'])),
+    ];
+    $bill = new BillOfMaterials($name, $version, $packages);
+} catch (RuntimeException $exception) {
+    fwrite(STDERR, 'Error: ' . $exception->getMessage() . "\n");
+    exit(1);
+}
+
+if (file_put_contents($output, $bill->toJson(BillOfMaterials::serialNumber(), new DateTimeImmutable())) === false) {
+    fwrite(STDERR, "Error: could not write {$output}.\n");
+    exit(1);
+}
+
+printf("%s: %d packages\n", basename($output), count($bill->packages));

@@ -1,0 +1,44 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Generates the Ed25519 key pair that signs Croon releases. Run it
+ * offline, once, on the release owner's computer: the secret key goes to
+ * `<secret-key-file>` (base64, readable only by its owner) and must never
+ * enter the repository or a server; the public key is printed, to paste
+ * into src/Update/ReleaseKeys.php.
+ *
+ * Usage: bin/release-key <secret-key-file>
+ */
+
+declare(strict_types=1);
+
+$file = $argv[1] ?? '';
+
+if ($file === '' || str_starts_with($file, '-')) {
+    fwrite(STDERR, "Usage: bin/release-key <secret-key-file>\n");
+    exit(2);
+}
+
+if (file_exists($file)) {
+    fwrite(STDERR, "Error: {$file} exists; a key pair is never overwritten.\n");
+    exit(1);
+}
+
+if (! function_exists('sodium_crypto_sign_keypair')) {
+    fwrite(STDERR, "Error: PHP's sodium extension is needed.\n");
+    exit(1);
+}
+
+$pair = sodium_crypto_sign_keypair();
+$previous = umask(0o077);
+$written = file_put_contents($file, base64_encode(sodium_crypto_sign_secretkey($pair)) . "\n");
+umask($previous);
+
+if ($written === false) {
+    fwrite(STDERR, "Error: could not write {$file}.\n");
+    exit(1);
+}
+
+chmod($file, 0o600);
+echo base64_encode(sodium_crypto_sign_publickey($pair)) . "\n";

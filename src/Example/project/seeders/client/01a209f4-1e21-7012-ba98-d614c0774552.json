@@ -1,0 +1,34 @@
+{
+  "id": "01a209f4-1e21-7012-ba98-d614c0774552",
+  "modelId": "m_31lkhwft9tjz",
+  "status": "published",
+  "locales": null,
+  "position": 1024,
+  "sample": true,
+  "values": {
+    "f_l719u28lasnr": "Harbour Bakery",
+    "f_m52pibgdid9t": "01a209f4-1e10-72ac-8dc2-22650d51a358",
+    "f_rrca3yo9rd9t": "https://example.com/harbour-bakery",
+    "f_8mr4t1ozpne1": "food"
+  },
+  "assets": [
+    {
+      "id": "01a209f4-1e10-72ac-8dc2-22650d51a358",
+      "file": "assets/01a209f4-1e10-72ac-8dc2-22650d51a358/sample-1x1-1.png",
+      "name": "sample-1x1-1.png",
+      "alt": {
+        "en": "Placeholder logo",
+        "ca": "Logotip de mostra",
+        "es": "Logotipo de muestra",
+        "fr": "Logo provisoire",
+        "de": "Platzhalter-Logo",
+        "it": "Logo di esempio",
+        "pt": "Logótipo de exemplo"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

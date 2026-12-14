@@ -1,0 +1,41 @@
+{
+  "id": "01a209f4-2032-7662-891e-fadb87752a2c",
+  "modelId": "m_snyjfxvvt12o",
+  "status": "published",
+  "locales": ["en"],
+  "position": 5120,
+  "sample": true,
+  "values": {
+    "f_peqy7o8nxzoi": {
+      "en": "Only in English"
+    },
+    "f_vsxbitpf3eec": "only-in-english",
+    "f_ktb1cupjd29i": "2026-11-20",
+    "f_76ygs03qbroh": "01a209f4-1ee7-7580-8a24-0283b04b515d",
+    "f_77cc2bjaoxo6": ["guide"],
+    "f_tcnded54e17i": {
+      "en": "This record is written in one language. Add the other one from the language menu of the editor."
+    },
+    "f_soy21f5lq3du": "01a209f4-1f70-753a-a311-7c70753cfc9b"
+  },
+  "assets": [
+    {
+      "id": "01a209f4-1f70-753a-a311-7c70753cfc9b",
+      "file": "assets/01a209f4-1f70-753a-a311-7c70753cfc9b/sample-3x2-2.png",
+      "name": "sample-3x2-2.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

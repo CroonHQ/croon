@@ -1,0 +1,142 @@
+{
+  "id": "01a209f4-1f83-756b-9b4e-ae96f031152c",
+  "modelId": "m_0ogobazqipdc",
+  "status": "published",
+  "locales": null,
+  "position": 1024,
+  "sample": true,
+  "values": {
+    "f_h4mfr7zr2bwv": {
+      "en": "A new identity for Harbour Bakery",
+      "ca": "Una nova identitat per a Harbour Bakery",
+      "es": "Una nueva identidad para Harbour Bakery",
+      "fr": "Une nouvelle identité pour Harbour Bakery",
+      "de": "Ein neuer Auftritt für Harbour Bakery",
+      "it": "Una nuova identità per Harbour Bakery",
+      "pt": "Uma nova identidade para a Harbour Bakery"
+    },
+    "f_c21difj2og67": "harbour-bakery-identity",
+    "f_o4wr6xkzs96r": {
+      "en": "A published project. Its client, services, and team are relations to other records.",
+      "ca": "Un projecte publicat. El client, els serveis i l'equip són relacions amb altres registres.",
+      "es": "Un proyecto publicado. El cliente, los servicios y el equipo son relaciones con otros registros.",
+      "fr": "Un projet publié. Son client, ses services et son équipe sont des relations vers d'autres fiches.",
+      "de": "Ein veröffentlichtes Projekt. Kunde, Leistungen und Team sind Verknüpfungen zu anderen Einträgen.",
+      "it": "Un progetto pubblicato. Il cliente, i servizi e il team sono relazioni con altri record.",
+      "pt": "Um projeto publicado. O cliente, os serviços e a equipa são relações com outros registos."
+    },
+    "f_hvosflx5wzkq": {
+      "en": "<h2>Rich text</h2><p>This field is rich text, written as it will look: headings, lists, bold, links, and quotes like the one below.</p><blockquote><p>They kept everything we loved and made it easier to recognise.</p><p>— Harbour Bakery</p></blockquote>",
+      "ca": "<h2>Text enriquit</h2><p>Aquest camp és text enriquit, escrit tal com es veurà: títols, llistes, negreta, enllaços i cites com la de sota.</p><blockquote><p>Van conservar tot el que ens agradava i ho van fer més fàcil de reconèixer.</p><p>— Harbour Bakery</p></blockquote>",
+      "es": "<h2>Texto enriquecido</h2><p>Este campo es texto enriquecido, escrito tal como se verá: títulos, listas, negrita, enlaces y citas como la de abajo.</p><blockquote><p>Conservaron todo lo que nos gustaba y lo hicieron más fácil de reconocer.</p><p>— Harbour Bakery</p></blockquote>",
+      "fr": "<h2>Texte enrichi</h2><p>Ce champ est un texte enrichi, écrit tel qu'il s'affichera : titres, listes, gras, liens et citations comme celle ci-dessous.</p><blockquote><p>Ils ont gardé tout ce que nous aimions et l'ont rendu plus reconnaissable.</p><p>— Harbour Bakery</p></blockquote>",
+      "de": "<h2>Formatierter Text</h2><p>Dieses Feld ist formatierter Text, so geschrieben, wie er erscheint: Überschriften, Listen, Fettdruck, Links und Zitate wie das unten.</p><blockquote><p>Sie haben alles bewahrt, was wir mochten, und es wiedererkennbarer gemacht.</p><p>— Harbour Bakery</p></blockquote>",
+      "it": "<h2>Testo formattato</h2><p>Questo campo è testo formattato, scritto così come apparirà: titoli, elenchi, grassetto, link e citazioni come quella qui sotto.</p><blockquote><p>Hanno mantenuto tutto ciò che amavamo e lo hanno reso più riconoscibile.</p><p>— Harbour Bakery</p></blockquote>",
+      "pt": "<h2>Texto formatado</h2><p>Este campo é texto formatado, escrito tal como vai aparecer: títulos, listas, negrito, ligações e citações como a de baixo.</p><blockquote><p>Mantiveram tudo o que adorávamos e tornaram-no mais fácil de reconhecer.</p><p>— Harbour Bakery</p></blockquote>"
+    },
+    "f_05l92g3nbeqk": "01a209f4-1f31-7424-8fdc-fd937186ad43",
+    "f_xk0g759y1dyt": [
+      "01a209f4-1f50-77e5-9b7c-2a2abf51dafd",
+      "01a209f4-1f70-753a-a311-7c70753cfc9b"
+    ],
+    "f_qubc0a2g65n2": "01a209f4-1e21-7012-ba98-d614c0774552",
+    "f_uvebpafcxexf": 2026,
+    "f_ou57yqi86m85": true,
+    "f_xfcgtsm2kxe5": [
+      "01a209f4-1dda-7273-93b3-6a57e1e0c751",
+      "01a209f4-1dec-756a-a2bc-f506070a2df0"
+    ],
+    "f_uik7hvfn6pth": [
+      "01a209f4-1eb2-7040-ab2c-f73c251cc460",
+      "01a209f4-1ee7-7580-8a24-0283b04b515d"
+    ],
+    "f_03l083bqyo3j": "#c2410c",
+    "f_12a6bwa50mva": "https://example.com/harbour-bakery",
+    "f_mtbz0x5pwpmt": {
+      "en": {
+        "title": "Harbour Bakery identity",
+        "description": "This project fills its SEO field: a title and a description for search engines and sharing cards."
+      },
+      "ca": {
+        "title": "Identitat de Harbour Bakery",
+        "description": "Aquest projecte omple el camp SEO: un títol i una descripció per a cercadors i targetes per compartir."
+      },
+      "es": {
+        "title": "Identidad de Harbour Bakery",
+        "description": "Este proyecto rellena el campo SEO: un título y una descripción para buscadores y tarjetas para compartir."
+      },
+      "fr": {
+        "title": "Identité de Harbour Bakery",
+        "description": "Ce projet remplit son champ SEO : un titre et une description pour les moteurs de recherche et les cartes de partage."
+      },
+      "de": {
+        "title": "Markenauftritt für Harbour Bakery",
+        "description": "Dieses Projekt füllt sein SEO-Feld: Titel und Beschreibung für Suchmaschinen und Vorschaukarten."
+      },
+      "it": {
+        "title": "Identità di Harbour Bakery",
+        "description": "Questo progetto compila il campo SEO: un titolo e una descrizione per i motori di ricerca e le anteprime di condivisione."
+      },
+      "pt": {
+        "title": "Identidade da Harbour Bakery",
+        "description": "Este projeto preenche o campo SEO: um título e uma descrição para motores de busca e cartões de partilha."
+      }
+    }
+  },
+  "assets": [
+    {
+      "id": "01a209f4-1f31-7424-8fdc-fd937186ad43",
+      "file": "assets/01a209f4-1f31-7424-8fdc-fd937186ad43/sample-16x9-1.png",
+      "name": "sample-16x9-1.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    },
+    {
+      "id": "01a209f4-1f50-77e5-9b7c-2a2abf51dafd",
+      "file": "assets/01a209f4-1f50-77e5-9b7c-2a2abf51dafd/sample-3x2-1.png",
+      "name": "sample-3x2-1.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    },
+    {
+      "id": "01a209f4-1f70-753a-a311-7c70753cfc9b",
+      "file": "assets/01a209f4-1f70-753a-a311-7c70753cfc9b/sample-3x2-2.png",
+      "name": "sample-3x2-2.png",
+      "alt": {
+        "en": "Placeholder picture: two hills and a sun",
+        "ca": "Imatge de mostra: dos turons i un sol",
+        "es": "Imagen de muestra: dos colinas y un sol",
+        "fr": "Image provisoire : deux collines et un soleil",
+        "de": "Platzhalterbild: zwei Hügel und eine Sonne",
+        "it": "Immagine di esempio: due colline e un sole",
+        "pt": "Imagem de exemplo: duas colinas e um sol"
+      },
+      "title": {},
+      "focalPoint": null,
+      "folder": [],
+      "sample": true
+    }
+  ]
+}

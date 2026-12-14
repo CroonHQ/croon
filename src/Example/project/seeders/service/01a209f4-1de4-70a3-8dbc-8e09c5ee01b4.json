@@ -1,0 +1,32 @@
+{
+  "id": "01a209f4-1de4-70a3-8dbc-8e09c5ee01b4",
+  "modelId": "m_fgstin5crc72",
+  "status": "published",
+  "locales": null,
+  "position": 2048,
+  "sample": true,
+  "values": {
+    "f_h9962trobbgh": {
+      "en": "Web design",
+      "ca": "Disseny web",
+      "es": "Diseño web",
+      "fr": "Design web",
+      "de": "Webdesign",
+      "it": "Web design",
+      "pt": "Design web"
+    },
+    "f_tcz3u12oe7ew": "web-design",
+    "f_szpd2vogeks4": {
+      "en": "The name and this summary are translated; the price and the colour are shared by every language.",
+      "ca": "El nom i aquest resum es tradueixen; el preu i el color són compartits per tots els idiomes.",
+      "es": "El nombre y este resumen se traducen; el precio y el color son compartidos por todos los idiomas.",
+      "fr": "Le nom et ce résumé sont traduits ; le prix et la couleur sont communs à toutes les langues.",
+      "de": "Name und Zusammenfassung werden übersetzt; Preis und Farbe gelten für alle Sprachen.",
+      "it": "Il nome e questo riassunto sono tradotti; il prezzo e il colore sono condivisi da tutte le lingue.",
+      "pt": "O nome e este resumo são traduzidos; o preço e a cor são partilhados por todos os idiomas."
+    },
+    "f_l6oomf45ainp": 8000,
+    "f_jcnwz09uvty0": "#1d4ed8"
+  },
+  "assets": []
+}
