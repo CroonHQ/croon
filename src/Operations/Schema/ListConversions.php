@@ -11,7 +11,6 @@ use Croon\Operations\OperationContext;
 use Croon\Operations\ResourceNotFound;
 use Croon\Operations\Shape;
 use Croon\Schema\Conversions\ConversionPlanner;
-use Croon\Schema\ModelKind;
 use Croon\Schema\SchemaFiles;
 
 /**
@@ -65,7 +64,6 @@ final readonly class ListConversions implements Operation
         $field = $model->field($input->id('id'))
             ?? throw new ResourceNotFound(sprintf('Field "%s" does not exist.', $input->id('id')));
 
-        // Fields of blocks are not converted yet: their values live inside other records.
-        return ['targets' => $model->kind === ModelKind::Block ? [] : $this->planner->targets($field)];
+        return ['targets' => $this->planner->targets($field)];
     }
 }

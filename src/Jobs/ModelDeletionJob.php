@@ -34,8 +34,9 @@ use Croon\Validation\ValidationFailed;
  * that deletes its records elsewhere (`deleteModel`), recorded as run here.
  *
  * Like conversions, it starts only while schema editing is open and the
- * files hold no changes not applied, and never while other models refer to
- * it (`in_use`). A model removed or referred to from its file by hand
+ * files hold no changes not applied, never while other models refer to
+ * it (`in_use`), and never while a conversion goes through its records
+ * (`conversion_active`). A model removed or referred to from its file by hand
  * meanwhile ends the job `failed`; records deleted so far stay deleted.
  */
 final readonly class ModelDeletionJob implements JobHandler
@@ -51,6 +52,7 @@ final readonly class ModelDeletionJob implements JobHandler
         private JobRepository $jobs,
         private FieldTypes $types,
         private MigrationWriter $migrations,
+        private ConvertingModels $converting,
     ) {}
 
     public function kind(): string
@@ -66,7 +68,7 @@ final readonly class ModelDeletionJob implements JobHandler
      * @throws OperationDenied `schema_locked`
      * @throws ResourceNotFound
      * @throws ValidationFailed `confirm: required` or `mismatch`, `id: in_use` while other models refer to it
-     * @throws OperationConflict `changes_pending` while the files hold changes not applied, `conversion_active` while another job works on the model
+     * @throws OperationConflict `changes_pending` while the files hold changes not applied, `conversion_active` while another job works on the model or its records
      * @throws SchemaInvalid when the files are invalid
      */
     public function start(string $modelId, Actor $actor, ?string $confirm): Job
@@ -86,6 +88,10 @@ final readonly class ModelDeletionJob implements JobHandler
 
         if ($schema->referencesTo($modelId, $this->types) !== []) {
             throw new ValidationFailed(['id' => 'in_use']);
+        }
+
+        if ($this->converting->busy([$modelId])) {
+            throw new OperationConflict('conversion_active');
         }
 
         $total = $this->records->countForModel($modelId);

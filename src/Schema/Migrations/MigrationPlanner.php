@@ -9,6 +9,7 @@ use Croon\Schema\Conversions\ConversionPlanner;
 use Croon\Schema\Conversions\RecordModels;
 use Croon\Schema\FieldTypes\FieldTypes;
 use Croon\Schema\Model;
+use Croon\Schema\ModelKind;
 use Croon\Schema\Schema;
 use Croon\Validation\ValidationFailed;
 
@@ -152,7 +153,7 @@ final readonly class MigrationPlanner
         }
 
         if ($step->kind === MigrationStepKind::DeleteModel) {
-            return [new PlannedStep($migration, $index, $step, $schema, $model, null, $checked), null];
+            return [new PlannedStep($migration, $index, $step, $schema, $model, null, $checked, [$model->id]), null];
         }
 
         $field = $model->field((string) $step->fieldId);
@@ -168,8 +169,11 @@ final readonly class MigrationPlanner
             return self::refused(['code' => 'field_differs', 'expected' => $expected, 'found' => $found], $checked);
         }
 
+        // A block model's field has its values in the records of the models that hold its blocks.
+        $models = $model->kind === ModelKind::Block ? $schema->modelsHolding($model->id, $this->types) : [$model->id];
+
         try {
-            return [new PlannedStep($migration, $index, $step, $schema, $model, $this->conversion($schema, $model, $step, $files), $checked), null];
+            return [new PlannedStep($migration, $index, $step, $schema, $model, $this->conversion($schema, $model, $step, $files), $checked, $models), null];
         } catch (ValidationFailed $exception) {
             return self::refused(['code' => 'step_invalid', 'errors' => (object) $exception->errors], $checked);
         }

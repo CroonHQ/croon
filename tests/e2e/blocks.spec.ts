@@ -201,4 +201,32 @@ test.describe.serial('blocks', () => {
     await page.getByRole('button', { name: 'Publish changes' }).click()
     await expect(page.getByRole('status').getByText(/published/i)).toBeVisible()
   })
+
+  test('converts a field of a block in the records that hold it', async ({ page }) => {
+    await signIn(page)
+    const schema = await adminOperation<{ models: SchemaModel[] }>(page, 'schema.get')
+    const quote = schema.models.find((model) => model.apiKey === 'pullQuote')?.id ?? ''
+
+    await page.goto(`/admin/blocks/${quote}`)
+    await page.getByRole('button', { name: /^Author/ }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Change type' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Convert Author' })
+    await dialog.getByRole('button', { name: /^Slug/ }).click()
+    await dialog.getByRole('button', { name: 'Check records' }).click()
+
+    // The landing page holds the quotes, so its record is the one counted, named, and linked.
+    await expect(dialog.getByText('1 record has its value rewritten')).toBeVisible()
+    await expect(dialog.getByText(/in the 1 record that holds this block/)).toBeVisible()
+    await expect(
+      dialog.getByRole('link', { name: 'Open Spring 2 in a new tab' }).first(),
+    ).toHaveAttribute('href', `/admin/content/landing/${landing}`)
+
+    await dialog.getByRole('button', { name: 'Convert to Slug' }).click()
+    await expect(page.getByRole('status').getByText('Author converted successfully')).toBeVisible()
+
+    const response = await page.request.get(`/api/content/landing/${landing}`)
+    const { data } = (await response.json()) as { data: StoredPage }
+    expect(data.sections[0]?.author).toBe('ada')
+    expect(data.sections[1]?.items?.map((item) => item.author)).toEqual(['grace', 'grace'])
+  })
 })

@@ -165,6 +165,29 @@ describe('useSchema', () => {
     expect(model && store.convertingField(model)).toBeUndefined()
   })
 
+  it('names the field of a block being converted in a model whose records hold the block', async () => {
+    const news = schema.models[0]
+    const block = { ...news, id: 'm_block', apiKey: 'hero', label: 'Hero', kind: 'block' }
+    const holder = { ...news, id: 'm_page', apiKey: 'page', label: 'Pages', fields: [] }
+    operation.mockImplementation(async (name: string) =>
+      name === 'schema.get'
+        ? {
+            ...schema,
+            models: [...schema.models, block, holder],
+            converting: [{ modelId: 'm_page', fieldId: 'f_1', blockId: 'm_block' }],
+          }
+        : { editable: true },
+    )
+    const store = useSchema()
+    await store.load()
+    const page = store.modelById('m_page')
+    const own = store.modelById('m_1')
+
+    expect(page && store.convertingField(page)?.label).toBe('Title')
+    expect(page && store.convertingBlock(page)?.label).toBe('Hero')
+    expect(own && store.convertingBlock(own)).toBeUndefined()
+  })
+
   it('treats a status the role may not read as not editable', async () => {
     operation.mockImplementation(async (name: string) => {
       if (name === 'schema.get') return schema

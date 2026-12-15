@@ -42,11 +42,16 @@ export interface ConversionReport {
   /**
    * The value before and after of the first records the conversion
    * rewrites or clears, shortened; left out for those who may not read
-   * the model's records.
+   * the records of every model it goes through.
    */
   examples?: MigrationExample[]
   schema?: SchemaAdjustments
   converted?: Record<ValueOutcome, number>
+  /**
+   * IDs of the models whose records it goes through: the field's own, or
+   * for a field of a block the models that hold its blocks.
+   */
+  models?: string[]
 }
 
 /** A change of type: the field becomes `type` with `settings`. */

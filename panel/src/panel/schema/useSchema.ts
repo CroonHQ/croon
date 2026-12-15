@@ -98,11 +98,22 @@ export function useSchema() {
     return menu.value ? entryIcon(menu.value, key) : undefined
   }
 
-  /** The field of a model whose values are being converted, if any. */
+  /**
+   * The field whose values are being converted in a model's records, if
+   * any: one of its own, or of a block model its records hold.
+   */
   function convertingField(model: Model): Field | undefined {
     const converting = schema.value?.converting.find((item) => item.modelId === model.id)
+    const owner = converting?.blockId ? modelById(converting.blockId) : model
 
-    return model.fields.find((field) => field.id === converting?.fieldId)
+    return owner?.fields.find((field) => field.id === converting?.fieldId)
+  }
+
+  /** The block model whose field is being converted in a model's records, if that is why they wait. */
+  function convertingBlock(model: Model): Model | undefined {
+    const blockId = schema.value?.converting.find((item) => item.modelId === model.id)?.blockId
+
+    return blockId ? modelById(blockId) : undefined
   }
 
   /** Whether a migration waiting for an apply changed the model's records, so they cannot be written. */
@@ -165,6 +176,7 @@ export function useSchema() {
     menuLabel,
     menuIconName,
     convertingField,
+    convertingBlock,
     isMigrating,
     isLocked,
     typeOrigin,

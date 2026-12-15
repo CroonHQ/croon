@@ -1130,7 +1130,9 @@
       "converting": "Conversione dei record: {percent} %",
       "progress": "Avanzamento",
       "checkingHint": "Per ora non cambia nulla. Chiudere questa finestra mette in pausa il controllo; riprendilo dal modello.",
+      "checkingHintBlock": "Per ora non cambia nulla. Chiudere questa finestra mette in pausa il controllo; riprendilo dal blocco.",
       "convertingHint": "I record di questo modello non si possono salvare finché la conversione non termina. Chiudere questa finestra la mette in pausa; riprendila dal modello.",
+      "convertingHintBlock": "I record che contengono questo blocco non si possono salvare finché la conversione non termina. Chiudere questa finestra la mette in pausa; riprendila dal blocco.",
       "checked": "Nessun record controllato. | 1 record controllato. | {n} record controllati.",
       "unchanged": "Non è ancora cambiato nulla.",
       "outcomes": {
@@ -1152,6 +1154,7 @@
       "openRecord": "Apri {name} in una nuova scheda",
       "conflicts": "1 record condividerebbe il suo valore con un altro in questo campo univoco. Rendi prima diversi i valori. | {n} record condividerebbero il loro valore con altri in questo campo univoco. Rendi prima diversi i valori.",
       "stale": "I record di questo modello sono cambiati dopo l’inizio del controllo, quindi il rapporto potrebbe non essere aggiornato.",
+      "staleBlock": "I record che contengono questo blocco sono cambiati dopo l’inizio del controllo, quindi il rapporto potrebbe non essere aggiornato.",
       "checkAgain": "Controlla di nuovo",
       "adjustmentsTitle": "Cambia anche il campo",
       "adjustments": {
@@ -1165,6 +1168,7 @@
       "runs": {
         "title": "Quando converti",
         "here": "Il campo cambia ora su questa installazione; nessun record ha un valore da riscrivere. | Il campo e il suo record vengono convertiti ora su questa installazione; il record non si può salvare finché non finisce. | Il campo e i suoi {n} record vengono convertiti ora su questa installazione; non si possono salvare finché non finisce.",
+        "hereBlock": "Il campo cambia ora su questa installazione; nessun record che contiene questo blocco ha un valore da riscrivere. | Il campo viene convertito ora su questa installazione, nel record che contiene questo blocco; il record non si può salvare finché non finisce. | Il campo viene convertito ora su questa installazione, nei {n} record che contengono questo blocco; non si possono salvare finché non finisce.",
         "migration": "Le altre installazioni del progetto ricevono la modifica come migrazione e convertono i propri record quando vi si applicano le modifiche allo schema, dopo un backup fuori dallo sviluppo.",
         "backup": "Qui non viene fatto nessun backup: fanne uno prima se potrebbero servirti i vecchi valori.",
         "backupLink": "Vai ai Backup",
@@ -1190,7 +1194,9 @@
       "review": "Rivedi",
       "continue": "Continua",
       "recordNotice": "{name} è in fase di conversione in un altro tipo. Questo record si potrà salvare di nuovo al termine della conversione.",
+      "recordNoticeBlock": "{name} dei blocchi {block} è in fase di conversione in un altro tipo. Questo record si potrà salvare di nuovo al termine della conversione.",
       "recordsNotice": "{name} è in fase di conversione in un altro tipo. I record si potranno aggiungere e salvare di nuovo al termine della conversione.",
+      "recordsNoticeBlock": "{name} dei blocchi {block} è in fase di conversione in un altro tipo. I record si potranno aggiungere e salvare di nuovo al termine della conversione.",
       "translation": {
         "titleOn": "Traduci {name} per lingua",
         "titleOff": "Condividi {name} tra le lingue",

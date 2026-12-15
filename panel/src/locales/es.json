@@ -1130,7 +1130,9 @@
       "converting": "Convirtiendo registros: {percent} %",
       "progress": "Progreso",
       "checkingHint": "Todavía no cambia nada. Cerrar este diálogo pausa la comprobación; continúala desde el modelo.",
+      "checkingHintBlock": "Todavía no cambia nada. Cerrar este diálogo pausa la comprobación; continúala desde el bloque.",
       "convertingHint": "Los registros de este modelo no se pueden guardar hasta que termine la conversión. Cerrar este diálogo la pausa; continúala desde el modelo.",
+      "convertingHintBlock": "Los registros que contienen este bloque no se pueden guardar hasta que termine la conversión. Cerrar este diálogo la pausa; continúala desde el bloque.",
       "checked": "No se ha comprobado ningún registro. | 1 registro comprobado. | {n} registros comprobados.",
       "unchanged": "Todavía no se ha cambiado nada.",
       "outcomes": {
@@ -1152,6 +1154,7 @@
       "openRecord": "Abrir {name} en una pestaña nueva",
       "conflicts": "1 registro compartiría su valor con otro en este campo único. Primero haz que los valores sean distintos. | {n} registros compartirían su valor con otros en este campo único. Primero haz que los valores sean distintos.",
       "stale": "Los registros de este modelo han cambiado después de empezar la comprobación, así que el informe puede estar desactualizado.",
+      "staleBlock": "Los registros que contienen este bloque han cambiado después de empezar la comprobación, así que el informe puede estar desactualizado.",
       "checkAgain": "Volver a comprobar",
       "adjustmentsTitle": "El campo también cambia",
       "adjustments": {
@@ -1165,6 +1168,7 @@
       "runs": {
         "title": "Al convertir",
         "here": "El campo cambia ahora en esta instalación; ningún registro tiene un valor que reescribir. | El campo y su registro se convierten ahora en esta instalación; el registro no se puede guardar hasta que termine. | El campo y sus {n} registros se convierten ahora en esta instalación; no se pueden guardar hasta que termine.",
+        "hereBlock": "El campo cambia ahora en esta instalación; ningún registro que contiene este bloque tiene un valor que reescribir. | El campo se convierte ahora en esta instalación, en el registro que contiene este bloque; el registro no se puede guardar hasta que termine. | El campo se convierte ahora en esta instalación, en los {n} registros que contienen este bloque; no se pueden guardar hasta que termine.",
         "migration": "Las demás instalaciones del proyecto reciben el cambio como una migración y convierten sus propios registros cuando se aplican allí los cambios de esquema, tras una copia de seguridad fuera de desarrollo.",
         "backup": "Aquí no se hace ninguna copia de seguridad: haz una antes si puedes llegar a necesitar los valores anteriores.",
         "backupLink": "Ir a Copias de seguridad",
@@ -1190,7 +1194,9 @@
       "review": "Revisar",
       "continue": "Continuar",
       "recordNotice": "{name} se está convirtiendo a otro tipo. Este registro se podrá volver a guardar cuando termine la conversión.",
+      "recordNoticeBlock": "{name} de los bloques {block} se está convirtiendo a otro tipo. Este registro se podrá volver a guardar cuando termine la conversión.",
       "recordsNotice": "{name} se está convirtiendo a otro tipo. Los registros se podrán añadir y volver a guardar cuando termine la conversión.",
+      "recordsNoticeBlock": "{name} de los bloques {block} se está convirtiendo a otro tipo. Los registros se podrán añadir y volver a guardar cuando termine la conversión.",
       "translation": {
         "titleOn": "Traducir {name} por idioma",
         "titleOff": "Compartir {name} entre idiomas",

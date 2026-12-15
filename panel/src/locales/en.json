@@ -1130,7 +1130,9 @@
       "converting": "Converting records: {percent} %",
       "progress": "Progress",
       "checkingHint": "Nothing changes yet. Closing this dialog pauses the check; continue it from the model.",
+      "checkingHintBlock": "Nothing changes yet. Closing this dialog pauses the check; continue it from the block.",
       "convertingHint": "Records of this model cannot be saved until the conversion ends. Closing this dialog pauses it; continue it from the model.",
+      "convertingHintBlock": "Records that hold this block cannot be saved until the conversion ends. Closing this dialog pauses it; continue it from the block.",
       "checked": "No records checked. | 1 record checked. | {n} records checked.",
       "unchanged": "Nothing has changed yet.",
       "outcomes": {
@@ -1152,6 +1154,7 @@
       "openRecord": "Open {name} in a new tab",
       "conflicts": "1 record would share its value with another in this unique field. Make the values different first. | {n} records would share their value with others in this unique field. Make the values different first.",
       "stale": "Records of this model changed after the check started, so the report may be out of date.",
+      "staleBlock": "Records that hold this block changed after the check started, so the report may be out of date.",
       "checkAgain": "Check again",
       "adjustmentsTitle": "The field also changes",
       "adjustments": {
@@ -1165,6 +1168,7 @@
       "runs": {
         "title": "When you convert",
         "here": "The field changes on this installation now; no record has a value to rewrite. | The field and its 1 record are converted on this installation now; the record cannot be saved until it ends. | The field and its {n} records are converted on this installation now; they cannot be saved until it ends.",
+        "hereBlock": "The field changes on this installation now; no record that holds this block has a value to rewrite. | The field is converted now on this installation, in the 1 record that holds this block; the record cannot be saved until it ends. | The field is converted now on this installation, in the {n} records that hold this block; they cannot be saved until it ends.",
         "migration": "Other installations of the project receive the change as a migration and convert their own records when schema changes are applied there, after a backup outside development.",
         "backup": "No backup is made here: make one first if you may need the old values.",
         "backupLink": "Go to Backups",
@@ -1190,7 +1194,9 @@
       "review": "Review",
       "continue": "Continue",
       "recordNotice": "{name} is being converted to another type. This record can be saved again once the conversion ends.",
+      "recordNoticeBlock": "{name} of the {block} blocks is being converted to another type. This record can be saved again once the conversion ends.",
       "recordsNotice": "{name} is being converted to another type. Records can be added and saved again once the conversion ends.",
+      "recordsNoticeBlock": "{name} of the {block} blocks is being converted to another type. Records can be added and saved again once the conversion ends.",
       "translation": {
         "titleOn": "Translate {name} per language",
         "titleOff": "Share {name} across languages",

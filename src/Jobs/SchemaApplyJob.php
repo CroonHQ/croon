@@ -300,7 +300,7 @@ final readonly class SchemaApplyJob implements JobHandler
         $making = $backup === true ? $this->builder->start(false, BackupReason::schemaApply(count($found['changes'])), $actor->id, $this->clock->now()) : null;
         $name = is_string($backup) ? $backup : null;
         $steps = $plan->pendingSteps();
-        $migrating = $plan->pending === [] || $plan->skipped ? null : ['processed' => 0, 'total' => array_sum(array_map(fn(PlannedStep $step): int => $this->records->countForModel($step->step->modelId), $steps)), 'migration' => null];
+        $migrating = $plan->pending === [] || $plan->skipped ? null : ['processed' => 0, 'total' => array_sum(array_map(fn(PlannedStep $step): int => array_sum(array_map($this->records->countForModel(...), $step->models)), $steps)), 'migration' => null];
 
         return $job->withState(JobState::Converting, 1)->advanced(null, 0, 1, [
             'backup' => $name,
@@ -587,56 +587,61 @@ final readonly class SchemaApplyJob implements JobHandler
 
         // A step on what this installation never applied has nothing to run.
         if ($planned === null) {
-            return $this->stepDone($job, $migration, $index, $job->report, $job->data);
+            return $this->stepDone($job, $migration, $index, $job->report, $job->data, $plan->migrationModels($migration->id));
         }
 
-        [$checkpoint, $processed, $finished, $outcomes] = $this->runStep($planned, $job->checkpoint, $limits, is_array($job->data['outcomes'] ?? null) ? $job->data['outcomes'] : []);
+        $model = is_int($job->data['stepModel'] ?? null) ? $job->data['stepModel'] : 0;
+        [$model, $checkpoint, $processed, $finished, $outcomes] = $this->runStep($planned, $model, $job->checkpoint, $limits, is_array($job->data['outcomes'] ?? null) ? $job->data['outcomes'] : []);
         $progress = is_array($job->report['migrateProgress'] ?? null) ? $job->report['migrateProgress'] : [];
         $report = ['migrateProgress' => [
             'processed' => (is_int($progress['processed'] ?? null) ? $progress['processed'] : 0) + $processed,
             'total' => is_int($progress['total'] ?? null) ? $progress['total'] : 0,
             'migration' => $migration->id,
         ]] + $job->report;
-        $data = ['outcomes' => $outcomes] + $job->data;
+        $data = ['outcomes' => $outcomes, 'stepModel' => $model] + $job->data;
 
         if (! $finished) {
             return $job->advanced($checkpoint, 0, 1, $report, $data);
         }
 
-        return $this->stepDone($job, $migration, $planned->index, $report, $data);
+        return $this->stepDone($job, $migration, $planned->index, $report, $data, $plan->migrationModels($migration->id));
     }
 
     /**
      * The job once step `$index` of `$migration` is finished: on to the
-     * next step, or, after the last one, the migration recorded as run.
+     * next step, or, after the last one, the migration recorded as run,
+     * with `$models`, those whose records it changed.
      *
      * @param  array<string, mixed>  $report
      * @param  array<string, mixed>  $data
+     * @param  list<string>  $models
      */
-    private function stepDone(Job $job, SchemaMigration $migration, int $index, array $report, array $data): Job
+    private function stepDone(Job $job, SchemaMigration $migration, int $index, array $report, array $data, array $models): Job
     {
         if ($index < count($migration->steps) - 1) {
-            return $job->advanced(null, 0, 1, $report, ['step' => $index + 1] + $data);
+            return $job->advanced(null, 0, 1, $report, ['step' => $index + 1, 'stepModel' => 0] + $data);
         }
 
         $outcomes = is_array($data['outcomes'] ?? null) ? $data['outcomes'] : [];
         $this->log->record($migration, $job->id, $this->environment->value, self::actorOf($job), [
             'origin' => 'run',
             'steps' => array_map(static fn(int $step): mixed => $outcomes["{$migration->id}:{$step}"] ?? (object) [], array_keys($migration->steps)),
-        ], $this->clock->now(), applied: false);
+        ], $this->clock->now(), applied: false, models: $models);
 
-        return $job->advanced(null, 0, 1, $report, ['step' => 0, 'done' => [...self::listed($data['done'] ?? null), $migration->id]] + $data);
+        return $job->advanced(null, 0, 1, $report, ['step' => 0, 'stepModel' => 0, 'done' => [...self::listed($data['done'] ?? null), $migration->id]] + $data);
     }
 
     /**
      * Runs one batch of a step: deletes the next records of its model, or
-     * rewrites the next ones after `$checkpoint`, counting what happened to
-     * each under the step's key of `$outcomes`.
+     * rewrites the next ones after `$checkpoint` in model `$model` of those
+     * it goes through (an index of `models`), moving on to the next model
+     * when that one has none left, and counts what happened to each under
+     * the step's key of `$outcomes`.
      *
      * @param  array<mixed>  $outcomes
-     * @return array{0: string|null, 1: int, 2: bool, 3: array<mixed>} the checkpoint, how many records, whether the step is finished, and the outcomes
+     * @return array{0: int, 1: string|null, 2: int, 3: bool, 4: array<mixed>} the model, the checkpoint, how many records, whether the step is finished, and the outcomes
      */
-    private function runStep(PlannedStep $planned, ?string $checkpoint, BatchLimits $limits, array $outcomes): array
+    private function runStep(PlannedStep $planned, int $model, ?string $checkpoint, BatchLimits $limits, array $outcomes): array
     {
         $key = $planned->key();
         $counts = is_array($outcomes[$key] ?? null) ? array_filter($outcomes[$key], is_string(...), ARRAY_FILTER_USE_KEY) : [];
@@ -645,10 +650,23 @@ final readonly class SchemaApplyJob implements JobHandler
             $deleted = $this->deletion->next($planned->model, $limits);
             $outcomes[$key] = ['deleted' => JobReport::count($counts, ['deleted']) + $deleted];
 
-            return [null, $deleted, $deleted === 0, $outcomes];
+            return [$model, null, $deleted, $deleted === 0, $outcomes];
         }
 
-        $batch = $this->records->batch($planned->model->id, $checkpoint, $limits->records);
+        $models = $planned->models;
+        $batch = [];
+
+        while ($model < count($models)) {
+            $batch = $this->records->batch($models[$model], $checkpoint, $limits->records);
+
+            if ($batch !== []) {
+                break;
+            }
+
+            $model++;
+            $checkpoint = null;
+        }
+
         $after = $planned->schema->withModel($planned->plan->model);
         $processed = 0;
 
@@ -670,8 +688,9 @@ final readonly class SchemaApplyJob implements JobHandler
         }
 
         $outcomes[$key] = ['kept' => 0, 'changed' => 0, 'cleared' => 0, ...$counts];
+        $finished = $model >= count($models) || ($model === count($models) - 1 && $processed === count($batch) && count($batch) < $limits->records);
 
-        return [$checkpoint, $processed, $processed === count($batch) && count($batch) < $limits->records, $outcomes];
+        return [$model, $checkpoint, $processed, $finished, $outcomes];
     }
 
     /**
@@ -884,8 +903,8 @@ final readonly class SchemaApplyJob implements JobHandler
 
             [$draft, $published] = $this->conversion->convert($record, $planned->schema, $planned->plan);
             $report = $this->conversion->check($job->id, $planned->key() . "\0", $planned->plan, $report, ['migrationChecks', $planned->key()], $record->id, $draft, $published);
-            $report = RecordConversion::example($report, ['migrationChecks', $planned->key()], $planned->plan, $record, $draft, $published);
-            $record = RecordConversion::converted($record, $planned->plan, $draft, $published);
+            $report = RecordConversion::example($report, ['migrationChecks', $planned->key()], $record, $draft, $published);
+            $record = RecordConversion::converted($record, $draft, $published);
         }
 
         return $model === null ? $report : $this->checkValidity($report, $record, $model, $files);

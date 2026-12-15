@@ -1130,7 +1130,9 @@
       "converting": "A converter registos: {percent} %",
       "progress": "Progresso",
       "checkingHint": "Ainda nada muda. Fechar este diálogo pausa a verificação; continue-a a partir do modelo.",
+      "checkingHintBlock": "Ainda nada muda. Fechar este diálogo pausa a verificação; continue-a a partir do bloco.",
       "convertingHint": "Os registos deste modelo não podem ser guardados até a conversão terminar. Fechar este diálogo pausa-a; continue-a a partir do modelo.",
+      "convertingHintBlock": "Os registos que contêm este bloco não podem ser guardados até a conversão terminar. Fechar este diálogo pausa-a; continue-a a partir do bloco.",
       "checked": "Nenhum registo verificado. | 1 registo verificado. | {n} registos verificados.",
       "unchanged": "Ainda nada mudou.",
       "outcomes": {
@@ -1152,6 +1154,7 @@
       "openRecord": "Abrir {name} num novo separador",
       "conflicts": "1 registo partilharia o seu valor com outro neste campo único. Torne os valores diferentes primeiro. | {n} registos partilhariam o seu valor com outros neste campo único. Torne os valores diferentes primeiro.",
       "stale": "Os registos deste modelo mudaram depois de a verificação começar, por isso o relatório pode estar desatualizado.",
+      "staleBlock": "Os registos que contêm este bloco mudaram depois de a verificação começar, por isso o relatório pode estar desatualizado.",
       "checkAgain": "Verificar novamente",
       "adjustmentsTitle": "O campo também muda",
       "adjustments": {
@@ -1165,6 +1168,7 @@
       "runs": {
         "title": "Ao converter",
         "here": "O campo muda agora nesta instalação; nenhum registo tem um valor a reescrever. | O campo e o seu registo são convertidos agora nesta instalação; o registo não pode ser guardado até terminar. | O campo e os seus {n} registos são convertidos agora nesta instalação; não podem ser guardados até terminar.",
+        "hereBlock": "O campo muda agora nesta instalação; nenhum registo que contém este bloco tem um valor a reescrever. | O campo é convertido agora nesta instalação, no registo que contém este bloco; o registo não pode ser guardado até terminar. | O campo é convertido agora nesta instalação, nos {n} registos que contêm este bloco; não podem ser guardados até terminar.",
         "migration": "As outras instalações do projeto recebem a alteração como uma migração e convertem os seus próprios registos quando lá se aplicam as alterações ao esquema, depois de uma cópia de segurança fora do desenvolvimento.",
         "backup": "Aqui não é feita nenhuma cópia de segurança: faça uma antes se puder precisar dos valores antigos.",
         "backupLink": "Ir para Cópias de segurança",
@@ -1190,7 +1194,9 @@
       "review": "Rever",
       "continue": "Continuar",
       "recordNotice": "{name} está a ser convertido para outro tipo. Este registo poderá ser guardado novamente quando a conversão terminar.",
+      "recordNoticeBlock": "{name} dos blocos {block} está a ser convertido para outro tipo. Este registo poderá ser guardado novamente quando a conversão terminar.",
       "recordsNotice": "{name} está a ser convertido para outro tipo. Poderá adicionar e guardar registos novamente quando a conversão terminar.",
+      "recordsNoticeBlock": "{name} dos blocos {block} está a ser convertido para outro tipo. Poderá adicionar e guardar registos novamente quando a conversão terminar.",
       "translation": {
         "titleOn": "Traduzir {name} por idioma",
         "titleOff": "Partilhar {name} entre idiomas",

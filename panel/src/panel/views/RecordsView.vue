@@ -141,6 +141,10 @@ const model = computed(() => schema.modelByApiKey(String(route.params.model)))
 const convertingField = computed(() =>
   model.value ? schema.convertingField(model.value) : undefined,
 )
+/** The block model that field belongs to, when the records hold its blocks. */
+const convertingBlock = computed(() =>
+  model.value ? schema.convertingBlock(model.value) : undefined,
+)
 const migrating = computed(() => (model.value ? schema.isMigrating(model.value) : false))
 const records = shallowRef<EditorRecord[]>([])
 /** Marks a package sets on rows (`registries.recordListMarks`), such as who is editing a record. */
@@ -649,7 +653,14 @@ function recordRoute(record: EditorRecord) {
       </p>
     </ConfirmDialog>
     <AppNotice v-if="convertingField" class="records__notice" tone="warning">
-      {{ t('panel.conversion.recordsNotice', { name: convertingField.label }) }}
+      {{
+        convertingBlock
+          ? t('panel.conversion.recordsNoticeBlock', {
+              name: convertingField.label,
+              block: convertingBlock.label,
+            })
+          : t('panel.conversion.recordsNotice', { name: convertingField.label })
+      }}
     </AppNotice>
     <AppNotice v-else-if="migrating" class="records__notice" tone="warning">
       {{ t('panel.conversion.migratingNotice') }}

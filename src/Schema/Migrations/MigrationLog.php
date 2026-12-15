@@ -50,10 +50,15 @@ final readonly class MigrationLog
      * Records a migration as run, unless it already is; `$applied` when the
      * schema it leads to is applied in the same transaction.
      *
+     * `$models` are those whose records it changed, by default those its
+     * steps name; a step on a block model's field changes the records of
+     * the models that hold the block.
+     *
      * @param  array{type: string, id: string, name: string}  $actor
      * @param  array<string, mixed>  $summary  what it did: `origin` (`written`, `run`, or `skipped`) and the outcome of each step
+     * @param  list<string>|null  $models
      */
-    public function record(SchemaMigration $migration, ?string $jobId, string $environment, array $actor, array $summary, DateTimeImmutable $at, bool $applied): void
+    public function record(SchemaMigration $migration, ?string $jobId, string $environment, array $actor, array $summary, DateTimeImmutable $at, bool $applied, ?array $models = null): void
     {
         if (array_key_exists($migration->id, $this->all())) {
             return;
@@ -67,7 +72,7 @@ final readonly class MigrationLog
             [
                 'id' => $migration->id,
                 'file' => mb_substr($migration->file, 0, 191),
-                'models' => json_encode(array_values(array_unique(array_map(static fn(MigrationStep $step): string => $step->modelId, $migration->steps))), JSON_THROW_ON_ERROR),
+                'models' => json_encode(array_values(array_unique($models ?? array_map(static fn(MigrationStep $step): string => $step->modelId, $migration->steps))), JSON_THROW_ON_ERROR),
                 'job' => $jobId,
                 'environment' => $environment,
                 'actor_type' => $actor['type'],

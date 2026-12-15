@@ -94,6 +94,10 @@ const busy = ref(false)
 const running = ref(false)
 /** Titles of the sampled records, by ID, once loaded. */
 const titles = ref<Record<string, string>>({})
+/** The API name of each sampled record's model, by ID: a block's records are those that hold it. */
+const sampleModels = ref<Record<string, string>>({})
+/** Picks the texts that speak of the records holding a block, which has none of its own. */
+const blockSuffix = computed(() => (props.model.kind === 'block' ? 'Block' : ''))
 /** Prefix of the ids that tie each copy option to its description. */
 const idPrefix = useId()
 /** Turning translation off: the language whose values stay. */
@@ -290,6 +294,7 @@ watch(open, async (isOpen) => {
   busy.value = false
   target.value = null
   titles.value = {}
+  sampleModels.value = {}
   current.value = props.job ?? null
   fromLocale.value = primaryLocale.value
   copyToAll.value = false
@@ -446,25 +451,43 @@ function reason(code: string): string {
   return te(`panel.reasons.${code}`) ? t(`panel.reasons.${code}`) : t('panel.errors.unexpected')
 }
 
-/** Names the sampled records as the record list does; their IDs stay the fallback. */
+/**
+ * Names the sampled records as the record list does, looking for them in
+ * each model the conversion goes through; their IDs stay the fallback.
+ */
 async function loadTitles(job: ConversionJob): Promise<void> {
   const ids = sampleIds(job.report)
+  const models = (job.report.models ?? [props.model.id])
+    .map((id) =>
+      id === props.model.id
+        ? props.model
+        : schema.schema.value?.models.find((model) => model.id === id),
+    )
+    .filter((model): model is Model => model !== undefined)
 
   if (ids.length === 0) return
 
-  try {
-    const { records } = await operation<{ records: EditorRecord[] }>('records.list', {
-      modelId: props.model.id,
-      ids,
-      limit: 100,
-    })
-    const primary = schema.localeCodes.value[0] ?? 'en'
-    titles.value = Object.fromEntries(
-      records.map((record) => [record.id, recordTitle(record, props.model, primary)]),
-    )
-  } catch {
-    // Without titles the samples show their IDs.
-  }
+  const primary = schema.localeCodes.value[0] ?? 'en'
+  const lists = await Promise.allSettled(
+    models.map(async (model) => {
+      const { records } = await operation<{ records: EditorRecord[] }>('records.list', {
+        modelId: model.id,
+        ids,
+        limit: 100,
+      })
+
+      return records.map((record) => ({ record, model }))
+    }),
+  )
+  // A model whose records cannot be read leaves its samples showing their IDs.
+  const found = lists.flatMap((list) => (list.status === 'fulfilled' ? list.value : []))
+
+  titles.value = Object.fromEntries(
+    found.map(({ record, model }) => [record.id, recordTitle(record, model, primary)]),
+  )
+  sampleModels.value = Object.fromEntries(
+    found.map(({ record, model }) => [record.id, model.apiKey]),
+  )
 }
 
 function sampleLabel(id: string): string {
@@ -554,7 +577,9 @@ function adjustmentText(adjustment: AdjustmentMessage): string {
 }
 
 function recordHref(id: string): string {
-  return router.resolve({ name: 'record', params: { model: props.model.apiKey, id } }).href
+  const model = sampleModels.value[id] ?? props.model.apiKey
+
+  return router.resolve({ name: 'record', params: { model, id } }).href
 }
 </script>
 
@@ -706,8 +731,8 @@ function recordHref(id: string): string {
             {{
               t(
                 current.state === 'converting'
-                  ? 'panel.conversion.convertingHint'
-                  : 'panel.conversion.checkingHint',
+                  ? `panel.conversion.convertingHint${blockSuffix}`
+                  : `panel.conversion.checkingHint${blockSuffix}`,
               )
             }}
           </p>
@@ -742,7 +767,7 @@ function recordHref(id: string): string {
 
       <template v-else-if="step === 'report' && current">
         <AppNotice v-if="stale" tone="warning">
-          {{ t('panel.conversion.stale') }}
+          {{ t(`panel.conversion.stale${blockSuffix}`) }}
           <template #actions>
             <AppButton variant="secondary" :busy="busy" @click="checkAgain">
               {{ t('panel.conversion.checkAgain') }}
@@ -857,7 +882,7 @@ function recordHref(id: string): string {
             {{ t('panel.conversion.runs.title') }}
           </h3>
           <ul class="conversion__facts">
-            <li>{{ t('panel.conversion.runs.here', current.progress.processed) }}</li>
+            <li>{{ t(`panel.conversion.runs.here${blockSuffix}`, current.progress.processed) }}</li>
             <li>{{ t('panel.conversion.runs.migration') }}</li>
             <li v-if="losesValues">
               {{ t('panel.conversion.runs.backup') }}

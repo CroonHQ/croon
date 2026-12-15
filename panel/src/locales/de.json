@@ -1130,7 +1130,9 @@
       "converting": "Einträge werden umgewandelt: {percent} %",
       "progress": "Fortschritt",
       "checkingHint": "Noch ändert sich nichts. Schließt du diesen Dialog, pausiert die Prüfung; setze sie vom Modell aus fort.",
+      "checkingHintBlock": "Noch ändert sich nichts. Schließt du diesen Dialog, pausiert die Prüfung; setze sie vom Block aus fort.",
       "convertingHint": "Einträge dieses Modells lassen sich nicht speichern, bis die Umwandlung endet. Schließt du diesen Dialog, pausiert sie; setze sie vom Modell aus fort.",
+      "convertingHintBlock": "Einträge, die diesen Block enthalten, lassen sich nicht speichern, bis die Umwandlung endet. Schließt du diesen Dialog, pausiert sie; setze sie vom Block aus fort.",
       "checked": "Keine Einträge geprüft. | 1 Eintrag geprüft. | {n} Einträge geprüft.",
       "unchanged": "Bisher wurde nichts geändert.",
       "outcomes": {
@@ -1152,6 +1154,7 @@
       "openRecord": "{name} in neuem Tab öffnen",
       "conflicts": "1 Eintrag würde in diesem eindeutigen Feld seinen Wert mit einem anderen teilen. Mache die Werte zuerst verschieden. | {n} Einträge würden in diesem eindeutigen Feld ihren Wert mit anderen teilen. Mache die Werte zuerst verschieden.",
       "stale": "Einträge dieses Modells haben sich nach Beginn der Prüfung geändert, daher kann der Bericht veraltet sein.",
+      "staleBlock": "Einträge, die diesen Block enthalten, haben sich nach Beginn der Prüfung geändert, daher kann der Bericht veraltet sein.",
       "checkAgain": "Erneut prüfen",
       "adjustmentsTitle": "Das Feld ändert sich außerdem",
       "adjustments": {
@@ -1165,6 +1168,7 @@
       "runs": {
         "title": "Beim Umwandeln",
         "here": "Das Feld ändert sich jetzt in dieser Installation; kein Eintrag hat einen Wert, der neu geschrieben wird. | Das Feld und sein Eintrag werden jetzt in dieser Installation umgewandelt; der Eintrag kann erst danach wieder gespeichert werden. | Das Feld und seine {n} Einträge werden jetzt in dieser Installation umgewandelt; sie können erst danach wieder gespeichert werden.",
+        "hereBlock": "Das Feld ändert sich jetzt in dieser Installation; kein Eintrag, der diesen Block enthält, hat einen Wert, der neu geschrieben wird. | Das Feld wird jetzt in dieser Installation umgewandelt, in dem Eintrag, der diesen Block enthält; der Eintrag kann erst danach wieder gespeichert werden. | Das Feld wird jetzt in dieser Installation umgewandelt, in den {n} Einträgen, die diesen Block enthalten; sie können erst danach wieder gespeichert werden.",
         "migration": "Andere Installationen des Projekts erhalten die Änderung als Migration und wandeln ihre eigenen Einträge um, wenn dort die Schemaänderungen angewendet werden, außerhalb der Entwicklung nach einem Backup.",
         "backup": "Hier wird kein Backup erstellt: Erstelle vorher eines, wenn du die alten Werte brauchen könntest.",
         "backupLink": "Zu Backups",
@@ -1190,7 +1194,9 @@
       "review": "Durchsehen",
       "continue": "Fortfahren",
       "recordNotice": "{name} wird in einen anderen Typ umgewandelt. Dieser Eintrag lässt sich wieder speichern, sobald die Umwandlung endet.",
+      "recordNoticeBlock": "{name} der Blöcke {block} wird in einen anderen Typ umgewandelt. Dieser Eintrag lässt sich wieder speichern, sobald die Umwandlung endet.",
       "recordsNotice": "{name} wird in einen anderen Typ umgewandelt. Einträge lassen sich wieder hinzufügen und speichern, sobald die Umwandlung endet.",
+      "recordsNoticeBlock": "{name} der Blöcke {block} wird in einen anderen Typ umgewandelt. Einträge lassen sich wieder hinzufügen und speichern, sobald die Umwandlung endet.",
       "translation": {
         "titleOn": "{name} pro Sprache übersetzen",
         "titleOff": "{name} für alle Sprachen teilen",

@@ -110,7 +110,7 @@ final readonly class ConversionPlanner
      * language with `$copyToAll`. Its default value stays: a translated
      * field's default fills the primary language of new records.
      *
-     * @throws ValidationFailed `type: missing` for a field whose type is missing, `localized: not_convertible` when it already is as asked, `fromLocale: unknown_locale`, `fromLocale` or `copyToAll: unsupported` for the other direction
+     * @throws ValidationFailed `type: missing` for a field whose type is missing, `localized: not_convertible` when it already is as asked, `fromLocale: unknown_locale`, `fromLocale` or `copyToAll: unsupported` for the other direction, `localized` as the model's kind refuses it (a block's fields follow the field that holds them, a form's are never translated)
      */
     public function planTranslation(Schema $schema, Model $model, Field $field, bool $localized, ?string $fromLocale, bool $copyToAll): ConversionPlan
     {
@@ -144,7 +144,9 @@ final readonly class ConversionPlanner
             : TranslationChange::off($fromLocale ?? $schema->primaryLocale(), $locales);
         $to = new Field($field->id, $field->apiKey, $field->type, $field->label, $field->required, $localized, $field->default, $field->settings, $field->validations, $field->presentation, $field->condition, $field->generation);
         $converted = $model->withField($to);
-        $this->checkConditions($schema->withModel($converted), $converted, $to);
+        $planned = $schema->withModel($converted);
+        $this->checkReferences($planned, $converted, $to);
+        $this->checkConditions($planned, $converted, $to);
 
         return new ConversionPlan($converted, $field, $to, [
             'validations' => [],

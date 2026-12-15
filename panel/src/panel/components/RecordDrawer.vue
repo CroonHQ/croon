@@ -107,6 +107,8 @@ let lockRefusal = ''
 const conflict = ref<{ found: RecordConflict; publish: boolean } | null>(null)
 /** The field being converted, which keeps the model's records from being written. */
 const convertingField = computed(() => schema.convertingField(props.model))
+/** The block model that field belongs to, when the records hold its blocks. */
+const convertingBlock = computed(() => schema.convertingBlock(props.model))
 const migrating = computed(() => schema.isMigrating(props.model))
 const locked = computed(
   () =>
@@ -484,7 +486,14 @@ async function save(publish: boolean): Promise<void> {
         </template>
       </PanelTabs>
       <AppNotice v-if="convertingField" tone="warning">
-        {{ t('panel.conversion.recordNotice', { name: convertingField.label }) }}
+        {{
+          convertingBlock
+            ? t('panel.conversion.recordNoticeBlock', {
+                name: convertingField.label,
+                block: convertingBlock.label,
+              })
+            : t('panel.conversion.recordNotice', { name: convertingField.label })
+        }}
       </AppNotice>
       <AppNotice v-else-if="migrating" tone="warning">
         {{ t('panel.conversion.migratingNotice') }}

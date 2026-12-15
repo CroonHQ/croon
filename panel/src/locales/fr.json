@@ -1130,7 +1130,9 @@
       "converting": "Conversion des enregistrements : {percent} %",
       "progress": "Progression",
       "checkingHint": "Rien ne change encore. Fermer cette boîte de dialogue met la vérification en pause ; reprenez-la depuis le modèle.",
+      "checkingHintBlock": "Rien ne change encore. Fermer cette boîte de dialogue met la vérification en pause ; reprenez-la depuis le bloc.",
       "convertingHint": "Les enregistrements de ce modèle ne peuvent pas être enregistrés tant que la conversion n’est pas terminée. Fermer cette boîte de dialogue la met en pause ; reprenez-la depuis le modèle.",
+      "convertingHintBlock": "Les enregistrements qui contiennent ce bloc ne peuvent pas être enregistrés tant que la conversion n’est pas terminée. Fermer cette boîte de dialogue la met en pause ; reprenez-la depuis le bloc.",
       "checked": "Aucun enregistrement vérifié. | 1 enregistrement vérifié. | {n} enregistrements vérifiés.",
       "unchanged": "Rien n’a encore changé.",
       "outcomes": {
@@ -1152,6 +1154,7 @@
       "openRecord": "Ouvrir {name} dans un nouvel onglet",
       "conflicts": "1 enregistrement partagerait sa valeur avec un autre dans ce champ unique. Rendez d’abord les valeurs différentes. | {n} enregistrements partageraient leur valeur avec d’autres dans ce champ unique. Rendez d’abord les valeurs différentes.",
       "stale": "Des enregistrements de ce modèle ont changé après le début de la vérification : le rapport peut être périmé.",
+      "staleBlock": "Des enregistrements qui contiennent ce bloc ont changé après le début de la vérification : le rapport peut être périmé.",
       "checkAgain": "Vérifier à nouveau",
       "adjustmentsTitle": "Le champ change aussi",
       "adjustments": {
@@ -1165,6 +1168,7 @@
       "runs": {
         "title": "En convertissant",
         "here": "Le champ change maintenant sur cette installation ; aucun enregistrement n’a de valeur à réécrire. | Le champ et son enregistrement sont convertis maintenant sur cette installation ; l’enregistrement ne peut pas être enregistré avant la fin. | Le champ et ses {n} enregistrements sont convertis maintenant sur cette installation ; ils ne peuvent pas être enregistrés avant la fin.",
+        "hereBlock": "Le champ change maintenant sur cette installation ; aucun enregistrement qui contient ce bloc n’a de valeur à réécrire. | Le champ est converti maintenant sur cette installation, dans l’enregistrement qui contient ce bloc ; l’enregistrement ne peut pas être enregistré avant la fin. | Le champ est converti maintenant sur cette installation, dans les {n} enregistrements qui contiennent ce bloc ; ils ne peuvent pas être enregistrés avant la fin.",
         "migration": "Les autres installations du projet reçoivent le changement sous forme de migration et convertissent leurs propres enregistrements quand les changements de schéma y sont appliqués, après une sauvegarde hors développement.",
         "backup": "Aucune sauvegarde n’est faite ici : faites-en une avant si vous pourriez avoir besoin des anciennes valeurs.",
         "backupLink": "Aller aux sauvegardes",
@@ -1190,7 +1194,9 @@
       "review": "Examiner",
       "continue": "Continuer",
       "recordNotice": "{name} est en cours de conversion vers un autre type. Cet enregistrement pourra être enregistré de nouveau une fois la conversion terminée.",
+      "recordNoticeBlock": "{name} des blocs {block} est en cours de conversion vers un autre type. Cet enregistrement pourra être enregistré de nouveau une fois la conversion terminée.",
       "recordsNotice": "{name} est en cours de conversion vers un autre type. Les enregistrements pourront être ajoutés et enregistrés de nouveau une fois la conversion terminée.",
+      "recordsNoticeBlock": "{name} des blocs {block} est en cours de conversion vers un autre type. Les enregistrements pourront être ajoutés et enregistrés de nouveau une fois la conversion terminée.",
       "translation": {
         "titleOn": "Traduire {name} par langue",
         "titleOff": "Partager {name} entre les langues",

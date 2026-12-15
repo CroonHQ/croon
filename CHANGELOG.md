@@ -6,6 +6,17 @@ Every release of Croon, newest first. Each one is also on
 sites and extensions rely on, a minor version adds features, and a patch
 version fixes bugs.
 
+## 1.1.0 — 2026-12-15
+
+Fields of blocks now change type like any other field.
+
+- Fields of blocks change type like those of any model, in every record
+  that holds the block, at any depth.
+- Other installations of a project convert them too when they apply the
+  schema changes.
+- While a field of a block converts, the records that hold the block say so
+  and can be saved again once it ends.
+
 ## 1.0.0 — 2026-12-14
 
 The first stable release of Croon: Community, free for any number of

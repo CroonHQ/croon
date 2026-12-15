@@ -32,7 +32,7 @@ final readonly class JobView
 
         $report = $job->report;
 
-        if ($job->kind === FieldConversionJob::KIND && array_key_exists('examples', $report) && ! self::reads($access, $job->subject)) {
+        if ($job->kind === FieldConversionJob::KIND && array_key_exists('examples', $report) && ! self::readsAll($access, FieldConversionJob::models($job))) {
             unset($report['examples']);
             $shown['report'] = (object) $report;
         }
@@ -66,6 +66,23 @@ final readonly class JobView
     private static function reads(Access $access, string $modelId): bool
     {
         return $access->permits(Permission::ManageContent) && $access->scope->reads($modelId);
+    }
+
+    /**
+     * Whether the actor may read the records of every model of `$models`:
+     * a block's field converts in the records of each model that holds it.
+     *
+     * @param  list<string>  $models
+     */
+    private static function readsAll(Access $access, array $models): bool
+    {
+        foreach ($models as $model) {
+            if (! self::reads($access, $model)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

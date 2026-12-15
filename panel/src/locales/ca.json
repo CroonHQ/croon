@@ -1130,7 +1130,9 @@
       "converting": "S’estan convertint els registres: {percent} %",
       "progress": "Progrés",
       "checkingHint": "Encara no canvia res. Tancar aquest diàleg posa en pausa la comprovació; continua-la des del model.",
+      "checkingHintBlock": "Encara no canvia res. Tancar aquest diàleg posa en pausa la comprovació; continua-la des del bloc.",
       "convertingHint": "Els registres d’aquest model no es poden desar fins que acabi la conversió. Tancar aquest diàleg la posa en pausa; continua-la des del model.",
+      "convertingHintBlock": "Els registres que contenen aquest bloc no es poden desar fins que acabi la conversió. Tancar aquest diàleg la posa en pausa; continua-la des del bloc.",
       "checked": "No s’ha comprovat cap registre. | S’ha comprovat 1 registre. | S’han comprovat {n} registres.",
       "unchanged": "Encara no s’ha canviat res.",
       "outcomes": {
@@ -1152,6 +1154,7 @@
       "openRecord": "Obre {name} en una pestanya nova",
       "conflicts": "1 registre compartiria el valor amb un altre en aquest camp únic. Primer fes que els valors siguin diferents. | {n} registres compartirien el valor amb altres en aquest camp únic. Primer fes que els valors siguin diferents.",
       "stale": "Els registres d’aquest model han canviat després de començar la comprovació, així que l’informe pot estar desfasat.",
+      "staleBlock": "Els registres que contenen aquest bloc han canviat després de començar la comprovació, així que l’informe pot estar desfasat.",
       "checkAgain": "Torna a comprovar",
       "adjustmentsTitle": "El camp també canvia",
       "adjustments": {
@@ -1165,6 +1168,7 @@
       "runs": {
         "title": "Quan converteixis",
         "here": "El camp canvia ara en aquesta instal·lació; cap registre té un valor per reescriure. | El camp i el seu registre es converteixen ara en aquesta instal·lació; el registre no es pot desar fins que acabi. | El camp i els seus {n} registres es converteixen ara en aquesta instal·lació; no es poden desar fins que acabi.",
+        "hereBlock": "El camp canvia ara en aquesta instal·lació; cap registre que conté aquest bloc té un valor per reescriure. | El camp es converteix ara en aquesta instal·lació, al registre que conté aquest bloc; el registre no es pot desar fins que acabi. | El camp es converteix ara en aquesta instal·lació, als {n} registres que contenen aquest bloc; no es poden desar fins que acabi.",
         "migration": "Les altres instal·lacions del projecte reben el canvi com una migració i converteixen els seus propis registres quan s’hi apliquen els canvis d’esquema, després d’una còpia de seguretat fora de desenvolupament.",
         "backup": "Aquí no es fa cap còpia de seguretat: fes-ne una abans si et poden caldre els valors antics.",
         "backupLink": "Ves a Còpies de seguretat",
@@ -1190,7 +1194,9 @@
       "review": "Revisa",
       "continue": "Continua",
       "recordNotice": "{name} s’està convertint en un altre tipus. Aquest registre es podrà tornar a desar quan acabi la conversió.",
+      "recordNoticeBlock": "{name} dels blocs {block} s’està convertint en un altre tipus. Aquest registre es podrà tornar a desar quan acabi la conversió.",
       "recordsNotice": "{name} s’està convertint en un altre tipus. Els registres es podran afegir i tornar a desar quan acabi la conversió.",
+      "recordsNoticeBlock": "{name} dels blocs {block} s’està convertint en un altre tipus. Els registres es podran afegir i tornar a desar quan acabi la conversió.",
       "translation": {
         "titleOn": "Tradueix {name} per idioma",
         "titleOff": "Comparteix {name} entre idiomes",

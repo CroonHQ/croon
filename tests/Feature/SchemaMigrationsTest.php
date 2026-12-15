@@ -361,6 +361,35 @@ it('runs a field conversion migration before applying the files, once', function
         ->and(json($again, 'reason'))->toBe('nothing_pending');
 });
 
+it('runs the conversion of a block field in another installation, through the records that hold the block', function (): void {
+    $content = ContentFixture::create();
+    $quote = jsonText(operation($content->paths, $content->session, 'models.create', ['apiKey' => 'quote', 'kind' => 'block', 'label' => 'Quote']), 'model.id');
+    $author = $content->addField($quote, ['apiKey' => 'author', 'type' => 'text', 'label' => 'Author']);
+    $sections = $content->addField($content->newsModel, ['apiKey' => 'sections', 'type' => 'blocks', 'label' => 'Sections', 'settings' => ['models' => [$quote]]]);
+    $id = $content->record($content->newsModel, ['title' => ['ca' => 'Un', 'en' => 'One'], 'sections' => [['type' => 'quote', 'values' => ['author' => 'Ada Lovelace']]]]);
+    $production = TemporaryInstallation::copy($content->paths);
+    migrationConvert($content, $quote, $author, ['type' => 'slug']);
+    TemporaryInstallation::copySchema($content->paths, $production);
+    $migration = (string) array_key_first(migrationRows($content->paths));
+
+    $changes = operation($production, $content->session, 'schema.changes');
+    $checked = migrationCheck($production, $content->session);
+    operation($production, $content->session, 'jobs.confirm', ['id' => jsonText($checked, 'job.id')]);
+    $done = migrationRun($production, $content->session, jsonText($checked, 'job.id'));
+    $record = testContainer($production)->records()->find($id) ?? throw new LogicException('No record.');
+
+    expect(migrationAt(array_values(migrationFiles($content->paths))[0] ?? null, 'steps.0.modelId'))->toBe($quote)
+        ->and(json($changes, 'migrations.0.steps.0.records'))->toBe(1)
+        ->and(json($changes, 'changes.0.covered'))->toBeTrue()
+        ->and(json($checked, "job.report.migrationChecks.{$migration}:0.records.changed.count"))->toBe(1)
+        ->and(json($checked, "job.report.migrationChecks.{$migration}:0.examples"))->toBe([['id' => $id, 'from' => 'Ada Lovelace', 'to' => 'ada-lovelace']])
+        ->and(json($done, 'job.state'))->toBe('done')
+        ->and(json($done, 'job.report.migrateProgress'))->toBe(['processed' => 1, 'total' => 1, 'migration' => $migration])
+        ->and(json_decode(migrationText(migrationRows($production), "{$migration}.models"), true))->toBe([$content->newsModel])
+        ->and(migrationAt($record->draft, "{$sections}.0.values.{$author}"))->toBe('ada-lovelace')
+        ->and(migrationAt($record->published, "{$sections}.0.values.{$author}"))->toBe('ada-lovelace');
+});
+
 it('runs translation migrations in another installation', function (): void {
     $content = ContentFixture::create();
     $id = $content->record($content->newsModel, ['title' => ['ca' => 'Un', 'en' => 'One'], 'price' => 3]);

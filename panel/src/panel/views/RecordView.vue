@@ -150,6 +150,10 @@ const model = computed(() => schema.modelByApiKey(String(route.params.model)))
 const convertingField = computed(() =>
   model.value ? schema.convertingField(model.value) : undefined,
 )
+/** The block model that field belongs to, when the records hold its blocks. */
+const convertingBlock = computed(() =>
+  model.value ? schema.convertingBlock(model.value) : undefined,
+)
 const migrating = computed(() => (model.value ? schema.isMigrating(model.value) : false))
 const recordId = computed(() => (typeof route.params.id === 'string' ? route.params.id : null))
 const locales = computed(() => schema.schema.value?.locales ?? [])
@@ -1519,7 +1523,14 @@ useShortcut('.', () => void togglePanel())
         </template>
 
         <AppNotice v-if="convertingField" class="record__notice" tone="warning">
-          {{ t('panel.conversion.recordNotice', { name: convertingField.label }) }}
+          {{
+            convertingBlock
+              ? t('panel.conversion.recordNoticeBlock', {
+                  name: convertingField.label,
+                  block: convertingBlock.label,
+                })
+              : t('panel.conversion.recordNotice', { name: convertingField.label })
+          }}
         </AppNotice>
         <AppNotice v-else-if="migrating" class="record__notice" tone="warning">
           {{ t('panel.conversion.migratingNotice') }}

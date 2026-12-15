@@ -72,7 +72,8 @@ final readonly class MigrationPlan
     }
 
     /**
-     * The steps still to run, in order; only those of `$modelId` when given.
+     * The steps still to run, in order; only those that go through the
+     * records of `$modelId` when given.
      *
      * @return list<PlannedStep>
      */
@@ -80,7 +81,7 @@ final readonly class MigrationPlan
     {
         return array_values(array_filter(
             $this->steps,
-            static fn(PlannedStep $step): bool => $step->pending && ($modelId === null || $step->step->modelId === $modelId),
+            static fn(PlannedStep $step): bool => $step->pending && ($modelId === null || in_array($modelId, $step->models, true)),
         ));
     }
 
@@ -117,13 +118,32 @@ final readonly class MigrationPlan
     }
 
     /**
+     * The models whose records the planned steps of migration `$id`
+     * change: what an apply that ran it keeps locked until it applies.
+     *
+     * @return list<string>
+     */
+    public function migrationModels(string $id): array
+    {
+        $models = [];
+
+        foreach ($this->steps as $step) {
+            if ($step->migration->id === $id) {
+                $models = [...$models, ...$step->models];
+            }
+        }
+
+        return array_values(array_unique($models));
+    }
+
+    /**
      * The models whose records the pending steps change.
      *
      * @return list<string>
      */
     public function models(): array
     {
-        return array_values(array_unique(array_map(static fn(PlannedStep $step): string => $step->step->modelId, $this->pendingSteps())));
+        return array_values(array_unique(array_merge([], ...array_map(static fn(PlannedStep $step): array => $step->models, $this->pendingSteps()))));
     }
 
     /**
@@ -191,12 +211,34 @@ final readonly class MigrationPlan
                 'fromHash' => $migration->fromHash,
                 'toHash' => $migration->toHash,
                 'state' => $state,
-                'steps' => array_map(fn(MigrationStep $step): array => $this->summary($step, $files) + ['records' => $state === 'pending' ? $records[$step->modelId] ?? null : null], $migration->steps),
+                'steps' => array_map(fn(MigrationStep $step, int $index): array => $this->summary($step, $files) + ['records' => $state === 'pending' ? $this->records($migration, $index, $records) : null], $migration->steps, array_keys($migration->steps)),
                 'problems' => $this->problems[$migration->id] ?? [],
             ];
         }
 
         return $summaries;
+    }
+
+    /**
+     * How many records step `$index` of `$migration` goes through or deletes, from `$records` by
+     * model ID: those of its model, or of the models that hold the blocks
+     * of a block model's field; null when they are not given.
+     *
+     * @param  array<string, int>  $records
+     */
+    private function records(SchemaMigration $migration, int $index, array $records): ?int
+    {
+        $models = [$migration->steps[$index]->modelId];
+
+        foreach ($this->steps as $planned) {
+            if ($planned->migration->id === $migration->id && $planned->index === $index) {
+                $models = $planned->models;
+            }
+        }
+
+        $counts = array_intersect_key($records, array_flip($models));
+
+        return $counts === [] && $models !== [] ? null : array_sum($counts);
     }
 
     /**

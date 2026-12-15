@@ -10,7 +10,8 @@ use Croon\Schema\ModelLocks;
 
 /**
  * Models whose records a job is rewriting: a field conversion (jobs in
- * `converting`), a model deleted with its records, or an apply running
+ * `converting`; for a field of a block model, the models whose records hold
+ * its blocks), a model deleted with its records, or an apply running
  * migrations. Their records cannot be written and their structure cannot
  * change until the job ends; neither can the models a converted relation
  * will point at, so the job can always be completed. A write to a model
@@ -37,16 +38,26 @@ final readonly class ConvertingModels implements ModelLocks
     ) {}
 
     /**
-     * The field being converted in each model that has one.
+     * The field being converted in each model that has one. A field of a
+     * block model is listed for the block, and again, with `blockId`, for
+     * each model whose records hold the block, so their editors can say so.
      *
-     * @return list<array{modelId: string, fieldId: string}>
+     * @return list<array{modelId: string, fieldId: string, blockId?: string}>
      */
     public function fields(): array
     {
-        return array_map(static fn(Job $job): array => [
-            'modelId' => $job->subject,
-            'fieldId' => is_string($job->input['fieldId'] ?? null) ? $job->input['fieldId'] : '',
-        ], $this->jobs->inStates([JobState::Converting], FieldConversionJob::KIND));
+        $fields = [];
+
+        foreach ($this->jobs->inStates([JobState::Converting], FieldConversionJob::KIND) as $job) {
+            $fieldId = is_string($job->input['fieldId'] ?? null) ? $job->input['fieldId'] : '';
+            $fields[] = ['modelId' => $job->subject, 'fieldId' => $fieldId];
+
+            foreach (array_diff(FieldConversionJob::models($job), [$job->subject]) as $model) {
+                $fields[] = ['modelId' => $model, 'fieldId' => $fieldId, 'blockId' => $job->subject];
+            }
+        }
+
+        return $fields;
     }
 
     /**
@@ -76,6 +87,25 @@ final readonly class ConvertingModels implements ModelLocks
         if (in_array($modelId, $this->migrations->waitingModels(), true)) {
             throw new OperationConflict('migration_waiting');
         }
+    }
+
+    /**
+     * Whether a field conversion or a model deletion that has not ended
+     * goes through the records of any of `$models`. Another such job on
+     * them waits for it: each writes the records it read, so one would
+     * undo what the other wrote.
+     *
+     * @param  list<string>  $models
+     */
+    public function busy(array $models): bool
+    {
+        foreach ($this->jobs->inStates(JobState::active(), [FieldConversionJob::KIND, ModelDeletionJob::KIND]) as $job) {
+            if (array_intersect(self::rewritten($job), $models) !== []) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -126,12 +156,17 @@ final readonly class ConvertingModels implements ModelLocks
      */
     private static function rewritten(Job $job): array
     {
-        return $job->kind === SchemaApplyJob::KIND ? self::listed($job->data['migrationModels'] ?? null) : [$job->subject];
+        return match ($job->kind) {
+            SchemaApplyJob::KIND => self::listed($job->data['migrationModels'] ?? null),
+            FieldConversionJob::KIND => FieldConversionJob::models($job),
+            default => [$job->subject],
+        };
     }
 
     /**
-     * Models the job rewrites, and those its converted relations will
-     * point at.
+     * The model the job changes, those whose records it rewrites, the
+     * block models through which those hold a converted block, and those
+     * its converted relations will point at.
      *
      * @return list<string>
      */
@@ -143,7 +178,7 @@ final readonly class ConvertingModels implements ModelLocks
 
         $settings = $job->input['settings'] ?? null;
 
-        return [$job->subject, ...self::listed(is_array($settings) ? $settings['models'] ?? null : null)];
+        return [$job->subject, ...self::rewritten($job), ...FieldConversionJob::blocks($job), ...self::listed(is_array($settings) ? $settings['models'] ?? null : null)];
     }
 
     /**

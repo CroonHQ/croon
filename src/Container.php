@@ -1479,10 +1479,10 @@ final class Container
         $migrationLog = new MigrationLog($this->connection());
         $migrationWriter = new MigrationWriter($migrationFiles, $migrationLog, $this->config()->environment, $this->clock);
         $migrations = $this->migrationPlanner();
-        $recordConversion = new RecordConversion($records, $jobs, $types->validations());
+        $recordConversion = new RecordConversion($records, $jobs, $types->validations(), $types);
         $recordDeletion = new RecordDeletion($records);
-        $conversions = new FieldConversionJob($files, $state, $editor, $planner, $records, $jobs, $recordConversion, $migrationWriter);
-        $modelDeletion = new ModelDeletionJob($files, $state, $editor, $records, $recordDeletion, $jobs, $types, $migrationWriter);
+        $conversions = new FieldConversionJob($files, $state, $editor, $planner, $records, $jobs, $recordConversion, $migrationWriter, $converting, $types);
+        $modelDeletion = new ModelDeletionJob($files, $state, $editor, $records, $recordDeletion, $jobs, $types, $migrationWriter, $converting);
         $exampleRemoval = new ExampleRemoval($this->exampleProject(), $files, $state, $editor, $types, $records, $converting, $migrationWriter, $assets, $this->assetLibrary(), $assetUsage, $this->projectSettings());
         $seederFiles = new SeederFiles($this->paths->schema());
         $seederLog = new SeederLog($this->connection());

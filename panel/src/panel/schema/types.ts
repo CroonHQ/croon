@@ -273,8 +273,12 @@ export interface Schema {
   models: Model[]
   /** The editorial menu, roles included, for those who manage the schema: see `menu/menu.ts`. */
   navigation?: Navigation
-  /** Fields whose values are being converted; their models refuse writes meanwhile. */
-  converting: { modelId: string; fieldId: string }[]
+  /**
+   * Fields whose values are being converted; their models refuse writes
+   * meanwhile. A field of a block model is listed for the block, and again,
+   * with `blockId`, for each model whose records hold the block.
+   */
+  converting: { modelId: string; fieldId: string; blockId?: string }[]
   /**
    * Models whose records a migration changed while it waits for an apply
    * (after one failed): they refuse writes until the changes are applied.

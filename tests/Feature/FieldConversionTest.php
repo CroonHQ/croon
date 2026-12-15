@@ -10,6 +10,7 @@ use Croon\Database\Migrations\CreateJobsTable;
 use Croon\Jobs\Job;
 use Croon\Jobs\JobState;
 use Croon\Operations\OperationConflict;
+use Croon\Support\Uuid;
 use Croon\Tests\Support\ContentFixture;
 use Croon\Users\Role;
 use Symfony\Component\HttpFoundation\Response;
@@ -517,15 +518,190 @@ it('creates the jobs table in an installation made before it existed', function 
         ->and(json(operation($fixture->paths, $fixture->session, 'jobs.list'), 'jobs'))->toBe([]);
 });
 
-it('refuses converting fields of blocks', function (): void {
-    $fixture = ContentFixture::create();
-    $block = json(operation($fixture->paths, $fixture->session, 'models.create', ['apiKey' => 'quote', 'kind' => 'block', 'label' => 'Quote']), 'model.id');
-    $block = is_string($block) ? $block : throw new LogicException('No block.');
-    $text = $fixture->addField($block, ['apiKey' => 'text', 'type' => 'text', 'label' => 'Text']);
-    $started = operation($fixture->paths, $fixture->session, 'fields.convert', ['modelId' => $block, 'id' => $text, 'type' => 'slug']);
+/**
+ * A `quote` block (an `author` text) that news hold in `sections`, directly
+ * and inside `columns` blocks, and the home page in a translated `intro`.
+ *
+ * @return array{quote: string, author: string, columns: string, items: string, sections: string, intro: string}
+ */
+function quoteBlocks(ContentFixture $fixture): array
+{
+    $model = static function (string $apiKey, string $label) use ($fixture): string {
+        $id = json(operation($fixture->paths, $fixture->session, 'models.create', ['apiKey' => $apiKey, 'kind' => 'block', 'label' => $label]), 'model.id');
 
-    expect(json($started, 'errors'))->toBe(['modelId' => 'unsupported'])
-        ->and(json(operation($fixture->paths, $fixture->session, 'fields.conversions', ['modelId' => $block, 'id' => $text]), 'targets'))->toBe([]);
+        return is_string($id) ? $id : throw new LogicException('No block model.');
+    };
+    $quote = $model('quote', 'Quote');
+    $columns = $model('columns', 'Columns');
+    $author = $fixture->addField($quote, ['apiKey' => 'author', 'type' => 'text', 'label' => 'Author']);
+
+    return [
+        'quote' => $quote,
+        'author' => $author,
+        'columns' => $columns,
+        'items' => $fixture->addField($columns, ['apiKey' => 'items', 'type' => 'blocks', 'label' => 'Items', 'settings' => ['models' => [$quote]]]),
+        'sections' => $fixture->addField($fixture->newsModel, ['apiKey' => 'sections', 'type' => 'blocks', 'label' => 'Sections', 'settings' => ['models' => [$quote, $columns]]]),
+        'intro' => $fixture->addField($fixture->pageModel, ['apiKey' => 'intro', 'type' => 'blocks', 'label' => 'Intro', 'localized' => true, 'settings' => ['models' => [$quote]]]),
+    ];
+}
+
+/**
+ * The value at a dot path of stored data, such as `draft.0.values`, or null.
+ */
+function storedAt(mixed $data, string $path): mixed
+{
+    foreach (explode('.', $path) as $segment) {
+        if (! is_array($data) || ! array_key_exists($segment, $data)) {
+            return null;
+        }
+
+        $data = $data[$segment];
+    }
+
+    return $data;
+}
+
+it('converts a field of a block in every block that holds it, at any depth and in both versions', function (): void {
+    $fixture = ContentFixture::create();
+    $ids = quoteBlocks($fixture);
+    $news = $fixture->record($fixture->newsModel, ['title' => ['ca' => 'Un', 'en' => 'One'], 'sections' => [
+        ['type' => 'quote', 'values' => ['author' => 'Ada Lovelace']],
+        ['type' => 'columns', 'values' => ['items' => [['type' => 'quote', 'values' => ['author' => 'Alan Turing']]]]],
+    ]]);
+    $fixture->record($fixture->newsModel, ['title' => ['ca' => 'Dos', 'en' => 'Two']]);
+    $home = $fixture->record($fixture->pageModel, ['intro' => ['en' => [['type' => 'quote', 'values' => ['author' => 'grace']]]]]);
+
+    $conversions = operation($fixture->paths, $fixture->session, 'fields.conversions', ['modelId' => $ids['quote'], 'id' => $ids['author']]);
+    $job = startConversion($fixture, $ids['quote'], $ids['author'], 'slug');
+    $checked = runJob($fixture, $job);
+
+    expect(json($conversions, 'targets'))->toContain(['type' => 'slug', 'settings' => []])
+        ->and(json($checked, 'job.state'))->toBe('checked')
+        ->and(json($checked, 'job.progress'))->toBe(['processed' => 3, 'total' => 3])
+        ->and(json($checked, 'job.report.records.changed'))->toBe(['count' => 1, 'samples' => [$news]])
+        ->and(json($checked, 'job.report.records.kept'))->toBe(['count' => 1, 'samples' => [$home]])
+        ->and(json($checked, 'job.report.examples'))->toBe([['id' => $news, 'from' => 'Ada Lovelace', 'to' => 'ada-lovelace']]);
+
+    operation($fixture->paths, $fixture->session, 'jobs.confirm', ['id' => $job]);
+    $done = runJob($fixture, $job);
+    $sections = storedValues($fixture, $news, $ids['sections']);
+    $intro = storedValues($fixture, $home, $ids['intro']);
+    $author = testContainer($fixture->paths)->schemaFiles()->load()->model($ids['quote'])?->field($ids['author']);
+
+    expect(json($done, 'job.state'))->toBe('done')
+        ->and(json($done, 'job.report.converted'))->toBe(['kept' => 1, 'changed' => 1, 'cleared' => 0])
+        ->and(storedAt($sections, "draft.0.values.{$ids['author']}"))->toBe('ada-lovelace')
+        ->and(storedAt($sections, "published.0.values.{$ids['author']}"))->toBe('ada-lovelace')
+        ->and(storedAt($sections, "draft.1.values.{$ids['items']}.0.values.{$ids['author']}"))->toBe('alan-turing')
+        ->and(storedAt($sections, "published.1.values.{$ids['items']}.0.values.{$ids['author']}"))->toBe('alan-turing')
+        ->and(storedAt($intro, "published.en.0.values.{$ids['author']}"))->toBe('grace')
+        ->and($author?->type)->toBe('slug');
+});
+
+it('goes through the records of each model that holds a block, batch by batch', function (): void {
+    $fixture = ContentFixture::create();
+    $ids = quoteBlocks($fixture);
+    $container = new Container($fixture->paths);
+    $schema = $container->schemaFiles()->load();
+    $news = $schema->model($fixture->newsModel) ?? throw new LogicException('No model.');
+    $fixture->record($fixture->pageModel, ['intro' => ['en' => [['type' => 'quote', 'values' => ['author' => 'Grace Hopper']]]]]);
+
+    for ($index = 0; $index < 205; $index++) {
+        $sections = [['id' => Uuid::v7(), 'type' => $ids['quote'], 'values' => [$ids['author'] => "Author {$index}"]]];
+        $container->records()->create($news, $schema, [$fixture->fields['title'] => ['ca' => "Notícia {$index}", 'en' => "News {$index}"], $ids['sections'] => $sections], null, 'test');
+    }
+
+    $job = startConversion($fixture, $ids['quote'], $ids['author'], 'slug');
+    $runs = [];
+
+    do {
+        $run = operation($fixture->paths, $fixture->session, 'jobs.run', ['id' => $job]);
+        $runs[] = json($run, 'job.progress.processed');
+    } while (json($run, 'job.state') === 'checking');
+
+    $checked = json(operation($fixture->paths, $fixture->session, 'jobs.get', ['id' => $job]), 'job');
+    operation($fixture->paths, $fixture->session, 'jobs.confirm', ['id' => $job]);
+    $done = runJob($fixture, $job);
+    $last = $container->records()->batch($fixture->newsModel, null, 205)[204] ?? throw new LogicException('No record.');
+
+    expect($runs)->toBe([1, 201, 206])
+        ->and(json($run, 'job.state'))->toBe('checked')
+        ->and(storedAt($checked, 'progress'))->toBe(['processed' => 206, 'total' => 206])
+        ->and(storedAt($checked, 'report.records.changed.count'))->toBe(206)
+        ->and(json($done, 'job.state'))->toBe('done')
+        ->and(json($done, 'job.report.converted.changed'))->toBe(206)
+        ->and(storedAt(storedValues($fixture, $last->id, $ids['sections']), "draft.0.values.{$ids['author']}"))->toBe('author-204');
+});
+
+it('goes through a model that starts holding the block meanwhile after the one it is on', function (): void {
+    $fixture = ContentFixture::create();
+    $ids = quoteBlocks($fixture);
+    $container = new Container($fixture->paths);
+    $schema = $container->schemaFiles()->load();
+    $news = $schema->model($fixture->newsModel) ?? throw new LogicException('No model.');
+
+    for ($index = 0; $index < 205; $index++) {
+        $sections = [['id' => Uuid::v7(), 'type' => $ids['quote'], 'values' => [$ids['author'] => "Author {$index}"]]];
+        $container->records()->create($news, $schema, [$fixture->fields['title'] => ['ca' => "Notícia {$index}", 'en' => "News {$index}"], $ids['sections'] => $sections], null, 'test');
+    }
+
+    $job = startConversion($fixture, $ids['quote'], $ids['author'], 'slug');
+    runJob($fixture, $job);
+    operation($fixture->paths, $fixture->session, 'jobs.confirm', ['id' => $job]);
+    operation($fixture->paths, $fixture->session, 'jobs.run', ['id' => $job]);
+
+    // Categories sort before news: they wait until news are finished, which keep their checkpoint.
+    $fixture->addField($fixture->categoryModel, ['apiKey' => 'quotes', 'type' => 'blocks', 'label' => 'Quotes', 'settings' => ['models' => [$ids['quote']]]]);
+    $category = $fixture->record($fixture->categoryModel, ['name' => 'Tech', 'quotes' => [['type' => 'quote', 'values' => ['author' => 'Linus Torvalds']]]]);
+    $done = runJob($fixture, $job);
+
+    expect(json($done, 'job.state'))->toBe('done')
+        ->and(json($done, 'job.report.converted.changed'))->toBe(206)
+        ->and(json($done, 'job.report.models'))->toContain($fixture->categoryModel, $fixture->newsModel)
+        ->and(json($done, 'job.report.converted.kept'))->toBe(0)
+        ->and(json($done, 'job.progress'))->toBe(['processed' => 206, 'total' => 206])
+        ->and(storedAt(storedValues($fixture, $category, jsonText(operation($fixture->paths, $fixture->session, 'schema.get'), 'models.0.fields.1.id')), "draft.0.values.{$ids['author']}"))->toBe('linus-torvalds');
+});
+
+it('refuses turning translation on for a field of a block', function (): void {
+    $fixture = ContentFixture::create();
+    $ids = quoteBlocks($fixture);
+    $started = operation($fixture->paths, $fixture->session, 'fields.convert', ['modelId' => $ids['quote'], 'id' => $ids['author'], 'localized' => true]);
+
+    expect(json($started, 'errors'))->toBe(['localized' => 'unsupported']);
+});
+
+it('keeps a block conversion and others that go through the same records apart', function (): void {
+    $fixture = ContentFixture::create();
+    $ids = quoteBlocks($fixture);
+    $news = $fixture->record($fixture->newsModel, ['title' => ['ca' => 'Un', 'en' => 'One'], 'sections' => [['type' => 'quote', 'values' => ['author' => 'Ada']]]]);
+    $job = startConversion($fixture, $ids['quote'], $ids['author'], 'slug');
+    runJob($fixture, $job);
+
+    $other = operation($fixture->paths, $fixture->session, 'fields.convert', ['modelId' => $fixture->newsModel, 'id' => $fixture->fields['body'], 'type' => 'text']);
+    $deletion = operation($fixture->paths, $fixture->session, 'models.delete', ['id' => $fixture->newsModel, 'deleteRecords' => true, 'confirm' => 'news']);
+    $write = operation($fixture->paths, $fixture->session, 'records.update', ['id' => $news, 'version' => versionOf($fixture->paths, $news), 'values' => ['price' => 2]]);
+    $stale = operation($fixture->paths, $fixture->session, 'jobs.confirm', ['id' => $job]);
+
+    expect(json($other, 'reason'))->toBe('conversion_active')
+        ->and(json($deletion, 'reason'))->toBe('conversion_active')
+        ->and(json($write, 'record.id'))->toBe($news)
+        ->and(json($stale, 'reason'))->toBe('stale_check');
+
+    operation($fixture->paths, $fixture->session, 'jobs.cancel', ['id' => $job]);
+    $again = startConversion($fixture, $ids['quote'], $ids['author'], 'slug');
+    runJob($fixture, $again);
+    operation($fixture->paths, $fixture->session, 'jobs.confirm', ['id' => $again]);
+    $locked = operation($fixture->paths, $fixture->session, 'records.update', ['id' => $news, 'version' => versionOf($fixture->paths, $news), 'values' => ['price' => 3]]);
+    $between = operation($fixture->paths, $fixture->session, 'fields.delete', ['modelId' => $ids['columns'], 'id' => $ids['items']]);
+
+    expect(json($locked, 'reason'))->toBe('converting')
+        ->and(json($between, 'reason'))->toBe('converting')
+        ->and(json(operation($fixture->paths, $fixture->session, 'schema.get'), 'converting'))->toContain(
+            ['modelId' => $ids['quote'], 'fieldId' => $ids['author']],
+            ['modelId' => $fixture->newsModel, 'fieldId' => $ids['author'], 'blockId' => $ids['quote']],
+        )
+        ->and(json(runJob($fixture, $again), 'job.state'))->toBe('done');
 });
 
 it('answers unknown jobs, fields, and invalid filters', function (): void {

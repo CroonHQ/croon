@@ -306,6 +306,62 @@ final readonly class Schema
     }
 
     /**
+     * IDs of the models with records (every kind but blocks) whose records
+     * may hold blocks of block model `$blockId`, in one of their fields or
+     * inside other blocks, in API name order: the records a change to the
+     * block's stored values goes through.
+     *
+     * @return list<string>
+     */
+    public function modelsHolding(string $blockId, FieldTypes $types): array
+    {
+        return $this->holding($blockId, $types)[0];
+    }
+
+    /**
+     * IDs of the other block models that hold blocks of block model
+     * `$blockId`, directly or inside others, in API name order: those
+     * between it and the models of `modelsHolding()`.
+     *
+     * @return list<string>
+     */
+    public function blocksHolding(string $blockId, FieldTypes $types): array
+    {
+        return $this->holding($blockId, $types)[1];
+    }
+
+    /**
+     * @return array{0: list<string>, 1: list<string>} the models with records that hold the block, and the block models that do
+     */
+    private function holding(string $blockId, FieldTypes $types): array
+    {
+        $held = [$blockId => true];
+        $holders = [];
+
+        // Each pass adds the block models that hold one found so far, until a pass adds none.
+        do {
+            $found = count($held);
+
+            foreach ($this->models as $model) {
+                foreach ($model->fields as $field) {
+                    $type = $types->find($field->type);
+                    $holds = $type instanceof ContainsBlocks && array_intersect_key(array_flip($type->blockModels($field->settings)), $held) !== [];
+
+                    if ($holds && $model->kind === ModelKind::Block) {
+                        $held[$model->id] = true;
+                    } elseif ($holds) {
+                        $holders[$model->id] = true;
+                    }
+                }
+            }
+        } while (count($held) > $found);
+
+        unset($held[$blockId]);
+
+        return [array_keys($holders), array_keys($held)];
+    }
+
+    /**
      * Fields that refer to a model that does not exist or of a kind their
      * type cannot refer to (`settings`): the models a field holds blocks of
      * must be blocks, and the others may not be; none may be a form. Also fields that refer to

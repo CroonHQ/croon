@@ -6,6 +6,7 @@ namespace Croon\Jobs;
 
 use Closure;
 use Croon\Auth\Actor;
+use Croon\Content\Record;
 use Croon\Content\RecordRepository;
 use Croon\Operations\OperationConflict;
 use Croon\Operations\OperationDenied;
@@ -14,6 +15,7 @@ use Croon\Schema\CanonicalJson;
 use Croon\Schema\Conversions\ConversionPlan;
 use Croon\Schema\Conversions\ConversionPlanner;
 use Croon\Schema\Field;
+use Croon\Schema\FieldTypes\FieldTypes;
 use Croon\Schema\Migrations\MigrationStep;
 use Croon\Schema\Migrations\MigrationWriter;
 use Croon\Schema\Migrations\SchemaMigration;
@@ -28,7 +30,12 @@ use Croon\Validation\ValidationFailed;
 
 /**
  * Converts a field to another type in two passes over the model's records,
- * in record ID order. The check (`checking`) only reads: it counts the
+ * in record ID order. A field of a block model has its values in the
+ * blocks that records of other models hold: its passes go through the
+ * records of each of those models (`Schema::modelsHolding()`) in turn,
+ * found again before each batch, so a model that starts holding the block
+ * meanwhile is gone through too, and `report.models` names them (see
+ * `ConvertingModels`). The check (`checking`) only reads: it counts the
  * records whose values are kept, changed, or cleared, with samples, the
  * records whose converted values would clash in a unique field, and those
  * whose converted values break a validation the field keeps, with the
@@ -53,9 +60,11 @@ use Croon\Validation\ValidationFailed;
  * (`changes_pending`): they would convert against a schema Croon does not
  * run on.
  *
- * Writes to the model mark a check stale (see `ConvertingModels`), and
- * confirming a stale check is refused: from the confirmation on, writes
- * wait, so what was checked is what is converted.
+ * Writes to the records it goes through mark a check stale (see
+ * `ConvertingModels`), and confirming a stale check is refused: from the
+ * confirmation on, writes wait, so what was checked is what is converted.
+ * A conversion does not start while another, or a model deletion, goes
+ * through any of the same records (`conversion_active`).
  *
  * Turning translation on or off for a field with records runs the same way
  * (`startTranslation`): its input holds `localized` (with `fromLocale` or
@@ -77,6 +86,8 @@ final readonly class FieldConversionJob implements JobHandler
         private JobRepository $jobs,
         private RecordConversion $conversion,
         private MigrationWriter $migrations,
+        private ConvertingModels $converting,
+        private FieldTypes $types,
     ) {}
 
     public function kind(): string
@@ -86,20 +97,19 @@ final readonly class FieldConversionJob implements JobHandler
 
     /**
      * Starts the check of converting field `$fieldId` of model `$modelId` to
-     * `$type` with `$settings`. Fields of blocks are not converted yet:
-     * their values live inside other records.
+     * `$type` with `$settings`.
      *
      * @throws OperationDenied `schema_locked`
      * @throws ResourceNotFound
      * @throws ValidationFailed when the conversion is not offered or its settings are invalid
-     * @throws OperationConflict `changes_pending` while the files hold changes not applied, `conversion_active` while another job works on the model
+     * @throws OperationConflict `changes_pending` while the files hold changes not applied, `conversion_active` while another job works on the model or its records
      */
     public function start(string $modelId, string $fieldId, string $type, mixed $settings, string $actorId): Job
     {
         [$schema, $model, $field] = $this->subject($modelId, $fieldId);
         $plan = $this->planner->plan($schema, $model, $field, $type, $settings, $this->records);
 
-        return $this->begin($plan, ['type' => $type, 'settings' => $plan->to->settings], $actorId);
+        return $this->begin($schema, $plan, ['type' => $type, 'settings' => $plan->to->settings], $actorId);
     }
 
     /**
@@ -111,7 +121,7 @@ final readonly class FieldConversionJob implements JobHandler
      * @throws OperationDenied `schema_locked`
      * @throws ResourceNotFound
      * @throws ValidationFailed when the field already is as asked, a language is unknown, or the change would break a condition
-     * @throws OperationConflict `changes_pending` while the files hold changes not applied, `conversion_active` while another job works on the model
+     * @throws OperationConflict `changes_pending` while the files hold changes not applied, `conversion_active` while another job works on the model or its records
      */
     public function startTranslation(string $modelId, string $fieldId, bool $localized, ?string $fromLocale, bool $copyToAll, string $actorId): Job
     {
@@ -119,7 +129,7 @@ final readonly class FieldConversionJob implements JobHandler
         $plan = $this->planner->planTranslation($schema, $model, $field, $localized, $fromLocale, $copyToAll);
         $change = $localized ? ['localized' => true, 'copyToAll' => $copyToAll] : ['localized' => false, 'fromLocale' => $plan->translation?->fromLocale];
 
-        return $this->begin($plan, $change, $actorId);
+        return $this->begin($schema, $plan, $change, $actorId);
     }
 
     public function run(Job $job, BatchLimits $limits): Job
@@ -129,13 +139,19 @@ final readonly class FieldConversionJob implements JobHandler
         }
 
         $converting = $job->state === JobState::Converting;
-        $batch = $this->records->batch($job->subject, $job->checkpoint, $limits->records);
+
+        try {
+            $schema = $this->files->load();
+        } catch (SchemaInvalid) {
+            // The models it goes through are read from the files: it waits until they are valid again.
+            return $job->withError('schema_invalid');
+        }
+        $models = $this->modelsThrough($schema, $job->subject);
+        [$model, $batch, $done] = $this->nextBatch($job, $models, $limits);
 
         if ($batch === [] && $converting) {
             return $this->complete($job);
         }
-
-        $schema = $this->files->load();
 
         try {
             $plan = $this->plan($job, $schema);
@@ -148,7 +164,8 @@ final readonly class FieldConversionJob implements JobHandler
             throw $exception;
         }
         $report = $job->report;
-        $checkpoint = $job->checkpoint;
+        $checkpoint = $model === self::current($job, $models) ? $job->checkpoint : null;
+        $after = $schema->withModel($plan->model);
         $processed = 0;
 
         foreach ($batch as $record) {
@@ -159,10 +176,10 @@ final readonly class FieldConversionJob implements JobHandler
             [$draft, $published] = $this->conversion->convert($record, $schema, $plan);
 
             if ($converting) {
-                $this->conversion->rewrite($record, $schema, $plan, $draft, $published);
+                $this->conversion->rewrite($record, $after, $plan, $draft, $published);
             } else {
                 $report = $this->conversion->check($job->id, '', $plan, $report, [], $record->id, $draft, $published);
-                $report = RecordConversion::example($report, [], $plan, $record, $draft, $published);
+                $report = RecordConversion::example($report, [], $record, $draft, $published);
             }
 
             $outcome = RecordConversion::worst($draft, $published);
@@ -175,14 +192,47 @@ final readonly class FieldConversionJob implements JobHandler
             $processed++;
         }
 
-        $job = $job->advanced($checkpoint, $job->processed + $processed, $job->total, $report, $job->data);
+        // A model that started holding the block meanwhile adds its records to the total.
+        $total = $job->total + $this->count(array_values(array_diff($models, self::models($job))));
+        $report['models'] = $models;
+        $report['blocks'] = $this->blocksThrough($schema, $job->subject);
+        $job = $job->advanced($checkpoint, $job->processed + $processed, $total, $report, ['model' => $model, 'done' => $done] + $job->data);
 
-        // The next batch finds no records and completes a conversion.
-        if ($converting || $processed < count($batch) || count($batch) === $limits->records) {
+        // The next batch finds no records and completes a conversion; one that ended a model moves on to the next.
+        if ($converting || $processed < count($batch) || count($batch) === $limits->records || array_diff($models, [...$done, $model]) !== []) {
             return $job;
         }
 
         return $job->advanced($checkpoint, $job->processed, $job->processed, $report, [])->withState(JobState::Checked);
+    }
+
+    /**
+     * IDs of the models whose records a conversion goes through: the
+     * converted field's own, or for a field of a block model those that
+     * may hold its blocks, as the job last found them (`report.models`);
+     * the job's model for a job that has not found them.
+     *
+     * @return list<string>
+     */
+    public static function models(Job $job): array
+    {
+        $models = $job->report['models'] ?? null;
+
+        return is_array($models) ? array_values(array_filter($models, is_string(...))) : [$job->subject];
+    }
+
+    /**
+     * IDs of the block models that hold a converted block model's blocks
+     * on the way to the models it goes through, as the job last found them
+     * (`report.blocks`); none for other conversions.
+     *
+     * @return list<string>
+     */
+    public static function blocks(Job $job): array
+    {
+        $blocks = $job->report['blocks'] ?? null;
+
+        return is_array($blocks) ? array_values(array_filter($blocks, is_string(...))) : [];
     }
 
     public function confirm(Job $job, array $options, Actor $actor): Job
@@ -203,8 +253,9 @@ final readonly class FieldConversionJob implements JobHandler
 
         $files = $this->files->load();
         $plan = $this->plan($job, $files);
-        $total = $this->records->countForModel($job->subject);
-        $report = ['converted' => ['kept' => 0, 'changed' => 0, 'cleared' => 0]] + $job->report;
+        $models = $this->modelsThrough($files, $job->subject);
+        $total = $this->count($models);
+        $report = ['converted' => ['kept' => 0, 'changed' => 0, 'cleared' => 0], 'models' => $models, 'blocks' => $this->blocksThrough($files, $job->subject)] + $job->report;
 
         return $job->withState(JobState::Converting, $total)->advanced(null, 0, $total, $report, [
             'to' => $plan->to->toArray(),
@@ -215,14 +266,12 @@ final readonly class FieldConversionJob implements JobHandler
     }
 
     /**
-     * The schema, model, and field a new conversion works on. Fields of
-     * blocks are not converted yet: their values live inside other records.
+     * The schema, model, and field a new conversion works on.
      *
      * @return array{0: Schema, 1: Model, 2: Field}
      *
      * @throws OperationDenied `schema_locked`
      * @throws ResourceNotFound
-     * @throws ValidationFailed `modelId: unsupported` for a block
      * @throws OperationConflict `changes_pending` while the files hold changes not applied
      */
     private function subject(string $modelId, string $fieldId): array
@@ -237,10 +286,6 @@ final readonly class FieldConversionJob implements JobHandler
         $model = $schema->model($modelId) ?? throw new ResourceNotFound(sprintf('Model "%s" does not exist.', $modelId));
         $field = $model->field($fieldId) ?? throw new ResourceNotFound(sprintf('Field "%s" does not exist.', $fieldId));
 
-        if ($model->kind === ModelKind::Block) {
-            throw new ValidationFailed(['modelId' => 'unsupported']);
-        }
-
         return [$schema, $model, $field];
     }
 
@@ -250,21 +295,103 @@ final readonly class FieldConversionJob implements JobHandler
      *
      * @param  array<string, mixed>  $change
      *
-     * @throws OperationConflict `conversion_active` while another job works on the model
+     * @throws OperationConflict `conversion_active` while another job works on the model or its records
      */
-    private function begin(ConversionPlan $plan, array $change, string $actorId): Job
+    private function begin(Schema $schema, ConversionPlan $plan, array $change, string $actorId): Job
     {
+        $models = $this->modelsThrough($schema, $plan->model->id);
+
+        if ($this->converting->busy($models)) {
+            throw new OperationConflict('conversion_active');
+        }
+
+        $total = $this->count($models);
         $job = $this->jobs->create(
             self::KIND,
             $plan->model->id,
             JobState::Checking,
             ['modelId' => $plan->model->id, 'fieldId' => $plan->from->id, ...$change, 'from' => $plan->from->toArray()],
-            $this->records->countForModel($plan->model->id),
+            $total,
             $actorId,
-            [...RecordConversion::emptyCheck(), 'schema' => $plan->adjustments],
+            [...RecordConversion::emptyCheck(), 'schema' => $plan->adjustments, 'models' => $models, 'blocks' => $this->blocksThrough($schema, $plan->model->id)],
         );
 
         return $job ?? throw new OperationConflict('conversion_active');
+    }
+
+    /**
+     * IDs of the models whose records converting a field of `$modelId`
+     * goes through under `$schema`: the model itself, or for a block
+     * model the models that may hold its blocks.
+     *
+     * @return list<string>
+     */
+    private function modelsThrough(Schema $schema, string $modelId): array
+    {
+        return $schema->model($modelId)?->kind === ModelKind::Block ? $schema->modelsHolding($modelId, $this->types) : [$modelId];
+    }
+
+    /**
+     * IDs of the block models between a converted block model `$modelId`
+     * and the models of `modelsThrough()`: their structure decides which
+     * records hold its blocks. None for a model that is not a block.
+     *
+     * @return list<string>
+     */
+    private function blocksThrough(Schema $schema, string $modelId): array
+    {
+        return $schema->model($modelId)?->kind === ModelKind::Block ? $schema->blocksHolding($modelId, $this->types) : [];
+    }
+
+    /**
+     * The next records a pass goes through: those after the checkpoint in
+     * the model it is on, or else the first of the next of `$models` it has
+     * not finished. Models found empty are added to those finished, and a
+     * model is left only once it has none left.
+     *
+     * @param  list<string>  $models
+     * @return array{0: string|null, 1: list<Record>, 2: list<string>} the model, its records, and the models finished
+     */
+    private function nextBatch(Job $job, array $models, BatchLimits $limits): array
+    {
+        $done = $job->data['done'] ?? null;
+        $done = is_array($done) ? array_values(array_filter($done, is_string(...))) : [];
+        $current = self::current($job, $models);
+        // The model the checkpoint is in comes first, so a model that starts holding the block meanwhile waits its turn.
+        $order = $current !== null && in_array($current, $models, true) ? [$current, ...array_diff($models, [$current])] : $models;
+
+        foreach (array_diff($order, $done) as $model) {
+            $batch = $this->records->batch($model, $model === $current ? $job->checkpoint : null, $limits->records);
+
+            if ($batch !== []) {
+                return [$model, $batch, $done];
+            }
+
+            $done[] = $model;
+        }
+
+        return [null, [], $done];
+    }
+
+    /**
+     * The model the job's checkpoint is in: the first it goes through
+     * until a batch names one.
+     *
+     * @param  list<string>  $models
+     */
+    private static function current(Job $job, array $models): ?string
+    {
+        return is_string($job->data['model'] ?? null) ? $job->data['model'] : $models[0] ?? null;
+    }
+
+    /**
+     * How many records the models have in all.
+     *
+     * @param  list<string>  $models
+     */
+    private function count(array $models): int
+    {
+        return array_sum(array_map(fn(string $model): int => $this->records->countForModel($model), $models));
     }
 
     /**
