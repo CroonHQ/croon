@@ -31,8 +31,10 @@ final readonly class ConfigFile
          * https_redirect (optional): true sends plain HTTP requests to HTTPS.
          * Turn it on once the site opens over HTTPS.
          * updates (optional): `feed`, the release feed's URL, `keys`, public
-         * keys to trust besides Croon's own, and
-         * `licenses`, the license service's URL.
+         * keys to trust besides Croon's own, `licenses`, the license service's
+         * URL, and `mode`: builtin (the panel installs updates; the default)
+         * or deployment (your deployment copies the code, so the panel only
+         * announces updates and never installs them).
          */
 
 
@@ -101,8 +103,8 @@ final readonly class ConfigFile
 
         $defaults = new UpdateConfig();
 
-        if ($config->updates->feed !== $defaults->feed || $config->updates->keys !== [] || $config->updates->licenses !== $defaults->licenses) {
-            $values['updates'] = ['feed' => $config->updates->feed, 'keys' => $config->updates->keys, 'licenses' => $config->updates->licenses];
+        if ($config->updates->feed !== $defaults->feed || $config->updates->keys !== [] || $config->updates->licenses !== $defaults->licenses || $config->updates->mode !== $defaults->mode) {
+            $values['updates'] = ['feed' => $config->updates->feed, 'keys' => $config->updates->keys, 'licenses' => $config->updates->licenses, 'mode' => $config->updates->mode->value];
         }
 
         $contents = self::HEADER . 'return ' . self::export($values) . ";\n";
@@ -172,6 +174,9 @@ final readonly class ConfigFile
         $feed = $values['feed'] ?? $defaults->feed;
         $keys = $values['keys'] ?? [];
         $licenses = $values['licenses'] ?? $defaults->licenses;
+        $mode = $values['mode'] ?? UpdateMode::Builtin->value;
+        $mode = (is_string($mode) ? UpdateMode::tryFrom($mode) : null)
+            ?? throw new InvalidConfig('config.php needs "updates.mode" to be builtin or deployment.');
 
         if (! is_string($feed) || preg_match('#^https?://\S+$#iD', $feed) !== 1) {
             throw new InvalidConfig('config.php needs "updates.feed" to be an http or https URL.');
@@ -186,7 +191,7 @@ final readonly class ConfigFile
         }
 
         /** @var list<string> $keys */
-        return new UpdateConfig($feed, $keys, rtrim($licenses, '/'));
+        return new UpdateConfig($feed, $keys, rtrim($licenses, '/'), $mode);
     }
 
     private static function port(mixed $value): int

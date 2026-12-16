@@ -71,7 +71,7 @@ final readonly class Installer
      * @throws AlreadyInstalled
      * @throws RestorePending while an installation from a package is being restored
      * @throws InstallationInProgress
-     * @throws ValidationFailed also when the server does not meet the requirements, the package cannot be installed from, or the example project cannot be added (`example: unavailable`)
+     * @throws ValidationFailed also when the server does not meet the requirements, the package cannot be installed from, the example project cannot be added (`example: unavailable`), or `schema/` already holds a project while a package waits (`schema: project_and_package`)
      */
     public function install(InstallRequest $request, string $panelUrl): Config
     {
@@ -100,7 +100,12 @@ final readonly class Installer
             throw new ValidationFailed(['requirements' => 'not_met']);
         }
 
-        if ($request->example && ! ExampleInstaller::possible($this->paths)) {
+        // A package carries its own structure, and a project's files already there would be another.
+        if ((new ProjectFiles($this->paths))->exists() && $this->packages->count() > 0) {
+            throw new ValidationFailed(['schema' => 'project_and_package']);
+        }
+
+        if ($request->example && ExampleInstaller::unavailable($this->paths) !== null) {
             throw new ValidationFailed(['example' => 'unavailable']);
         }
 

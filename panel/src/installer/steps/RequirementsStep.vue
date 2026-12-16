@@ -54,7 +54,7 @@ const privacy = computed(() => {
   <InstallStep
     :title="t('install.steps.requirements')"
     :intro="t('install.requirements.intro')"
-    @submit="installer.goTo('database')"
+    @submit="installer.move(1)"
   >
     <p v-if="installer.errors.value.requirements" class="requirements__alert" role="alert">
       {{ t('install.errors.not_met') }}

@@ -4,6 +4,7 @@ import {
   offeredReleases,
   progressPercent,
   runUpdateJob,
+  updatesLock,
   RETRIED_ERROR,
   type AvailableRelease,
   type UpdateJob,
@@ -154,5 +155,12 @@ describe('runUpdateJob', () => {
     )
 
     expect(never).not.toHaveBeenCalled()
+  })
+})
+
+describe('updatesLock', () => {
+  it('says when the panel cannot install updates', () => {
+    expect(updatesLock({ mode: 'builtin' })).toBeNull()
+    expect(updatesLock({ mode: 'deployment' })).toBe('deployment')
   })
 })

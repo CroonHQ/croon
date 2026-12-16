@@ -405,10 +405,14 @@ export function describeSeederIssue(issue: SeederProblem | SeederNote, t: Transl
   })
 }
 
-/** One line of a change: a sentence, or a rename shown as the old and new API names. */
+/**
+ * One line of a change: a sentence, a rename shown as the old and new API
+ * names, or a type change shown as the old and new type.
+ */
 export interface SchemaChangeLine {
   text: string
   rename?: { from: string; to: string }
+  transition?: { from: string; to: string }
 }
 
 /** Properties whose changes have a sentence of their own rather than a place in the list of names. */
@@ -489,6 +493,62 @@ export function rowTag(row: SchemaChangeRow): SchemaChangeTag {
   const tags = [row.change, ...row.folded].map(changeTag)
 
   return TAG_ORDER.find((tag) => tags.includes(tag)) ?? 'safe'
+}
+
+/** What a row does to its subject, which picks its icon. */
+export type SchemaRowAction = 'added' | 'removed' | 'changed' | 'reordered'
+
+export function rowAction(row: SchemaChangeRow): SchemaRowAction {
+  switch (row.change.kind) {
+    case 'locale.added':
+    case 'model.added':
+    case 'field.added':
+      return 'added'
+    case 'locale.removed':
+    case 'model.removed':
+    case 'field.removed':
+      return 'removed'
+    case 'locales.reordered':
+    case 'navigation.changed':
+    case 'modelOrder.changed':
+      return 'reordered'
+    default:
+      return 'changed'
+  }
+}
+
+/**
+ * The field a row is about, named at its head so its sentences need not
+ * name it; null for rows about a model, a language, or the menu, which
+ * their group or their sentence already names.
+ */
+export function rowField(row: SchemaChangeRow): SchemaChangeField | null {
+  return row.change.kind.startsWith('field.') ? row.change.field : null
+}
+
+/**
+ * Where a change can be fixed: in a development installation, which writes
+ * migrations, or in one the files were deployed to, which cannot.
+ */
+export type ChangeOrigin = 'development' | 'deployed'
+
+/**
+ * What a row's tag means for the person applying, as a key under
+ * `panel.schemaChanges.notices`: what will happen and what to do. A safe
+ * row needs none; a change that needs a migration none covers is fixed
+ * where the files are written, so it says so in words fit for where it shows.
+ */
+export function rowNotice(row: SchemaChangeRow, origin: ChangeOrigin): string | null {
+  switch (rowTag(row)) {
+    case 'migration':
+      return origin === 'development' ? 'blockedDevelopment' : 'blockedDeployed'
+    case 'covered':
+      return 'covered'
+    case 'data':
+      return 'touchesData'
+    case 'safe':
+      return null
+  }
 }
 
 /** The sentences of a row: its change's, with what was folded into it. */
@@ -662,9 +722,12 @@ function changedLines(
     })
   }
   if (type) {
-    say('typeChanged', {
-      from: fieldTypeLabel(String(type.from), type.fromSettings, t),
-      to: fieldTypeLabel(String(type.to), type.toSettings, t),
+    lines.push({
+      text: t('panel.schemaChanges.typeChanged', field),
+      transition: {
+        from: fieldTypeLabel(String(type.from), type.fromSettings, t),
+        to: fieldTypeLabel(String(type.to), type.toSettings, t),
+      },
     })
   }
   if (localized) say(localized.to === true ? 'translationOn' : 'translationOff')
@@ -681,93 +744,6 @@ function changedLines(
   }
 
   return lines
-}
-
-/**
- * The parts of what applying will do, each a phrase with its count, in a
- * fixed order: languages, models, and fields added or removed, models and
- * fields changed, other changes (the menu, the order, a language's name),
- * the migrations with the records they go through, and the records of
- * initial data created. Keys under `panel.schemaChanges.plan`.
- */
-export interface ApplyPlanPart {
-  key: string
-  count: number
-  records?: number
-}
-
-export function applyPlan(result: SchemaChanges): ApplyPlanPart[] {
-  const count = (kind: SchemaChangeKind) =>
-    result.changes.filter((change) => change.kind === kind).length
-  const distinct = (kind: SchemaChangeKind, id: (change: SchemaChange) => string | undefined) =>
-    new Set(result.changes.filter((change) => change.kind === kind).map(id)).size
-  const counted = new Set<SchemaChangeKind>([
-    'locale.added',
-    'locale.removed',
-    'model.added',
-    'model.removed',
-    'field.added',
-    'field.removed',
-    'model.changed',
-    'field.changed',
-  ])
-  const pending = result.migrations.filter((migration) => migration.state === 'pending')
-  const records = new Map<string, number>()
-
-  for (const step of pending.flatMap((migration) => migration.steps)) {
-    records.set(step.model.id, Math.max(records.get(step.model.id) ?? 0, step.records ?? 0))
-  }
-
-  const parts: ApplyPlanPart[] = [
-    { key: 'languagesAdded', count: count('locale.added') },
-    { key: 'languagesRemoved', count: count('locale.removed') },
-    { key: 'modelsAdded', count: count('model.added') },
-    { key: 'modelsRemoved', count: count('model.removed') },
-    { key: 'fieldsAdded', count: count('field.added') },
-    { key: 'fieldsRemoved', count: count('field.removed') },
-    { key: 'modelsChanged', count: distinct('model.changed', (change) => change.model?.id) },
-    { key: 'fieldsChanged', count: distinct('field.changed', (change) => change.field?.id) },
-    {
-      key: 'othersChanged',
-      count: result.changes.filter((change) => !counted.has(change.kind)).length,
-    },
-    {
-      key: 'migrations',
-      count: pending.length,
-      records: [...records.values()].reduce((total, value) => total + value, 0),
-    },
-    { key: 'seeders', count: result.seeders.length },
-  ]
-
-  return parts.filter((part) => part.count > 0)
-}
-
-/** What applying will do in one sentence, from `applyPlan()`; empty when it does nothing listed. */
-export function describeApplyPlan(
-  parts: readonly ApplyPlanPart[],
-  t: Translate,
-  list: JoinList = joinWithCommas,
-): string {
-  const phrases = parts.map((part) =>
-    part.key === 'migrations' && part.records
-      ? t(
-          'panel.schemaChanges.plan.migrationsOnRecords',
-          {
-            n: part.count,
-            records: t('panel.schemaChanges.plan.records', { n: part.records }, part.records),
-          },
-          part.count,
-        )
-      : t(`panel.schemaChanges.plan.${part.key}`, { n: part.count }, part.count),
-  )
-
-  if (phrases.length === 0) return ''
-
-  const sentence = list(phrases)
-
-  return t('panel.schemaChanges.plan.sentence', {
-    plan: sentence.charAt(0).toLocaleUpperCase() + sentence.slice(1),
-  })
 }
 
 /** One error in the schema files, split for display. */

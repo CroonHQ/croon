@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import {
-  applyPlan,
   changeRows,
   changesState,
   changeTag,
-  describeApplyPlan,
   describeChange,
   describeRow,
   describeStepRecords,
   fieldTypeLabel,
   migrationRecords,
   migrationTitle,
+  rowAction,
+  rowField,
+  rowNotice,
   rowTag,
   describeMigrationProblem,
   describeSeederIssue,
@@ -20,6 +21,7 @@ import {
   type MigrationStepSummary,
   type PendingMigration,
   type SchemaChange,
+  type SchemaChangeRow,
   type SchemaChanges,
 } from './schemaChanges'
 
@@ -507,9 +509,15 @@ describe('changeRows', () => {
       titleEditor,
     ])
 
-    expect(withType && describeRow(withType, t).map((line) => line.text)).toEqual([
-      'panel.schemaChanges.typeChanged {"label":"Body","apiKey":"body","from":"panel.fieldVariants.singleLine.label","to":"panel.fieldVariants.markdown.label"}',
-      'panel.schemaChanges.settingsFollowType {"names":"settings, presentation"}',
+    expect(withType && describeRow(withType, t)).toEqual([
+      {
+        text: 'panel.schemaChanges.typeChanged {"label":"Body","apiKey":"body"}',
+        transition: {
+          from: 'panel.fieldVariants.singleLine.label',
+          to: 'panel.fieldVariants.markdown.label',
+        },
+      },
+      { text: 'panel.schemaChanges.settingsFollowType {"names":"settings, presentation"}' },
     ])
     expect(together && describeRow(together, t).map((line) => line.text)).toEqual([
       'panel.schemaChanges.fieldProperties {"label":"Title","apiKey":"title","names":"validations, presentation"}',
@@ -567,65 +575,45 @@ describe('migrations in words', () => {
     )
     expect(describeStepRecords({ ...convert, records: null }, plural)).toBeNull()
   })
+})
 
-  it('says in one sentence what applying will do', () => {
-    const result: SchemaChanges = {
-      valid: true,
-      errors: {},
-      errorLines: {},
-      hash: 'h',
-      appliedHash: 'a',
-      inSync: false,
-      baseline: 'known',
-      changes: [
-        change({ kind: 'model.added', model: news }),
-        change({ kind: 'field.added', model: news, field: title }),
-        change({ kind: 'field.added', model: news, field: { ...title, id: 'f_other' } }),
-        change({
-          kind: 'field.changed',
-          model: news,
-          field: title,
-          details: [{ property: 'label' }],
-        }),
-        change({
-          kind: 'field.changed',
-          model: news,
-          field: title,
-          details: [{ property: 'settings' }],
-        }),
-        change({ kind: 'navigation.changed' }),
-      ],
-      migrations: [migration([convert]), { ...migration([convert]), id: 'm2', state: 'skipped' }],
-      seeders: [
-        {
-          id: 's1',
-          file: 'seeders/s1.json',
-          model: null,
-          title: 'Home',
-          status: 'published',
-          problems: [],
-          notes: [],
-        },
-      ],
+describe('rows at a glance', () => {
+  function row(overrides: Partial<SchemaChange>): SchemaChangeRow {
+    const [only] = changeRows([change(overrides)])
+
+    if (only === undefined) {
+      throw new Error('One change makes one row.')
     }
-    const parts = applyPlan(result)
 
-    expect(parts).toEqual([
-      { key: 'modelsAdded', count: 1 },
-      { key: 'fieldsAdded', count: 2 },
-      { key: 'fieldsChanged', count: 1 },
-      { key: 'othersChanged', count: 1 },
-      { key: 'migrations', count: 1, records: 12 },
-      { key: 'seeders', count: 1 },
-    ])
+    return only
+  }
+
+  it('says what a row does and which field it is about', () => {
+    expect(rowAction(row({ kind: 'field.added', field: title }))).toBe('added')
+    expect(rowAction(row({ kind: 'model.removed', model: news }))).toBe('removed')
+    expect(rowAction(row({ kind: 'modelOrder.changed' }))).toBe('reordered')
+    expect(rowAction(row({ kind: 'field.changed', field: title }))).toBe('changed')
+    expect(rowField(row({ kind: 'field.changed', model: news, field: title }))).toEqual(title)
+    expect(rowField(row({ kind: 'model.changed', model: news, field: null }))).toBeNull()
+  })
+
+  it('says what to do about a change that needs a migration where it can be fixed', () => {
+    const unmigrated = row({
+      kind: 'field.changed',
+      field: title,
+      touchesData: true,
+      needsMigration: true,
+      details: [{ property: 'type', from: 'text', to: 'longText' }],
+    })
+
+    expect(rowNotice(unmigrated, 'development')).toBe('blockedDevelopment')
+    expect(rowNotice(unmigrated, 'deployed')).toBe('blockedDeployed')
     expect(
-      describeApplyPlan(
-        parts.filter((part) => ['modelsAdded', 'migrations'].includes(part.key)),
-        (key, params) =>
-          key.endsWith('.sentence') ? String(params?.plan) : (key.split('.').pop() ?? ''),
-        (items) => items.join(' and '),
-      ),
-    ).toBe('ModelsAdded and migrationsOnRecords')
-    expect(describeApplyPlan([], t)).toBe('')
+      rowNotice({ ...unmigrated, change: { ...unmigrated.change, covered: true } }, 'deployed'),
+    ).toBe('covered')
+    expect(
+      rowNotice(row({ kind: 'field.removed', field: title, touchesData: true }), 'deployed'),
+    ).toBe('touchesData')
+    expect(rowNotice(row({ kind: 'field.added', field: title }), 'deployed')).toBeNull()
   })
 })

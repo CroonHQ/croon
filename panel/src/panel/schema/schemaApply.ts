@@ -1,10 +1,14 @@
 import { VALUE_OUTCOMES, type RunnableJob, type Tally, type ValueOutcome } from './conversion'
 import {
+  changeRows,
   describeMigrationStep,
+  rowTag,
+  type JoinList,
   type MigrationStepSummary,
   type PendingMigration,
   type PendingSeeder,
   type SchemaChange,
+  type SchemaChangeKind,
   type SchemaChanges,
   type Translate,
 } from './schemaChanges'
@@ -118,7 +122,21 @@ export interface AppliedMigration {
   description: string
   /** Absent in applies recorded before Croon kept them. */
   steps?: MigrationStepSummary[]
+  /**
+   * What each step did to the records, in the order of `steps`: null where
+   * it was not counted (a migration recorded without running); absent in
+   * applies recorded before Croon kept them.
+   */
+  outcomes?: (MigrationOutcome | null)[]
   skipped: boolean
+}
+
+/** What a step of a migration did to the records it went through or deleted. */
+export interface MigrationOutcome {
+  kept?: number
+  changed?: number
+  cleared?: number
+  deleted?: number
 }
 
 /** A production seeder an apply ran. */
@@ -136,7 +154,11 @@ export interface SchemaHistory {
   next: string | null
 }
 
-/** The three counts the Changes screen and the apply dialog show. */
+/**
+ * The three counts the Changes screen and the apply dialog show, counted by
+ * row as the list shows them: a field's type change with the settings that
+ * follow it is one change, touching data when any part of it does.
+ */
 export interface ChangeCount {
   key: 'total' | 'safe' | 'data'
   count: number
@@ -144,11 +166,12 @@ export interface ChangeCount {
 }
 
 export function changeCounts(changes: readonly SchemaChange[]): ChangeCount[] {
-  const data = changes.filter((change) => change.touchesData).length
+  const rows = changeRows(changes)
+  const data = rows.filter((row) => rowTag(row) !== 'safe').length
 
   return [
-    { key: 'total', count: changes.length, label: 'summaryTotal' },
-    { key: 'safe', count: changes.length - data, label: 'summarySafe' },
+    { key: 'total', count: rows.length, label: 'summaryTotal' },
+    { key: 'safe', count: rows.length - data, label: 'summarySafe' },
     { key: 'data', count: data, label: 'summaryData' },
   ]
 }
@@ -156,9 +179,10 @@ export function changeCounts(changes: readonly SchemaChange[]): ChangeCount[] {
 /**
  * Why the changes cannot be applied now, or null when they can: the files
  * are invalid, nothing is pending, a migration cannot run here, or a change
- * needs a migration none covers. The last three are keys under
- * `panel.schemaApply.blocked`; the first two are already shown by the page
- * in its own box.
+ * needs a migration none covers. `migrationMismatch` and `seederInvalid`
+ * are keys under `panel.schemaApply.blocked`; the page already shows the
+ * first two in its own box, and each change that needs a migration says
+ * what to do in its own row.
  */
 export type ApplyBlock =
   'invalid' | 'inSync' | 'migrationMismatch' | 'needsMigration' | 'seederInvalid' | null
@@ -207,15 +231,24 @@ function historyMigrationName({ steps, description }: AppliedMigration, t: Trans
   return steps.map((step) => describeMigrationStep(step, t).replace(/\.$/, '')).join('; ')
 }
 
+/** One migration an entry of the history ran: what it did, and to how many records. */
+export interface HistoryMigration {
+  id: string
+  name: string
+  /** Its steps' outcomes added up; null when they were not kept. */
+  outcome: Required<MigrationOutcome> | null
+}
+
 /**
  * The migrations an entry of the history ran, named in the panel's
- * language, and how many it recorded without running.
+ * language with what they did to the records, and how many it recorded
+ * without running.
  */
 export function historyMigrations(
   application: SchemaApplication,
   t: Translate,
 ): {
-  run: string[]
+  run: HistoryMigration[]
   skipped: number
 } {
   const migrations = application.summary.migrations ?? []
@@ -223,9 +256,33 @@ export function historyMigrations(
   return {
     run: migrations
       .filter((migration) => !migration.skipped)
-      .map((migration) => historyMigrationName(migration, t)),
+      .map((migration) => ({
+        id: migration.id,
+        name: historyMigrationName(migration, t),
+        outcome: addedOutcomes(migration.outcomes),
+      })),
     skipped: migrations.filter((migration) => migration.skipped).length,
   }
+}
+
+/** The outcomes of a migration's steps added up, or null when none was counted. */
+function addedOutcomes(
+  outcomes: readonly (MigrationOutcome | null)[] | undefined,
+): Required<MigrationOutcome> | null {
+  const counted = (outcomes ?? []).filter((outcome) => outcome !== null)
+
+  if (counted.length === 0) return null
+
+  const total = { kept: 0, changed: 0, cleared: 0, deleted: 0 }
+
+  for (const outcome of counted) {
+    total.kept += outcome.kept ?? 0
+    total.changed += outcome.changed ?? 0
+    total.cleared += outcome.cleared ?? 0
+    total.deleted += outcome.deleted ?? 0
+  }
+
+  return total
 }
 
 /** How many seeders an entry of the history ran, by outcome. */
@@ -243,26 +300,102 @@ export function historySeeders(application: SchemaApplication): {
 
 /**
  * What an entry of the history says it was, as a key under
- * `panel.schemaApply`: the starting schema of an installation made from a
- * package or with the example (which has nothing to back up), files
- * applied as they were, or changes applied.
+ * `panel.schemaApply.history`: the starting schema of an installation made
+ * from a package or with the example (which has nothing to back up), files
+ * applied as they were, what the apply did (`plan`, said by
+ * `historyPlan()`), or files that differed only in how they were written.
  */
-export function historyLineKey(application: SchemaApplication): string {
+export function historyKind(
+  application: SchemaApplication,
+): 'package' | 'example' | 'files' | 'plan' | 'rewritten' {
   const origin = application.summary.origin ?? 'apply'
 
-  if (origin !== 'apply') return `historyOrigin.${origin}`
+  if (origin !== 'apply') return origin
+  if (application.summary.baseline === 'unknown') return 'files'
 
-  return application.summary.baseline === 'unknown' ? 'historyLineFiles' : 'historyLine'
+  return historyPlan(application).length > 0 ? 'plan' : 'rewritten'
+}
+
+/**
+ * One part of what an apply did, a phrase with its count, under
+ * `panel.schemaApply.done`.
+ */
+export interface HistoryPlanPart {
+  key: string
+  count: number
+}
+
+/** The kinds of change the history counts by name; the rest are "other changes". */
+const NAMED_CHANGES = new Set<SchemaChangeKind>([
+  'locale.added',
+  'locale.removed',
+  'model.added',
+  'model.removed',
+  'field.added',
+  'field.removed',
+  'model.changed',
+  'field.changed',
+])
+
+/**
+ * What an apply did, part by part, in a fixed order: languages, models,
+ * and fields added or removed, models and fields changed (each counted
+ * once, however many of its parts changed), other changes (the menu, the
+ * order, a language's name), the migrations it ran, and the records of
+ * initial data it created.
+ */
+export function historyPlan(application: SchemaApplication): HistoryPlanPart[] {
+  const changes = application.summary.changes
+  const count = (kind: SchemaChangeKind) => changes.filter((change) => change.kind === kind).length
+  const distinct = (kind: SchemaChangeKind, id: (change: SchemaChange) => string | undefined) =>
+    new Set(changes.filter((change) => change.kind === kind).map(id)).size
+
+  const parts: HistoryPlanPart[] = [
+    { key: 'languagesAdded', count: count('locale.added') },
+    { key: 'languagesRemoved', count: count('locale.removed') },
+    { key: 'modelsAdded', count: count('model.added') },
+    { key: 'modelsRemoved', count: count('model.removed') },
+    { key: 'fieldsAdded', count: count('field.added') },
+    { key: 'fieldsRemoved', count: count('field.removed') },
+    { key: 'modelsChanged', count: distinct('model.changed', (change) => change.model?.id) },
+    { key: 'fieldsChanged', count: distinct('field.changed', (change) => change.field?.id) },
+    {
+      key: 'othersChanged',
+      count: changes.filter((change) => !NAMED_CHANGES.has(change.kind)).length,
+    },
+    {
+      key: 'migrations',
+      count: (application.summary.migrations ?? []).filter((migration) => !migration.skipped)
+        .length,
+    },
+    { key: 'seeders', count: historySeeders(application).created },
+  ]
+
+  return parts.filter((part) => part.count > 0)
+}
+
+/** What an apply did, in one sentence; empty when it did nothing `historyPlan()` counts. */
+export function describeHistoryPlan(
+  parts: readonly HistoryPlanPart[],
+  t: Translate,
+  list: JoinList,
+): string {
+  const phrases = parts.map((part) =>
+    t(`panel.schemaApply.done.${part.key}`, { n: part.count }, part.count),
+  )
+
+  if (phrases.length === 0) return ''
+
+  const sentence = list(phrases)
+
+  return t('panel.schemaApply.done.sentence', {
+    plan: sentence.charAt(0).toLocaleUpperCase() + sentence.slice(1),
+  })
 }
 
 /** Whether an entry of the history says whether a backup was made: only applies of changes make one. */
 export function historyTellsBackup(application: SchemaApplication): boolean {
   return application.backup !== null || (application.summary.origin ?? 'apply') === 'apply'
-}
-
-/** How many changes an entry of the history applied. */
-export function appliedCount(application: SchemaApplication): number {
-  return Object.values(application.summary.counts).reduce((total, count) => total + count, 0)
 }
 
 /** One stage of a confirmed apply, as the dialog shows it. */

@@ -162,7 +162,7 @@ test('creates a record of initial data that came with the files, from Changes', 
 
   await expect(page.getByText('Changes applied')).toBeVisible()
   await expect(
-    page.getByRole('region', { name: 'History' }).getByText('Initial data: 1 created, 0 skipped'),
+    page.getByRole('region', { name: 'History' }).getByText('1 record of initial data created'),
   ).toBeVisible()
   await expect(seeders).toBeHidden()
 

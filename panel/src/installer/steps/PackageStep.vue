@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppButton from '../../shared/components/AppButton.vue'
+import AppNotice from '../../shared/components/AppNotice.vue'
 import ChoiceList from '../ChoiceList.vue'
 import FormField from '../../shared/components/FormField.vue'
 import { useFieldError, useInstallerContext } from '../context'
@@ -23,6 +24,14 @@ const passwordError = computed(
 )
 
 const count = computed(() => installer.status.value?.packageCount ?? 0)
+const project = computed(() => installer.status.value?.project ?? null)
+/** `schema/` holds a project and a package waits: one of them has to go before installing. */
+const conflict = computed(() => installer.conflict.value)
+const exampleRefusal = computed(() => {
+  const reason = installer.status.value?.exampleUnavailable
+
+  return reason ? t(`install.package.example.refusals.${reason}`) : undefined
+})
 const packages = computed(() => installer.packages.value ?? [])
 /** Packages wait in the folder, and no password has opened them yet. */
 const locked = computed(() => count.value > 0 && installer.packages.value === null)
@@ -53,6 +62,13 @@ async function checkAgain(): Promise<void> {
   try {
     await installer.load()
 
+    // Without the package, the project decides the start: on to the account.
+    if (!installer.steps.value.includes('package')) {
+      installer.move(1)
+
+      return
+    }
+
     if (installer.packages.value !== null) await installer.loadPackages()
 
     if (locked.value) start.value = 'package'
@@ -68,8 +84,10 @@ async function checkAgain(): Promise<void> {
  * to choose from.
  */
 async function next(): Promise<void> {
+  if (conflict.value) return
+
   if (!withPackage.value) {
-    installer.goTo('account')
+    installer.move(1)
 
     return
   }
@@ -86,16 +104,34 @@ async function next(): Promise<void> {
     opening.value = false
   }
 
-  if (form.package !== null) installer.goTo('account')
+  if (form.package !== null) installer.move(1)
 }
 </script>
 
 <template>
   <InstallStep
     :title="t('install.steps.package')"
-    :intro="t('install.package.intro')"
+    :intro="conflict ? undefined : t('install.package.intro')"
     @submit="next"
   >
+    <template v-if="conflict && project">
+      <AppNotice tone="danger">
+        <strong>{{ t('install.project.conflict.title') }}</strong>
+        {{
+          t('install.project.conflict.text', {
+            models: project.models,
+            records: project.records,
+          })
+        }}
+      </AppNotice>
+      <p class="package-step__hint">
+        <span>{{ t('install.project.conflict.action') }}</span>
+        <AppButton variant="secondary" :busy="checking" @click="checkAgain">
+          {{ t('install.requirements.recheck') }}
+        </AppButton>
+      </p>
+    </template>
+
     <p v-if="fieldError('package')" class="package-step__alert" role="alert">
       {{ fieldError('package') }}
     </p>
@@ -103,7 +139,7 @@ async function next(): Promise<void> {
       {{ fieldError('example') }}
     </p>
 
-    <template v-if="locked">
+    <template v-if="locked && !conflict">
       <ChoiceList
         v-model="start"
         name="start"
@@ -131,7 +167,7 @@ async function next(): Promise<void> {
     </template>
 
     <PackageChoice
-      v-if="!withPackage"
+      v-if="!withPackage && !conflict"
       v-model="form.package"
       v-model:example="form.example"
       name="package"
@@ -141,12 +177,10 @@ async function next(): Promise<void> {
       :empty-help="t('install.package.empty.help')"
       :example-label="t('install.package.example.label')"
       :example-help="t('install.package.example.help')"
-      :example-refusal="
-        installer.status.value?.example === false ? t('install.package.example.refusal') : undefined
-      "
+      :example-refusal="exampleRefusal"
     />
 
-    <p v-if="!locked" class="package-step__hint">
+    <p v-if="!locked && !conflict" class="package-step__hint">
       {{ t('install.package.upload') }}
       <AppButton variant="secondary" :busy="checking" @click="checkAgain">
         {{ t('install.requirements.recheck') }}
@@ -154,10 +188,12 @@ async function next(): Promise<void> {
     </p>
 
     <template #actions>
-      <AppButton variant="secondary" @click="installer.goTo('database')">
+      <AppButton variant="secondary" @click="installer.move(-1)">
         {{ t('install.back') }}
       </AppButton>
-      <AppButton type="submit" :busy="opening">{{ t('install.continue') }}</AppButton>
+      <AppButton type="submit" :busy="opening" :disabled="conflict">
+        {{ t('install.continue') }}
+      </AppButton>
     </template>
   </InstallStep>
 </template>

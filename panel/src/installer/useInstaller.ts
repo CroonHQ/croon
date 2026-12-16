@@ -11,17 +11,17 @@ import {
 import { ApiError, api } from '../shared/api'
 import { config } from '../shared/config'
 import { findExposedPaths } from './exposure'
+import { installSteps, nextStep, projectAndPackage, type FormStep } from './installSteps'
 import type { InstallForm, InstallPackage, InstallStatus, RestoreJob } from './types'
 import { useRestore } from './useRestore'
 
 export type InstallerStep = 'requirements' | 'database' | 'package' | 'account' | 'restore' | 'done'
 
-export const INSTALL_STEPS = ['requirements', 'database', 'package', 'account'] as const
-
 type LoadState = 'loading' | 'ready' | 'installed' | 'failed'
 
 /**
- * State and actions of the installer: server checks, the four-step form,
+ * State and actions of the installer: server checks, the form's steps
+ * (three when `schema/` already holds the project, otherwise four),
  * and the installation request. Field errors come back from the server keyed
  * by field path (`admin.email`), and the installer returns to the step that
  * holds the first invalid field. Installing from a package goes on with
@@ -66,6 +66,11 @@ export function useInstaller() {
       }
     },
   )
+
+  /** The form's steps for this server (`installSteps`). */
+  const steps = computed(() => installSteps(status.value))
+  /** `schema/` holds a project and a package waits: neither can go on with the other. */
+  const conflict = computed(() => projectAndPackage(status.value))
 
   const requirementsMet = computed(
     () =>
@@ -133,8 +138,13 @@ export function useInstaller() {
     }
   }
 
-  function goTo(target: InstallerStep): void {
-    step.value = target
+  /** Goes to the form's next step, or the previous one. */
+  function move(direction: 1 | -1): void {
+    if (step.value === 'restore' || step.value === 'done') return
+
+    const target = nextStep(steps.value, step.value as FormStep, direction)
+
+    if (target !== undefined) step.value = target
   }
 
   async function install(): Promise<void> {
@@ -176,6 +186,9 @@ export function useInstaller() {
             ? error.errors
             : { form: 'unexpected' }
         step.value = stepOf(Object.keys(errors.value)[0] ?? '')
+
+        // A package that came after the page loaded: its step now says what to do.
+        if (errors.value.schema === 'project_and_package') await load()
       }
     } finally {
       submitting.value = false
@@ -193,9 +206,11 @@ export function useInstaller() {
     restore,
     packages: shallowReadonly(packages),
     requirementsMet,
+    steps,
+    conflict,
     form,
     load,
-    goTo,
+    move,
     loadPackages,
     install,
   }
@@ -215,6 +230,6 @@ function passwordError(error: unknown): string {
 
 function stepOf(field: string): InstallerStep {
   if (field === 'requirements') return 'requirements'
-  if (field === 'example' || field.startsWith('package')) return 'package'
+  if (field === 'example' || field === 'schema' || field.startsWith('package')) return 'package'
   return field.startsWith('database') ? 'database' : 'account'
 }

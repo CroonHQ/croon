@@ -60,6 +60,10 @@ export interface InstallStatus {
   restoring: boolean
   /** Whether the example project can be added: a writable `media/` folder, PHP's zlib, and no schema files uploaded with the code. */
   example: boolean
+  /** Why it cannot, as a code, or null when it can. */
+  exampleUnavailable: 'zlib_missing' | 'media_not_writable' | 'schema_has_project' | null
+  /** What `schema/` already holds, counted from its files, or null when it holds no project. */
+  project: { models: number; records: number } | null
 }
 
 export interface InstallForm {

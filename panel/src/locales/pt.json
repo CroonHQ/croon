@@ -1773,29 +1773,10 @@
       "languages": "Idiomas",
       "arrangement": "Menu e ordem dos modelos",
       "to": "passa a",
-      "safe": "Seguro",
-      "touchesData": "Afeta dados",
       "safeHelp": "Aplicá-la não altera nenhum conteúdo guardado. Se tornar uma regra mais estrita, os registos que a violem são corrigidos ao serem guardados de novo.",
-      "touchesDataHelp": "Aplicá-la pode alterar ou remover conteúdo guardado nos registos.",
       "summaryTotal": "alteração | alterações",
       "summarySafe": "segura | seguras",
-      "summaryData": "afeta dados | afetam dados",
-      "plan": {
-        "sentence": "{plan}.",
-        "languagesAdded": "adiciona 1 idioma | adiciona {n} idiomas",
-        "languagesRemoved": "remove 1 idioma | remove {n} idiomas",
-        "modelsAdded": "adiciona 1 modelo | adiciona {n} modelos",
-        "modelsRemoved": "remove 1 modelo | remove {n} modelos",
-        "fieldsAdded": "adiciona 1 campo | adiciona {n} campos",
-        "fieldsRemoved": "remove 1 campo | remove {n} campos",
-        "modelsChanged": "altera 1 modelo | altera {n} modelos",
-        "fieldsChanged": "altera 1 campo | altera {n} campos",
-        "othersChanged": "faz mais 1 alteração | faz mais {n} alterações",
-        "migrations": "executa 1 migração | executa {n} migrações",
-        "migrationsOnRecords": "executa 1 migração em {records} | executa {n} migrações em {records}",
-        "records": "1 registo | {n} registos",
-        "seeders": "cria 1 registo de dados iniciais | cria {n} registos de dados iniciais"
-      },
+      "summaryData": "altera conteúdo | alteram conteúdo",
       "localeAdded": "Adiciona o idioma {name} ({code}). Os sites podem lê-lo de imediato.",
       "localeAddedHidden": "Adiciona o idioma {name} ({code}). Começa oculto: os editores podem traduzir para ele, e os sites não o podem ler até ser tornado público.",
       "localeRemoved": "Remove o idioma {name} ({code}) e as suas traduções.",
@@ -1816,21 +1797,21 @@
       "modelRelabelled": "Muda-lhe o nome de {from} para {to}.",
       "publicReadOn": "Permite que os sites leiam os seus registos sem token.",
       "publicReadOff": "Os sites vão precisar de um token para ler os seus registos.",
-      "fieldAdded": "Adiciona o campo {label} ({apiKey}): {type}.",
-      "fieldAddedRequired": "Adiciona o campo obrigatório {label} ({apiKey}): {type}. Os registos existentes não o têm.",
-      "fieldRemoved": "Remove o campo {label} ({apiKey}), {type}, e os seus valores.",
-      "fieldRenamed": "Altera o nome na API de {label}:",
-      "fieldRelabelled": "Muda o nome do campo {from} ({apiKey}) para {to}.",
+      "fieldAdded": "Campo novo: {type}.",
+      "fieldAddedRequired": "Campo obrigatório novo: {type}. Os registos existentes ainda não o têm.",
+      "fieldRemoved": "Remove este campo ({type}) e os seus valores.",
+      "fieldRenamed": "Altera o nome de API:",
+      "fieldRelabelled": "Muda o nome de {from} para {to}.",
       "kindChanged": "Altera o seu tipo de {from} para {to}.",
-      "typeChanged": "Altera o tipo de {label} ({apiKey}) de {from} para {to}.",
+      "typeChanged": "Altera o tipo:",
       "settingsFollowType": "Altera também {names}, para se adaptar ao novo tipo.",
-      "translationOn": "Traduz {label} ({apiKey}) para todos os idiomas.",
-      "translationOff": "Deixa de traduzir {label} ({apiKey}).",
-      "requiredOn": "Torna {label} ({apiKey}) obrigatório.",
-      "requiredOff": "Torna {label} ({apiKey}) opcional.",
+      "translationOn": "Tradu-lo para todos os idiomas.",
+      "translationOff": "Deixa de o traduzir.",
+      "requiredOn": "Torna-o obrigatório.",
+      "requiredOff": "Torna-o opcional.",
       "fieldOrder": "Coloca os seus campos noutra ordem.",
       "modelProperties": "Altera {names}.",
-      "fieldProperties": "Altera {names} de {label} ({apiKey}).",
+      "fieldProperties": "Altera {names}.",
       "properties": {
         "field": {
           "default": "o valor predefinido",
@@ -1858,9 +1839,6 @@
       "navigationChanged": "Altera o menu editorial.",
       "modelOrderChanged": "Altera a ordem dos modelos ou dos blocos.",
       "needsMigration": "Precisa de uma migração",
-      "needsMigrationHelp": "Altera o significado dos valores guardados e nenhuma migração pendente a cobre. Faça a alteração numa instalação de desenvolvimento: esta escreve a migração, que viaja com os ficheiros do esquema. Até lá, não é possível aplicar nenhuma alteração.",
-      "covered": "Migração",
-      "coveredHelp": "Uma migração pendente cobre-a: a migração é executada antes de as alterações serem aplicadas e decide o que acontece aos valores guardados.",
       "migrations": "Migrações",
       "migrationsIntro": "São executadas por esta ordem antes de as alterações serem aplicadas, cada uma uma vez, e reescrevem ou eliminam conteúdo guardado.",
       "migrationStates": {
@@ -1908,6 +1886,34 @@
         "singleton_exists": "Este registo único já existe aqui, por isso será ignorado.",
         "asset_invalid": "O ficheiro de um ficheiro multimédia que usa seria recusado como carregamento ({file}: {errors}).",
         "locales_unknown": "Nenhum dos seus idiomas está neste projeto ({locales})."
+      },
+      "actions": {
+        "added": "Adiciona",
+        "removed": "Remove",
+        "changed": "Altera",
+        "reordered": "Reordena"
+      },
+      "tags": {
+        "safe": "Seguro",
+        "data": "Altera conteúdo",
+        "covered": "Migra conteúdo",
+        "migration": "Bloqueia a aplicação"
+      },
+      "notices": {
+        "blockedDevelopment": {
+          "title": "Esta alteração foi feita editando à mão um ficheiro do esquema, e o Croon não sabe converter o conteúdo já guardado. Até a corrigires não é possível aplicar nenhuma alteração.",
+          "undo": "Desfaz esta edição no ficheiro.",
+          "remake": "Faz a mesma alteração a partir do modelo: o Croon converte o conteúdo e escreve a migração.",
+          "finish": "Faz commit dos ficheiros: a migração vai com eles para as outras instalações."
+        },
+        "blockedDeployed": {
+          "title": "Esta alteração chegou sem a migração que converte o conteúdo já guardado. Até ser corrigida não é possível aplicar aqui nenhuma alteração.",
+          "undo": "No teu projeto local, desfaz a edição feita à mão no ficheiro do esquema.",
+          "remake": "Aí, faz a mesma alteração a partir do modelo: o Croon converte o conteúdo e escreve a migração.",
+          "finish": "Faz commit e implementa: a alteração chega aqui com a sua migração, pronta a aplicar."
+        },
+        "covered": "Ao aplicá-la, a migração que a acompanha converte o conteúdo que este campo já tem. Antes de confirmar vês o que acontece a cada registo.",
+        "touchesData": "Ao aplicá-la altera-se ou remove-se conteúdo já guardado. Antes de confirmar vês quantos registos são afetados."
       }
     },
     "samples": {
@@ -2029,24 +2035,17 @@
       "productionTitle": "Aplicar as alterações em produção?",
       "productionText": "Os editores e os sites passam a usar a nova estrutura de imediato.",
       "blocked": {
-        "needsMigration": "Algumas alterações precisam de uma migração que nenhuma das pendentes cobre. Faça-as numa instalação de desenvolvimento, que escreve a migração.",
         "migrationMismatch": "Uma migração não corresponde a esta instalação: veja porquê em Migrações.",
         "seederInvalid": "Um registo de dados iniciais não pode ser criado aqui: veja porquê em Dados iniciais."
       },
       "historyTitle": "Histórico",
       "historyEmpty": "Ainda não foram aplicadas alterações",
-      "historyLine": "{name} aplicou 1 alteração em {environment} | {name} aplicou {count} alterações em {environment}",
       "historyBackup": "Cópia de segurança {file}",
       "historyNoBackup": "Sem cópia de segurança",
       "historyInvalid": "1 registo ficou inválido | {n} registos ficaram inválidos",
       "loadMore": "Carregar mais",
       "duplicates": "{field} de {model} passa a ser único e alguns registos partilham um valor",
       "duplicatesHint": "Cada um deles precisará de um valor diferente ao ser guardado de novo.",
-      "historyLineFiles": "{name} aplicou os ficheiros tal como estão em {environment}",
-      "historyOrigin": {
-        "package": "{name} instalou este projeto a partir de um pacote em {environment}",
-        "example": "{name} começou este projeto com o exemplo em {environment}"
-      },
       "stages": {
         "backup": {
           "label": "Cópia de segurança",
@@ -2096,11 +2095,38 @@
       "exampleLost": "Valor que se perde",
       "emptyValue": "(vazio)",
       "migrationConflicts": "Alguns registos partilhariam um valor num campo único depois de migrados. Torne-os diferentes primeiro.",
-      "historyMigrations": "1 migração executada: {names} | {n} migrações executadas: {names}",
       "historySkipped": "1 migração registada sem ser executada | {n} migrações registadas sem serem executadas",
       "seedersTitle": "Dados iniciais",
       "seedersText": "Nenhum registo é criado. | 1 registo é criado se ainda não existir. | {n} registos são criados se ainda não existirem.",
-      "historySeeders": "Dados iniciais: {created} criados, {skipped} ignorados"
+      "done": {
+        "sentence": "{plan}.",
+        "languagesAdded": "adicionou 1 idioma | adicionou {n} idiomas",
+        "languagesRemoved": "removeu 1 idioma | removeu {n} idiomas",
+        "modelsAdded": "adicionou 1 modelo | adicionou {n} modelos",
+        "modelsRemoved": "removeu 1 modelo | removeu {n} modelos",
+        "fieldsAdded": "adicionou 1 campo | adicionou {n} campos",
+        "fieldsRemoved": "removeu 1 campo | removeu {n} campos",
+        "modelsChanged": "alterou 1 modelo | alterou {n} modelos",
+        "fieldsChanged": "alterou 1 campo | alterou {n} campos",
+        "othersChanged": "fez mais 1 alteração | fez mais {n} alterações",
+        "migrations": "executou 1 migração | executou {n} migrações",
+        "seeders": "criou 1 registo de dados iniciais | criou {n} registos de dados iniciais"
+      },
+      "history": {
+        "package": "Instalou este projeto a partir de um pacote.",
+        "example": "Começou este projeto com o exemplo.",
+        "files": "Aplicou os ficheiros tal como estavam.",
+        "rewritten": "Registou os ficheiros tal como estavam: só tinha mudado a forma como estavam escritos.",
+        "seedersCreated": "1 registo de dados iniciais criado | {n} registos de dados iniciais criados",
+        "seedersSkipped": "1 já existia e não foi tocado | {n} já existiam e não foram tocados"
+      },
+      "outcomes": {
+        "kept": "1 mantido | {n} mantidos",
+        "changed": "1 reescrito | {n} reescritos",
+        "cleared": "1 esvaziado | {n} esvaziados",
+        "deleted": "1 removido | {n} removidos",
+        "none": "nenhum registo"
+      }
     },
     "integrations": {
       "title": "Integrações",
@@ -2978,6 +3004,12 @@
       "uploadManifest": "Manifesto assinado (.json)",
       "uploadSubmit": "Carregar e verificar",
       "uploading": "A carregar: {received} de {size}",
+      "locked": {
+        "deployment": {
+          "title": "Esta instalação atualiza-se ao implementar.",
+          "text": "Se atualizasses o Croon aqui, a próxima implementação voltaria a pôr a versão do teu repositório. Atualiza o Croon no teu projeto local, faz commit e implementa."
+        }
+      },
       "reasons": {
         "unreachable": "Não foi possível contactar o canal de lançamentos. O servidor pode bloquear ligações de saída: carregue antes o lançamento.",
         "feed_unavailable": "O canal de lançamentos não respondeu. Tente novamente mais tarde.",
@@ -2993,6 +3025,7 @@
         "write_failed": "O servidor não conseguiu escrever a atualização. O disco pode estar cheio.",
         "not_writable": "O servidor web não pode escrever alguns ficheiros do Croon. Dê-lhe permissão de escrita na pasta da instalação e tente novamente.",
         "development_checkout": "Esta instalação é uma cópia de desenvolvimento (um checkout do Git ou pastas ligadas). Atualize-a com o Git.",
+        "updates_by_deployment": "O código desta instalação é implementado pelo deployment do projeto (config.php: updates.mode está em deployment), pelo que o painel não instala atualizações. Coloque os ficheiros da nova versão no repositório e faça o deploy.",
         "swap_failed": "A substituição do código falhou e foi desfeita: o site corre a versão anterior. Tente novamente.",
         "rollback_failed": "A substituição do código falhou e não pôde ser totalmente desfeita. Restaure por FTP os ficheiros guardados em storage/update/rollback (veja o guia de instalação).",
         "old_code_running": "O servidor ainda corre a versão anterior. Tente novamente dentro de instantes.",
@@ -3665,7 +3698,11 @@
       "example": {
         "label": "Começar com um projeto de exemplo",
         "help": "O site de um pequeno estúdio feito com conteúdo de exemplo, em inglês e mais um idioma, com imagens de substituição desenhadas. Pode removê-lo por inteiro mais tarde em Esquema › Conteúdo de exemplo.",
-        "refusal": "Não pode ser adicionado aqui: a pasta media não permite escrita, ao PHP falta a extensão zlib, ou a pasta do esquema já contém os ficheiros de um projeto."
+        "refusals": {
+          "zlib_missing": "Não pode ser adicionado aqui: ao PHP falta a extensão zlib, que desenha as suas imagens.",
+          "media_not_writable": "Não pode ser adicionado aqui: a pasta media não permite escrita.",
+          "schema_has_project": "Não pode ser adicionado aqui: a pasta do esquema já contém os ficheiros de um projeto."
+        }
       },
       "made": "De {environment}, feito em {date} com o Croon {version}.",
       "holds": "Registos: {records}. Ficheiros: {assets}.",
@@ -3689,6 +3726,14 @@
         "requirements": "Precisa de PHP {php} ou posterior, com: {extensions}.",
         "package_locked": "Feito com outra palavra-passe.",
         "package_unprotected": "Feito sem palavra-passe por um Croon anterior. Exporte-o novamente para o instalar."
+      }
+    },
+    "project": {
+      "notice": "Esta pasta já tem a estrutura de um projeto (modelos: {models}, registos de dados iniciais: {records}, contados a partir dos ficheiros de schema/). Ao instalar, nada é aplicado: depois de iniciar sessão, aplique-a em Esquema › Alterações.",
+      "conflict": {
+        "title": "Existem em simultâneo os ficheiros do projeto e um pacote.",
+        "text": "schema/ já tem a estrutura de um projeto (modelos: {models}, registos de dados iniciais: {records}) e há um pacote em storage/packages/. O pacote traz a sua própria estrutura, pelo que instalar com ambos faria com que entrassem em conflito.",
+        "action": "Remova um deles (o ZIP do pacote ou os ficheiros de schema/) e verifique novamente. A instalação não pode continuar até lá."
       }
     },
     "account": {

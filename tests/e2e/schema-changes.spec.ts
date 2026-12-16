@@ -171,11 +171,6 @@ test.describe.serial('pending schema changes', () => {
     await page.goto('/admin/changes')
     await expect(
       page.getByText(
-        'Adds 1 language, adds 1 model, changes 1 field, runs 1 migration on 3 records, and creates 1 record of initial data.',
-      ),
-    ).toBeVisible()
-    await expect(
-      page.getByText(
         'Adds the language Français (fr). It starts hidden: editors can translate into it, and sites cannot read it until it is made public.',
       ),
     ).toBeVisible()
@@ -185,9 +180,11 @@ test.describe.serial('pending schema changes', () => {
       events.getByText('Fields: Name (Single line) and Notes (Long text).'),
     ).toBeVisible()
     const articles = page.getByRole('region', { name: /Articles/ })
-    await expect(
-      articles.getByText('Changes the type of Summary (summary) from Long text to Single line.'),
-    ).toBeVisible()
+    // The field heads its row; its type change shows the type before and after.
+    const summary = articles.getByRole('listitem').filter({ hasText: 'Changes its type:' })
+    await expect(summary.getByText('Summary', { exact: true })).toBeVisible()
+    await expect(summary.getByText('Long text', { exact: true })).toBeVisible()
+    await expect(summary.getByText('Single line', { exact: true })).toBeVisible()
     await expect(
       articles.getByText('Also changes its settings and editor and help text to fit the new type.'),
     ).toBeVisible()

@@ -1773,29 +1773,10 @@
       "languages": "Langues",
       "arrangement": "Menu et ordre des modèles",
       "to": "devient",
-      "safe": "Sûr",
-      "touchesData": "Touche aux données",
       "safeHelp": "L’appliquer ne modifie aucun contenu stocké. S’il rend une règle plus stricte, les enregistrements qui l’enfreignent sont corrigés à leur prochain enregistrement.",
-      "touchesDataHelp": "L’appliquer peut modifier ou supprimer du contenu stocké dans les enregistrements.",
       "summaryTotal": "modification | modifications",
       "summarySafe": "sûre | sûres",
-      "summaryData": "touche aux données | touchent aux données",
-      "plan": {
-        "sentence": "{plan}.",
-        "languagesAdded": "ajoute 1 langue | ajoute {n} langues",
-        "languagesRemoved": "supprime 1 langue | supprime {n} langues",
-        "modelsAdded": "ajoute 1 modèle | ajoute {n} modèles",
-        "modelsRemoved": "supprime 1 modèle | supprime {n} modèles",
-        "fieldsAdded": "ajoute 1 champ | ajoute {n} champs",
-        "fieldsRemoved": "supprime 1 champ | supprime {n} champs",
-        "modelsChanged": "modifie 1 modèle | modifie {n} modèles",
-        "fieldsChanged": "modifie 1 champ | modifie {n} champs",
-        "othersChanged": "fait 1 autre modification | fait {n} autres modifications",
-        "migrations": "exécute 1 migration | exécute {n} migrations",
-        "migrationsOnRecords": "exécute 1 migration sur {records} | exécute {n} migrations sur {records}",
-        "records": "1 enregistrement | {n} enregistrements",
-        "seeders": "crée 1 enregistrement de données initiales | crée {n} enregistrements de données initiales"
-      },
+      "summaryData": "modifie le contenu | modifient le contenu",
       "localeAdded": "Ajoute la langue {name} ({code}). Les sites peuvent la lire tout de suite.",
       "localeAddedHidden": "Ajoute la langue {name} ({code}). Elle commence masquée : les éditeurs peuvent y traduire, et les sites ne peuvent pas la lire tant qu’elle n’est pas rendue publique.",
       "localeRemoved": "Retire la langue {name} ({code}) et ses traductions.",
@@ -1816,21 +1797,21 @@
       "modelRelabelled": "Le renomme de {from} en {to}.",
       "publicReadOn": "Permet aux sites de lire ses enregistrements sans jeton.",
       "publicReadOff": "Les sites auront besoin d’un jeton pour lire ses enregistrements.",
-      "fieldAdded": "Ajoute le champ {label} ({apiKey}) : {type}.",
-      "fieldAddedRequired": "Ajoute le champ obligatoire {label} ({apiKey}) : {type}. Les enregistrements existants ne l’ont pas.",
-      "fieldRemoved": "Supprime le champ {label} ({apiKey}), {type}, et ses valeurs.",
-      "fieldRenamed": "Change le nom d’API de {label} :",
-      "fieldRelabelled": "Renomme le champ {from} ({apiKey}) en {to}.",
+      "fieldAdded": "Nouveau champ : {type}.",
+      "fieldAddedRequired": "Nouveau champ obligatoire : {type}. Les enregistrements existants ne l’ont pas encore.",
+      "fieldRemoved": "Supprime ce champ ({type}) et ses valeurs.",
+      "fieldRenamed": "Change son nom d’API :",
+      "fieldRelabelled": "Le renomme de {from} en {to}.",
       "kindChanged": "Change son type de {from} en {to}.",
-      "typeChanged": "Change le type de {label} ({apiKey}) de {from} en {to}.",
+      "typeChanged": "Change son type :",
       "settingsFollowType": "Modifie aussi {names}, pour s’adapter au nouveau type.",
-      "translationOn": "Traduit {label} ({apiKey}) dans toutes les langues.",
-      "translationOff": "Cesse de traduire {label} ({apiKey}).",
-      "requiredOn": "Rend {label} ({apiKey}) obligatoire.",
-      "requiredOff": "Rend {label} ({apiKey}) facultatif.",
+      "translationOn": "Le traduit dans toutes les langues.",
+      "translationOff": "Arrête de le traduire.",
+      "requiredOn": "Le rend obligatoire.",
+      "requiredOff": "Le rend facultatif.",
       "fieldOrder": "Place ses champs dans un autre ordre.",
       "modelProperties": "Modifie {names}.",
-      "fieldProperties": "Modifie {names} de {label} ({apiKey}).",
+      "fieldProperties": "Modifie {names}.",
       "properties": {
         "field": {
           "default": "la valeur par défaut",
@@ -1858,9 +1839,6 @@
       "navigationChanged": "Change le menu éditorial.",
       "modelOrderChanged": "Change l’ordre des modèles ou des blocs.",
       "needsMigration": "Nécessite une migration",
-      "needsMigrationHelp": "Elle change le sens des valeurs stockées, et aucune migration en attente ne la couvre. Faites la modification dans une installation de développement : elle écrit la migration, qui voyage avec les fichiers du schéma. D’ici là, aucune modification ne peut être appliquée.",
-      "covered": "Migration",
-      "coveredHelp": "Une migration en attente la couvre : la migration s’exécute avant l’application des modifications et décide du sort des valeurs stockées.",
       "migrations": "Migrations",
       "migrationsIntro": "Elles s’exécutent dans cet ordre avant l’application des modifications, une fois chacune, et réécrivent ou suppriment du contenu stocké.",
       "migrationStates": {
@@ -1908,6 +1886,34 @@
         "singleton_exists": "Cet enregistrement unique existe déjà ici, il sera donc ignoré.",
         "asset_invalid": "Le fichier d’un média qu’il utilise serait refusé comme téléversement ({file} : {errors}).",
         "locales_unknown": "Aucune de ses langues n’est dans ce projet ({locales})."
+      },
+      "actions": {
+        "added": "Ajoute",
+        "removed": "Supprime",
+        "changed": "Modifie",
+        "reordered": "Réordonne"
+      },
+      "tags": {
+        "safe": "Sûr",
+        "data": "Modifie le contenu",
+        "covered": "Migre le contenu",
+        "migration": "Bloque l’application"
+      },
+      "notices": {
+        "blockedDevelopment": {
+          "title": "Ce changement a été fait en modifiant à la main un fichier du schéma, et Croon ne sait pas convertir le contenu déjà enregistré. Tant que ce n’est pas corrigé, aucun changement ne peut être appliqué.",
+          "undo": "Annulez cette modification dans le fichier.",
+          "remake": "Faites le même changement depuis le modèle : Croon convertit le contenu et écrit la migration.",
+          "finish": "Faites un commit des fichiers : la migration les accompagne vers les autres installations."
+        },
+        "blockedDeployed": {
+          "title": "Ce changement est arrivé sans la migration qui convertit le contenu déjà enregistré. Tant que ce n’est pas corrigé, aucun changement ne peut être appliqué ici.",
+          "undo": "Dans votre projet local, annulez la modification faite à la main dans le fichier du schéma.",
+          "remake": "Là, faites le même changement depuis le modèle : Croon convertit le contenu et écrit la migration.",
+          "finish": "Faites un commit et déployez : le changement arrive ici avec sa migration, prêt à être appliqué."
+        },
+        "covered": "L’appliquer convertit le contenu que ce champ a déjà, avec la migration qui l’accompagne. Avant de confirmer, vous voyez ce qui arrive à chaque enregistrement.",
+        "touchesData": "L’appliquer modifie ou supprime du contenu déjà enregistré. Avant de confirmer, vous voyez combien d’enregistrements sont concernés."
       }
     },
     "samples": {
@@ -2029,24 +2035,17 @@
       "productionTitle": "Appliquer les modifications en production ?",
       "productionText": "Les rédacteurs et les sites utiliseront immédiatement la nouvelle structure.",
       "blocked": {
-        "needsMigration": "Certaines modifications nécessitent une migration que aucune des migrations en attente ne couvre. Faites-les dans une installation de développement, qui écrit la migration.",
         "migrationMismatch": "Une migration ne correspond pas à cette installation : voyez pourquoi sous Migrations.",
         "seederInvalid": "Un enregistrement de données initiales ne peut pas être créé ici : voyez pourquoi sous Données initiales."
       },
       "historyTitle": "Historique",
       "historyEmpty": "Aucune modification appliquée pour l’instant",
-      "historyLine": "{name} a appliqué 1 modification en {environment} | {name} a appliqué {count} modifications en {environment}",
       "historyBackup": "Sauvegarde {file}",
       "historyNoBackup": "Sans sauvegarde",
       "historyInvalid": "1 enregistrement laissé invalide | {n} enregistrements laissés invalides",
       "loadMore": "Charger plus",
       "duplicates": "{field} de {model} devient unique, et certains enregistrements partagent une valeur",
       "duplicatesHint": "Chacun d’eux aura besoin d’une valeur différente à son prochain enregistrement.",
-      "historyLineFiles": "{name} a appliqué les fichiers tels quels en {environment}",
-      "historyOrigin": {
-        "package": "{name} a installé ce projet depuis un paquet en {environment}",
-        "example": "{name} a commencé ce projet avec l’exemple en {environment}"
-      },
       "stages": {
         "backup": {
           "label": "Sauvegarde",
@@ -2096,11 +2095,38 @@
       "exampleLost": "Valeur perdue",
       "emptyValue": "(vide)",
       "migrationConflicts": "Certains enregistrements partageraient une valeur dans un champ unique une fois migrés. Rendez-les d’abord différents.",
-      "historyMigrations": "1 migration exécutée : {names} | {n} migrations exécutées : {names}",
       "historySkipped": "1 migration enregistrée sans exécution | {n} migrations enregistrées sans exécution",
       "seedersTitle": "Données initiales",
       "seedersText": "Aucun enregistrement n’est créé. | 1 enregistrement est créé s’il n’existe pas encore. | {n} enregistrements sont créés s’ils n’existent pas encore.",
-      "historySeeders": "Données initiales : {created} créés, {skipped} ignorés"
+      "done": {
+        "sentence": "{plan}.",
+        "languagesAdded": "a ajouté 1 langue | a ajouté {n} langues",
+        "languagesRemoved": "a supprimé 1 langue | a supprimé {n} langues",
+        "modelsAdded": "a ajouté 1 modèle | a ajouté {n} modèles",
+        "modelsRemoved": "a supprimé 1 modèle | a supprimé {n} modèles",
+        "fieldsAdded": "a ajouté 1 champ | a ajouté {n} champs",
+        "fieldsRemoved": "a supprimé 1 champ | a supprimé {n} champs",
+        "modelsChanged": "a modifié 1 modèle | a modifié {n} modèles",
+        "fieldsChanged": "a modifié 1 champ | a modifié {n} champs",
+        "othersChanged": "a fait 1 autre changement | a fait {n} autres changements",
+        "migrations": "a exécuté 1 migration | a exécuté {n} migrations",
+        "seeders": "a créé 1 enregistrement de données initiales | a créé {n} enregistrements de données initiales"
+      },
+      "history": {
+        "package": "A installé ce projet depuis un paquet.",
+        "example": "A commencé ce projet avec l’exemple.",
+        "files": "A appliqué les fichiers tels qu’ils étaient.",
+        "rewritten": "A enregistré les fichiers tels qu’ils étaient : seule leur écriture avait changé.",
+        "seedersCreated": "1 enregistrement de données initiales créé | {n} enregistrements de données initiales créés",
+        "seedersSkipped": "1 existait déjà et n’a pas été touché | {n} existaient déjà et n’ont pas été touchés"
+      },
+      "outcomes": {
+        "kept": "1 conservé | {n} conservés",
+        "changed": "1 réécrit | {n} réécrits",
+        "cleared": "1 vidé | {n} vidés",
+        "deleted": "1 supprimé | {n} supprimés",
+        "none": "aucun enregistrement"
+      }
     },
     "integrations": {
       "title": "Intégrations",
@@ -2978,6 +3004,12 @@
       "uploadManifest": "Manifeste signé (.json)",
       "uploadSubmit": "Téléverser et vérifier",
       "uploading": "Téléversement : {received} sur {size}",
+      "locked": {
+        "deployment": {
+          "title": "Cette installation se met à jour par déploiement.",
+          "text": "Si vous mettiez Croon à jour ici, le prochain déploiement remettrait la version de votre dépôt. Mettez Croon à jour dans votre projet local, faites un commit et déployez."
+        }
+      },
       "reasons": {
         "unreachable": "Le canal de publication est injoignable. Le serveur bloque peut-être les connexions sortantes : téléversez plutôt la version.",
         "feed_unavailable": "Le canal de publication n’a pas répondu. Réessayez plus tard.",
@@ -2993,6 +3025,7 @@
         "write_failed": "Le serveur n’a pas pu écrire la mise à jour. Le disque est peut-être plein.",
         "not_writable": "Le serveur web ne peut pas écrire certains fichiers de Croon. Donnez-lui la permission d’écriture sur le dossier de l’installation, puis réessayez.",
         "development_checkout": "Cette installation est une copie de développement (un checkout Git ou des dossiers liés). Mettez-la à jour avec Git à la place.",
+        "updates_by_deployment": "Le code de cette installation est déployé par le déploiement du projet (config.php : updates.mode vaut deployment), donc le panneau n’installe pas de mises à jour. Placez les fichiers de la nouvelle version dans le dépôt et déployez.",
         "swap_failed": "Le remplacement du code a échoué et a été annulé : le site exécute la version précédente. Réessayez.",
         "rollback_failed": "Le remplacement du code a échoué et n’a pas pu être entièrement annulé. Restaurez par FTP les fichiers conservés dans storage/update/rollback (voir le guide d’installation).",
         "old_code_running": "Le serveur exécute encore la version précédente. Réessayez dans un instant.",
@@ -3665,7 +3698,11 @@
       "example": {
         "label": "Commencer avec un projet d’exemple",
         "help": "Un petit site de studio fait de contenu d’exemple, en anglais et dans une autre langue, avec des images provisoires dessinées. Vous pourrez le retirer en entier plus tard depuis Schéma › Contenu d’exemple.",
-        "refusal": "Il ne peut pas être ajouté ici : le dossier media n’est pas accessible en écriture, PHP n’a pas l’extension zlib, ou le dossier schema contient déjà les fichiers d’un projet."
+        "refusals": {
+          "zlib_missing": "Il ne peut pas être ajouté ici : PHP n’a pas l’extension zlib, qui dessine ses images.",
+          "media_not_writable": "Il ne peut pas être ajouté ici : le dossier media n’est pas accessible en écriture.",
+          "schema_has_project": "Il ne peut pas être ajouté ici : le dossier schema contient déjà les fichiers d’un projet."
+        }
       },
       "made": "De {environment}, créé le {date} avec Croon {version}.",
       "holds": "Enregistrements : {records}. Fichiers : {assets}.",
@@ -3689,6 +3726,14 @@
         "requirements": "Nécessite PHP {php} ou supérieur, avec : {extensions}.",
         "package_locked": "Créé avec un autre mot de passe.",
         "package_unprotected": "Créé sans mot de passe par un Croon antérieur. Exportez-le à nouveau pour l’installer."
+      }
+    },
+    "project": {
+      "notice": "Ce dossier contient déjà la structure d’un projet (modèles : {models}, enregistrements de données initiales : {records}, comptés d’après les fichiers de schema/). Rien n’est appliqué pendant l’installation : une fois connecté, appliquez-la dans Schéma › Modifications.",
+      "conflict": {
+        "title": "Les fichiers du projet et un paquet sont présents en même temps.",
+        "text": "schema/ contient déjà la structure d’un projet (modèles : {models}, enregistrements de données initiales : {records}) et un paquet attend dans storage/packages/. Le paquet apporte sa propre structure : installer avec les deux les ferait entrer en conflit.",
+        "action": "Retirez l’un des deux (le ZIP du paquet ou les fichiers de schema/), puis vérifiez à nouveau. L’installation ne peut pas continuer d’ici là."
       }
     },
     "account": {

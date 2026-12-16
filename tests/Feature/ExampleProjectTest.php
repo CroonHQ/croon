@@ -144,6 +144,55 @@ it('says in the installer status whether this installation can take the example'
     chmod($readOnly->media(), 0o755);
 });
 
+it('names the one reason the example cannot be added, and counts a project already in schema/', function (): void {
+    $writable = TemporaryInstallation::create();
+    $readOnly = TemporaryInstallation::create();
+    $withSchema = TemporaryInstallation::create();
+    mkdir($readOnly->media(), 0o555);
+    mkdir($withSchema->schema('models'), recursive: true);
+    mkdir($withSchema->schema('seeders/page'), recursive: true);
+    mkdir($withSchema->schema('seeders/assets/abc'), recursive: true);
+    file_put_contents($withSchema->schema('models/page.json'), '{}');
+    file_put_contents($withSchema->schema('models/post.json'), '{}');
+    file_put_contents($withSchema->schema('seeders/page/one.json'), '{}');
+    file_put_contents($withSchema->schema('seeders/assets/abc/photo.json'), '{}');
+
+    $empty = request('GET', '/api/install', $writable->root);
+    $unwritable = request('GET', '/api/install', $readOnly->root);
+    $project = request('GET', '/api/install', $withSchema->root);
+    chmod($readOnly->media(), 0o755);
+
+    expect(json($empty, 'exampleUnavailable'))->toBeNull()
+        ->and(json($empty, 'project'))->toBeNull()
+        ->and(json($unwritable, 'exampleUnavailable'))->toBe('media_not_writable')
+        ->and(json($project, 'exampleUnavailable'))->toBe('schema_has_project')
+        ->and(json($project, 'project.models'))->toBe(2)
+        ->and(json($project, 'project.records'))->toBe(1);
+});
+
+it('does not install while schema/ holds a project and a package waits, whatever the install asks for', function (): void {
+    $paths = TemporaryInstallation::create();
+    mkdir($paths->schema('models'), recursive: true);
+    file_put_contents($paths->schema('models/page.json'), '{}');
+    mkdir($paths->storage('packages'), recursive: true);
+    file_put_contents($paths->storage('packages/site.zip'), 'zip');
+
+    $status = request('GET', '/api/install', $paths->root);
+    $refused = exampleInstall($paths, ['example' => false]);
+
+    expect(json($status, 'packageCount'))->toBe(1)
+        ->and(json($status, 'project.models'))->toBe(1)
+        ->and($refused->getStatusCode())->toBe(422)
+        ->and(json($refused, 'errors.schema'))->toBe('project_and_package')
+        ->and(is_file($paths->config()))->toBeFalse();
+
+    unlink($paths->storage('packages/site.zip'));
+
+    // Without the package, the project's files stay and nothing is applied.
+    expect(exampleInstall($paths, ['example' => false])->getStatusCode())->toBe(201)
+        ->and(is_file($paths->schema('models/page.json')))->toBeTrue();
+});
+
 it('installs the example project: its models, its records as samples in two languages, and its images drawn', function (): void {
     ['paths' => $paths, 'session' => $session] = installedExample();
     $schema = operation($paths, $session, 'schema.get');

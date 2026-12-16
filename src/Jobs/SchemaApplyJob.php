@@ -162,14 +162,19 @@ final readonly class SchemaApplyJob implements JobHandler
      * Starts the check of applying the files whose hash is `$hash`, with
      * the pending migrations.
      *
-     * @throws OperationConflict `files_invalid`, `files_changed` (with the files' `hash` now), `nothing_pending`, `migration_mismatch` (with the `migrations` that cannot run here and why), `needs_migration` (with the `changes` no migration covers), `seeder_invalid` (with the `seeders` that cannot run and why), `conversion_active`, or `apply_active`
+     * @throws ValidationFailed `hash` when the files are valid and it is missing or not a SHA-256 hash
+     * @throws OperationConflict `files_invalid` (with `schemaErrors` and their `schemaErrorLines`, whatever the hash), `files_changed` (with the files' `hash` now), `nothing_pending`, `migration_mismatch` (with the `migrations` that cannot run here and why), `needs_migration` (with the `changes` no migration covers), `seeder_invalid` (with the `seeders` that cannot run and why), `conversion_active`, or `apply_active`
      */
     public function start(string $hash, Actor $actor): Job
     {
         $found = $this->pending->find();
 
         if (! $found['valid']) {
-            throw new OperationConflict('files_invalid', ['schemaErrors' => (object) $found['errors']]);
+            throw new OperationConflict('files_invalid', ['schemaErrors' => (object) $found['errors'], 'schemaErrorLines' => (object) $found['errorLines']]);
+        }
+
+        if (preg_match('/^[0-9a-f]{64}$/D', $hash) !== 1) {
+            throw new ValidationFailed(['hash' => $hash === '' ? 'required' : 'invalid']);
         }
 
         if ($found['hash'] !== $hash) {
@@ -777,6 +782,7 @@ final readonly class SchemaApplyJob implements JobHandler
                         'description' => $migration->description,
                         'steps' => $steps[$migration->id] ?? [],
                         'skipped' => $plan->skipped,
+                        'outcomes' => $plan->skipped ? self::noOutcomes($steps[$migration->id] ?? []) : self::outcomesOf($job->data, $migration->id, $steps[$migration->id] ?? []),
                     ], $migrations),
                 );
                 $this->log->markApplied($plan->waitingIds(), $now);
@@ -788,6 +794,43 @@ final readonly class SchemaApplyJob implements JobHandler
         }
 
         return $this->applied($job, $next);
+    }
+
+    /**
+     * What each of a migration's steps did to records in this job, as the
+     * history keeps it, aligned with `$steps`: `{kept, changed, cleared}`
+     * or `{deleted}` counts, null for a step this job did not run.
+     *
+     * @param  array<string, mixed>  $data  the job's data
+     * @return list<array<string, int>|null>
+     */
+    private static function outcomesOf(array $data, string $id, mixed $steps): array
+    {
+        $outcomes = is_array($data['outcomes'] ?? null) ? $data['outcomes'] : [];
+
+        return array_map(static function (int $step) use ($outcomes, $id): ?array {
+            $counts = $outcomes["{$id}:{$step}"] ?? null;
+
+            if (! is_array($counts)) {
+                return null;
+            }
+
+            $count = static fn(string $key): int => is_int($counts[$key] ?? null) ? $counts[$key] : 0;
+
+            return array_key_exists('deleted', $counts)
+                ? ['deleted' => $count('deleted')]
+                : ['kept' => $count('kept'), 'changed' => $count('changed'), 'cleared' => $count('cleared')];
+        }, is_array($steps) ? array_keys($steps) : []);
+    }
+
+    /**
+     * A step that no job counted has no outcome.
+     *
+     * @return list<null>
+     */
+    private static function noOutcomes(mixed $steps): array
+    {
+        return array_map(static fn(): null => null, is_array($steps) ? array_values($steps) : []);
     }
 
     /**

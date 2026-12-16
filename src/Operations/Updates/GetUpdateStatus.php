@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Croon\Operations\Updates;
 
+use Croon\Config\UpdateMode;
 use Croon\Extension\ProStatus;
 use Croon\Install\Requirement;
 use Croon\Jobs\JobRepository;
@@ -35,6 +36,9 @@ use DateTimeZone;
  * last update, while its copies are kept; `maintenance`, why
  * maintenance mode is on (`update`, `rollback_failed`, or a
  * restore's `restoring` and `restore`), or null;
+ * `mode`, `builtin` or `deployment` (config.php `updates.mode`): with
+ * `deployment` the panel announces newer releases but cannot install them
+ * (`updates.start` and `updates.upload` refuse with `updates_by_deployment`);
  * `pro`, null without the Pro package, or whether it loaded, its version,
  * and why it did not (`ProRefused`); and `proUpdate`, the version of the
  * Pro release the last check found to install, or null.
@@ -55,6 +59,7 @@ final readonly class GetUpdateStatus extends UpdateOperation
         private Maintenance $maintenance,
         private ProStatus $pro,
         private GetProStatus $proStatus,
+        private UpdateMode $mode = UpdateMode::Builtin,
     ) {}
 
     public function name(): string
@@ -70,7 +75,7 @@ final readonly class GetUpdateStatus extends UpdateOperation
     public function describe(): Description
     {
         return new Description(
-            'Shows the installed version, whether this server can update, the last check for updates, the running update job, maintenance mode, and the version of the Croon Pro release to install (`proUpdate`), without asking the release feed.',
+            'Shows the installed version, whether this server can update (`mode`: `builtin` or `deployment`), the last check for updates, the running update job, maintenance mode, and the version of the Croon Pro release to install (`proUpdate`), without asking the release feed.',
             Shape::none(),
         );
     }
@@ -89,6 +94,7 @@ final readonly class GetUpdateStatus extends UpdateOperation
             'version' => $this->version,
             'php' => PHP_VERSION,
             'feed' => $this->feedUrl,
+            'mode' => $this->mode->value,
             'trusted' => $this->keys !== [],
             'outbound' => NativeHttpClient::available(),
             'requirements' => self::requirements($this->requirements->forUpdating()),

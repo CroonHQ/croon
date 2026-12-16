@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Croon\Update;
 
 use Croon\Backups\Restore\BackupRestorer;
+use Croon\Config\UpdateMode;
 use Croon\Database\Migrator;
 use Croon\Install\Requirement;
 use Croon\Jobs\BatchLimits;
@@ -79,6 +80,7 @@ final readonly class ReleaseInstaller
         private ProChecker $pro,
         private int $chunkBytes = self::CHUNK_BYTES,
         private ?int $proContract = null,
+        private UpdateMode $mode = UpdateMode::Builtin,
     ) {}
 
     /**
@@ -86,10 +88,12 @@ final readonly class ReleaseInstaller
      *
      * @param  bool  $acceptPro  whether leaving the loaded Pro unloaded until its next release is installed was accepted
      *
-     * @throws OperationConflict `no_update`, `not_newer`, `pro_needs_update` (with the Pro offered, `pro`), `pro_unsupported` (with `why`), `requirements`, `restore_running`, or `update_running`
+     * @throws OperationConflict `updates_by_deployment`, `no_update`, `not_newer`, `pro_needs_update` (with the Pro offered, `pro`), `pro_unsupported` (with `why`), `requirements`, `restore_running`, or `update_running`
      */
     public function startFromCheck(?UpdateCheck $check, string $actorId, bool $acceptPro = false): Job
     {
+        $this->requireUpdatable();
+
         if ($check?->manifest === null || $check->release === null || $check->envelope === null) {
             throw new OperationConflict('no_update');
         }
@@ -104,6 +108,8 @@ final readonly class ReleaseInstaller
      */
     public function startFromUpload(string $archive, string $envelope, string $actorId, bool $acceptPro = false): Job
     {
+        $this->requireUpdatable();
+
         try {
             $manifest = $this->signature->verify($envelope);
         } catch (UpdateFailed $exception) {
@@ -157,6 +163,19 @@ final readonly class ReleaseInstaller
     public function discard(): void
     {
         $this->store->clearWork();
+    }
+
+    /**
+     * Refuses an update where config.php leaves updates to the deployment,
+     * which would put the old code back on its next run.
+     *
+     * @throws OperationConflict `updates_by_deployment`
+     */
+    public function requireUpdatable(): void
+    {
+        if ($this->mode === UpdateMode::Deployment) {
+            throw new OperationConflict('updates_by_deployment');
+        }
     }
 
     /**
@@ -290,6 +309,10 @@ final readonly class ReleaseInstaller
             // version is the target. Once undone, the update is tried again.
             if ($this->swap->recover($this->clock->now())) {
                 throw new UpdateFailed('swap_failed', 'An interrupted swap was undone.');
+            }
+
+            if ($this->mode === UpdateMode::Deployment) {
+                throw new UpdateFailed('updates_by_deployment', 'This installation is updated by its deployment, not by the panel.');
             }
 
             // Unless its swap is done already (the batch that did it could not save).

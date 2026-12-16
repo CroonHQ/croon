@@ -25,7 +25,7 @@ use Throwable;
  */
 final readonly class Application
 {
-    public const string VERSION = '1.1.0';
+    public const string VERSION = '1.2.0';
 
     private Kernel $kernel;
 

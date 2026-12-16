@@ -7,6 +7,7 @@ use Croon\Auth\Authenticator;
 use Croon\Config\Config;
 use Croon\Config\ConfigFile;
 use Croon\Config\UpdateConfig;
+use Croon\Config\UpdateMode;
 use Croon\Container;
 use Croon\Paths;
 use Croon\Tests\Support\FakeHttp;
@@ -27,7 +28,7 @@ const UPDATE_FEED = 'https://updates.example.com/croon/stable.json';
  *
  * @return array{Paths, FakeHttp, FakeRelease, array{admin: string}}
  */
-function updateFixture(): array
+function updateFixture(UpdateMode $mode = UpdateMode::Builtin): array
 {
     $paths = TemporaryInstallation::create(installed: true);
     $release = FakeRelease::build($paths->storage('release-files'), '9.0.0', [
@@ -36,7 +37,7 @@ function updateFixture(): array
     ]);
     $file = new ConfigFile($paths->config());
     $config = $file->read();
-    $file->write(new Config($config->installationId, $config->environment, $config->schemaEditing, $config->secret, $config->database, new UpdateConfig(UPDATE_FEED, [base64_encode($release->publicKey)])));
+    $file->write(new Config($config->installationId, $config->environment, $config->schemaEditing, $config->secret, $config->database, new UpdateConfig(UPDATE_FEED, [base64_encode($release->publicKey)], mode: $mode)));
     $http = new FakeHttp([
         UPDATE_FEED => $release->feed(),
         'https://updates.example.com/croon/croon-9.0.0.json' => $release->envelope,
@@ -115,6 +116,21 @@ it('shows the installed version and checks the feed only when asked', function (
     // Shown again for a day without asking the feed.
     expect(json(updateRequest($paths, $http, 'POST', '/api/admin/updates.status', $sessions['admin']), 'check.available.version'))->toBe('9.0.0')
         ->and(count($http->requests))->toBe(2);
+});
+
+it('announces newer releases but installs none where the deployment updates the code', function (): void {
+    [$paths, $http, , $sessions] = updateFixture(UpdateMode::Deployment);
+
+    $check = updateRequest($paths, $http, 'POST', '/api/admin/updates.check', $sessions['admin']);
+    $status = updateRequest($paths, $http, 'POST', '/api/admin/updates.status', $sessions['admin']);
+    $start = updateRequest($paths, $http, 'POST', '/api/admin/updates.start', $sessions['admin'], ['version' => '9.0.0']);
+    $upload = updateRequest($paths, $http, 'POST', '/api/admin/updates.upload', $sessions['admin'], ['upload' => str_repeat('a', 32), 'manifest' => 'x']);
+
+    expect(json($check, 'check.available.version'))->toBe('9.0.0')
+        ->and(json($status, 'mode'))->toBe('deployment')
+        ->and($start->getStatusCode())->toBe(409)
+        ->and(json($start, 'reason'))->toBe('updates_by_deployment')
+        ->and(json($upload, 'reason'))->toBe('updates_by_deployment');
 });
 
 it('reports a feed that cannot be reached or a release that does not verify', function (): void {

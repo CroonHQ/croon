@@ -43,7 +43,7 @@ final readonly class UploadUpdate extends UpdateOperation
     public function describe(): Description
     {
         return new Description(
-            'Starts installing a release whose archive was uploaded in chunks, for servers that cannot reach the release feed. Both archive and signed manifest are verified; `updates.run` and `updates.confirm` follow as for `updates.start`, as do `pro_needs_update` and `pro_unsupported`; the upload stays to be sent again with `acceptPro`.',
+            'Starts installing a release whose archive was uploaded in chunks, for servers that cannot reach the release feed. Refused with `updates_by_deployment`. Both archive and signed manifest are verified; `updates.run` and `updates.confirm` follow as for `updates.start`, as do `pro_needs_update` and `pro_unsupported`; the upload stays to be sent again with `acceptPro`.',
             Shape::object([
                 'upload' => Shape::string('ID of the completed chunked upload of the release archive.'),
                 'manifest' => Shape::string('Text of the signed release manifest file.'),
@@ -82,6 +82,7 @@ final readonly class UploadUpdate extends UpdateOperation
     public function execute(object $input, OperationContext $context): array
     {
         assert($input instanceof UploadUpdateInput);
+        $this->installer->requireUpdatable();
         $upload = $this->uploads->find($input->upload, $context->actor->id);
 
         if ($upload === null || ! $upload->isComplete()) {

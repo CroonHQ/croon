@@ -41,6 +41,7 @@ use Croon\Install\InstallPackages;
 use Croon\Install\InstallPasswordThrottle;
 use Croon\Install\PackageRestore;
 use Croon\Install\PendingInstallation;
+use Croon\Install\ProjectFiles;
 use Croon\Install\Requirements;
 use LogicException;
 
@@ -70,7 +71,8 @@ final readonly class ControllerResolver
                 new ExposureProbe($paths),
                 new InstallPackages($paths->storage('packages'), $paths->root),
                 new PendingInstallation($paths),
-                ExampleInstaller::possible($paths),
+                ExampleInstaller::unavailable($paths),
+                new ProjectFiles($paths),
             ),
             InstallController::class => new InstallController(new Installer($this->container), new PackageRestore($this->container), new InstallPasswordThrottle($paths)),
             InstallPackagesController::class => new InstallPackagesController(

@@ -2,6 +2,7 @@
 import { onMounted, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useInstallerContext } from '../context'
+import ProjectNotice from '../ProjectNotice.vue'
 
 const installer = useInstallerContext()
 const { t } = useI18n()
@@ -14,6 +15,7 @@ onMounted(() => heading.value?.focus())
   <section class="done">
     <h2 ref="heading" class="done__title" tabindex="-1">{{ t('install.done.title') }}</h2>
     <p class="done__text">{{ t('install.done.text') }}</p>
+    <ProjectNotice />
     <a class="done__link" :href="installer.adminUrl.value">{{ t('install.done.link') }}</a>
   </section>
 </template>

@@ -6,6 +6,7 @@ import FormField from '../../shared/components/FormField.vue'
 import ChoiceList from '../ChoiceList.vue'
 import { useFieldError, useInstallerContext } from '../context'
 import InstallStep from '../InstallStep.vue'
+import ProjectNotice from '../ProjectNotice.vue'
 
 const installer = useInstallerContext()
 const form = installer.form
@@ -38,6 +39,8 @@ const schemaEditingOptions = computed(() =>
     <p v-if="installer.errors.value.form" class="account__alert" role="alert">
       {{ t('install.errors.unexpected') }}
     </p>
+
+    <ProjectNotice />
 
     <ChoiceList
       v-model="form.environment"
@@ -108,7 +111,7 @@ const schemaEditingOptions = computed(() =>
     </FormField>
 
     <template #actions>
-      <AppButton variant="secondary" @click="installer.goTo('package')">
+      <AppButton variant="secondary" @click="installer.move(-1)">
         {{ t('install.back') }}
       </AppButton>
       <AppButton type="submit" :busy="installer.submitting.value">

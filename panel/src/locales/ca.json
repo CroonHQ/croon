@@ -1773,29 +1773,10 @@
       "languages": "Idiomes",
       "arrangement": "Menú i ordre dels models",
       "to": "passa a ser",
-      "safe": "Segur",
-      "touchesData": "Afecta les dades",
       "safeHelp": "Aplicar-lo no canvia cap contingut desat. Si fa una regla més estricta, els registres que no la compleixin s’arreglen quan es tornin a desar.",
-      "touchesDataHelp": "Aplicar-lo pot canviar o eliminar contingut desat als registres.",
       "summaryTotal": "canvi | canvis",
       "summarySafe": "segur | segurs",
-      "summaryData": "toca dades | toquen dades",
-      "plan": {
-        "sentence": "{plan}.",
-        "languagesAdded": "afegeix 1 idioma | afegeix {n} idiomes",
-        "languagesRemoved": "elimina 1 idioma | elimina {n} idiomes",
-        "modelsAdded": "afegeix 1 model | afegeix {n} models",
-        "modelsRemoved": "elimina 1 model | elimina {n} models",
-        "fieldsAdded": "afegeix 1 camp | afegeix {n} camps",
-        "fieldsRemoved": "elimina 1 camp | elimina {n} camps",
-        "modelsChanged": "canvia 1 model | canvia {n} models",
-        "fieldsChanged": "canvia 1 camp | canvia {n} camps",
-        "othersChanged": "fa 1 canvi més | fa {n} canvis més",
-        "migrations": "executa 1 migració | executa {n} migracions",
-        "migrationsOnRecords": "executa 1 migració sobre {records} | executa {n} migracions sobre {records}",
-        "records": "1 registre | {n} registres",
-        "seeders": "crea 1 registre de dades inicials | crea {n} registres de dades inicials"
-      },
+      "summaryData": "canvia contingut | canvien contingut",
       "localeAdded": "Afegeix l’idioma {name} ({code}). Els webs el poden llegir de seguida.",
       "localeAddedHidden": "Afegeix l’idioma {name} ({code}). Comença ocult: els editors hi poden traduir, i els webs no el poden llegir fins que es faci públic.",
       "localeRemoved": "Elimina l’idioma {name} ({code}) i les seves traduccions.",
@@ -1816,21 +1797,21 @@
       "modelRelabelled": "Li canvia el nom de {from} a {to}.",
       "publicReadOn": "Permet que els webs en llegeixin els registres sense token.",
       "publicReadOff": "Els webs necessitaran un token per llegir-ne els registres.",
-      "fieldAdded": "Afegeix el camp {label} ({apiKey}): {type}.",
-      "fieldAddedRequired": "Afegeix el camp obligatori {label} ({apiKey}): {type}. Els registres existents no el tenen.",
-      "fieldRemoved": "Elimina el camp {label} ({apiKey}), {type}, i els seus valors.",
-      "fieldRenamed": "Canvia el nom d’API de {label}:",
-      "fieldRelabelled": "Canvia el nom del camp {from} ({apiKey}) a {to}.",
+      "fieldAdded": "Camp nou: {type}.",
+      "fieldAddedRequired": "Camp obligatori nou: {type}. Els registres que ja hi ha encara no el tenen.",
+      "fieldRemoved": "Elimina aquest camp ({type}) i els seus valors.",
+      "fieldRenamed": "Canvia el nom d'API:",
+      "fieldRelabelled": "Canvia el nom de {from} a {to}.",
       "kindChanged": "Canvia el seu tipus de {from} a {to}.",
-      "typeChanged": "Canvia el tipus de {label} ({apiKey}) de {from} a {to}.",
+      "typeChanged": "Canvia el tipus:",
       "settingsFollowType": "També en canvia {names}, per adaptar-se al tipus nou.",
-      "translationOn": "Tradueix {label} ({apiKey}) a cada idioma.",
-      "translationOff": "Deixa de traduir {label} ({apiKey}).",
-      "requiredOn": "Fa {label} ({apiKey}) obligatori.",
-      "requiredOff": "Fa {label} ({apiKey}) opcional.",
+      "translationOn": "El tradueix a tots els idiomes.",
+      "translationOff": "Deixa de traduir-lo.",
+      "requiredOn": "El fa obligatori.",
+      "requiredOff": "El fa opcional.",
       "fieldOrder": "Canvia l’ordre dels seus camps.",
       "modelProperties": "Canvia {names}.",
-      "fieldProperties": "Canvia {names} de {label} ({apiKey}).",
+      "fieldProperties": "Canvia {names}.",
       "properties": {
         "field": {
           "default": "el valor per defecte",
@@ -1858,9 +1839,6 @@
       "navigationChanged": "Canvia el menú editorial.",
       "modelOrderChanged": "Canvia l’ordre dels models o dels blocs.",
       "needsMigration": "Cal una migració",
-      "needsMigrationHelp": "Canvia el significat dels valors desats i cap migració pendent no el cobreix. Fes el canvi en una instal·lació de desenvolupament: hi escriu la migració, que viatja amb els fitxers de l’esquema. Fins aleshores no es pot aplicar cap canvi.",
-      "covered": "Migració",
-      "coveredHelp": "Una migració pendent el cobreix: s’executa abans d’aplicar els canvis i decideix què passa amb els valors desats.",
       "migrations": "Migracions",
       "migrationsIntro": "S’executen en aquest ordre abans d’aplicar els canvis, cadascuna un sol cop, i reescriuen o eliminen contingut desat.",
       "migrationStates": {
@@ -1908,6 +1886,34 @@
         "singleton_exists": "Aquest registre únic ja existeix aquí, així que se saltarà.",
         "asset_invalid": "El fitxer d'un recurs que fa servir es rebutjaria com a pujada ({file}: {errors}).",
         "locales_unknown": "Cap dels seus idiomes no és en aquest projecte ({locales})."
+      },
+      "actions": {
+        "added": "Afegeix",
+        "removed": "Elimina",
+        "changed": "Canvia",
+        "reordered": "Reordena"
+      },
+      "tags": {
+        "safe": "Segur",
+        "data": "Canvia contingut",
+        "covered": "Migra contingut",
+        "migration": "Bloqueja l'aplicació"
+      },
+      "notices": {
+        "blockedDevelopment": {
+          "title": "Aquest canvi s'ha fet editant a mà un fitxer de l'esquema, i Croon no sap convertir el contingut que ja hi ha desat. Fins que no ho arreglis no es pot aplicar cap canvi.",
+          "undo": "Desfés aquesta edició al fitxer.",
+          "remake": "Fes el mateix canvi des del model: Croon convertirà el contingut i escriurà la migració.",
+          "finish": "Fes commit dels fitxers: la migració hi va inclosa cap a les altres instal·lacions."
+        },
+        "blockedDeployed": {
+          "title": "Aquest canvi ha arribat sense la migració que converteix el contingut que ja hi ha desat. Fins que no s'arregli aquí no es pot aplicar cap canvi.",
+          "undo": "Al teu projecte local, desfés l'edició feta a mà al fitxer de l'esquema.",
+          "remake": "Allà, fes el mateix canvi des del model: Croon convertirà el contingut i escriurà la migració.",
+          "finish": "Fes commit i desplega: el canvi arribarà aquí amb la seva migració, a punt per aplicar."
+        },
+        "covered": "En aplicar-lo, la migració que l'acompanya convertirà el contingut que ja té aquest camp. Abans de confirmar veuràs què passa amb cada registre.",
+        "touchesData": "En aplicar-lo es canvia o s'elimina contingut que ja hi ha desat. Abans de confirmar veuràs quants registres queden afectats."
       }
     },
     "samples": {
@@ -2029,24 +2035,17 @@
       "productionTitle": "Vols aplicar els canvis a producció?",
       "productionText": "Els editors i els webs faran servir la nova estructura immediatament.",
       "blocked": {
-        "needsMigration": "Alguns canvis necessiten una migració que cap de les pendents no cobreix. Fes-los en una instal·lació de desenvolupament, que escriu la migració.",
         "migrationMismatch": "Una migració no encaixa amb aquesta instal·lació: mira’n el motiu a Migracions.",
         "seederInvalid": "No es pot crear aquí un registre de dades inicials: mira per què a Dades inicials."
       },
       "historyTitle": "Historial",
       "historyEmpty": "Encara no s’hi ha aplicat cap canvi",
-      "historyLine": "{name} ha aplicat 1 canvi a {environment} | {name} ha aplicat {count} canvis a {environment}",
       "historyBackup": "Còpia {file}",
       "historyNoBackup": "Sense còpia",
       "historyInvalid": "1 registre ha quedat invàlid | {n} registres han quedat invàlids",
       "loadMore": "Carrega’n més",
       "duplicates": "{field} de {model} passa a ser únic, i alguns registres comparteixen valor",
       "duplicatesHint": "Cadascun necessitarà un valor diferent el pròxim cop que es desi.",
-      "historyLineFiles": "{name} ha aplicat els fitxers tal com són a {environment}",
-      "historyOrigin": {
-        "package": "{name} ha instal·lat aquest projecte des d’un paquet a {environment}",
-        "example": "{name} ha començat aquest projecte amb l’exemple a {environment}"
-      },
       "stages": {
         "backup": {
           "label": "Còpia de seguretat",
@@ -2096,11 +2095,38 @@
       "exampleLost": "Valor que es perd",
       "emptyValue": "(buit)",
       "migrationConflicts": "Alguns registres compartirien un valor en un camp únic un cop migrats. Primer fes-los diferents.",
-      "historyMigrations": "1 migració executada: {names} | {n} migracions executades: {names}",
       "historySkipped": "1 migració registrada sense executar-la | {n} migracions registrades sense executar-les",
       "seedersTitle": "Dades inicials",
       "seedersText": "No es crea cap registre. | Es crea 1 registre si encara no existeix. | Es creen {n} registres si encara no existeixen.",
-      "historySeeders": "Dades inicials: {created} creats, {skipped} saltats"
+      "done": {
+        "sentence": "{plan}.",
+        "languagesAdded": "ha afegit 1 idioma | ha afegit {n} idiomes",
+        "languagesRemoved": "ha eliminat 1 idioma | ha eliminat {n} idiomes",
+        "modelsAdded": "ha afegit 1 model | ha afegit {n} models",
+        "modelsRemoved": "ha eliminat 1 model | ha eliminat {n} models",
+        "fieldsAdded": "ha afegit 1 camp | ha afegit {n} camps",
+        "fieldsRemoved": "ha eliminat 1 camp | ha eliminat {n} camps",
+        "modelsChanged": "ha canviat 1 model | ha canviat {n} models",
+        "fieldsChanged": "ha canviat 1 camp | ha canviat {n} camps",
+        "othersChanged": "ha fet 1 canvi més | ha fet {n} canvis més",
+        "migrations": "ha executat 1 migració | ha executat {n} migracions",
+        "seeders": "ha creat 1 registre de dades inicials | ha creat {n} registres de dades inicials"
+      },
+      "history": {
+        "package": "Ha instal·lat aquest projecte des d'un paquet.",
+        "example": "Ha començat aquest projecte amb l'exemple.",
+        "files": "Ha aplicat els fitxers tal com eren.",
+        "rewritten": "Ha registrat els fitxers tal com eren: només havia canviat com estaven escrits.",
+        "seedersCreated": "1 registre de dades inicials creat | {n} registres de dades inicials creats",
+        "seedersSkipped": "1 ja existia i no s'ha tocat | {n} ja existien i no s'han tocat"
+      },
+      "outcomes": {
+        "kept": "1 mantingut | {n} mantinguts",
+        "changed": "1 reescrit | {n} reescrits",
+        "cleared": "1 buidat | {n} buidats",
+        "deleted": "1 eliminat | {n} eliminats",
+        "none": "cap registre"
+      }
     },
     "integrations": {
       "title": "Integracions",
@@ -2978,6 +3004,12 @@
       "uploadManifest": "Manifest signat (.json)",
       "uploadSubmit": "Puja i verifica",
       "uploading": "S’està pujant: {received} de {size}",
+      "locked": {
+        "deployment": {
+          "title": "Aquesta instal·lació s'actualitza desplegant.",
+          "text": "Si actualitzessis Croon aquí, el pròxim desplegament tornaria a posar la versió que tens al repositori. Actualitza Croon al teu projecte local, fes commit i desplega."
+        }
+      },
       "reasons": {
         "unreachable": "No s’ha pogut accedir al canal de versions. Potser el servidor bloqueja les connexions sortints: puja la versió.",
         "feed_unavailable": "El canal de versions no ha respost. Torna-ho a provar més tard.",
@@ -2993,6 +3025,7 @@
         "write_failed": "El servidor no ha pogut escriure l’actualització. Potser el disc és ple.",
         "not_writable": "El servidor web no pot escriure alguns fitxers de Croon. Dona-li permís d’escriptura a la carpeta d’instal·lació i torna-ho a provar.",
         "development_checkout": "Aquesta instal·lació és una còpia de desenvolupament (un checkout de Git o carpetes enllaçades). Actualitza-la amb Git.",
+        "updates_by_deployment": "El codi d’aquesta instal·lació el desplega el desplegament del projecte (config.php: updates.mode val deployment), així que el panell no instal·la actualitzacions. Posa els fitxers de la nova versió al repositori i desplega.",
         "swap_failed": "No s’ha pogut substituir el codi i s’ha desfet: el lloc executa la versió anterior. Torna-ho a provar.",
         "rollback_failed": "No s’ha pogut substituir el codi i no s’ha pogut desfer del tot. Restaura per FTP els fitxers guardats a storage/update/rollback (consulta la guia d’instal·lació).",
         "old_code_running": "El servidor encara executa la versió anterior. Torna-ho a provar d’aquí a un moment.",
@@ -3665,7 +3698,11 @@
       "example": {
         "label": "Comença amb un projecte d’exemple",
         "help": "El web d’un petit estudi, fet de contingut de mostra, en anglès i una altra llengua, amb imatges de mostra dibuixades. El pots eliminar sencer més endavant des d’Esquema › Contingut de mostra.",
-        "refusal": "Aquí no es pot afegir: la carpeta media no és escrivible, a PHP li falta l’extensió zlib, o la carpeta schema ja té els fitxers d’un projecte."
+        "refusals": {
+          "zlib_missing": "Aquí no es pot afegir: a PHP li falta l’extensió zlib, que dibuixa les imatges.",
+          "media_not_writable": "Aquí no es pot afegir: la carpeta media no és escrivible.",
+          "schema_has_project": "Aquí no es pot afegir: la carpeta schema ja té els fitxers d’un projecte."
+        }
       },
       "made": "De {environment}, fet el {date} amb Croon {version}.",
       "holds": "Registres: {records}. Fitxers: {assets}.",
@@ -3689,6 +3726,14 @@
         "requirements": "Necessita PHP {php} o posterior, amb: {extensions}.",
         "package_locked": "Fet amb una altra contrasenya.",
         "package_unprotected": "Fet sense contrasenya amb un Croon anterior. Torna’l a exportar per instal·lar-lo."
+      }
+    },
+    "project": {
+      "notice": "Aquesta carpeta ja té l’estructura d’un projecte (models: {models}, registres de dades inicials: {records}, comptats a partir dels fitxers de schema/). En instal·lar no s’aplica res: un cop hagis iniciat la sessió, aplica-la a Esquema › Canvis.",
+      "conflict": {
+        "title": "Hi ha alhora els fitxers del projecte i un paquet.",
+        "text": "schema/ ja té l’estructura d’un projecte (models: {models}, registres de dades inicials: {records}) i hi ha un paquet a storage/packages/. El paquet porta la seva pròpia estructura, de manera que instal·lar amb tots dos faria que xoquessin.",
+        "action": "Elimina’n un (el ZIP del paquet o els fitxers de schema/) i torna-ho a comprovar. La instal·lació no pot continuar fins llavors."
       }
     },
     "account": {

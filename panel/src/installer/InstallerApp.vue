@@ -10,13 +10,13 @@ import DoneStep from './steps/DoneStep.vue'
 import PackageStep from './steps/PackageStep.vue'
 import RequirementsStep from './steps/RequirementsStep.vue'
 import RestoreStep from './steps/RestoreStep.vue'
-import { INSTALL_STEPS, installerKey, useInstaller } from './useInstaller'
+import { installerKey, useInstaller } from './useInstaller'
 
 const installer = useInstaller()
 provide(installerKey, installer)
 
 const { t } = useI18n()
-const { loadState, step } = installer
+const { loadState, step, steps } = installer
 const adminUrl = `${config.baseUrl}/admin/`
 
 const progress = computed(() => {
@@ -25,8 +25,8 @@ const progress = computed(() => {
   if (current === 'done' || current === 'restore') return ''
 
   return t('install.progress', {
-    current: INSTALL_STEPS.indexOf(current) + 1,
-    total: INSTALL_STEPS.length,
+    current: steps.value.indexOf(current) + 1,
+    total: steps.value.length,
     name: t(`install.steps.${current}`),
   })
 })

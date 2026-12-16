@@ -93,7 +93,7 @@ test('applies a change with the migration that came with it', async ({ page }) =
   await migrations.getByText('Details', { exact: true }).click()
   await expect(description).toBeVisible()
   const section = page.getByRole('region', { name: /Migrated notes/ })
-  await expect(section.getByText('Migration', { exact: true })).toBeVisible()
+  await expect(section.getByText('Migrates content', { exact: true })).toBeVisible()
 
   await page.getByRole('button', { name: 'Apply changes' }).click()
   const dialog = page.getByRole('dialog', { name: 'Apply changes' })
@@ -110,9 +110,7 @@ test('applies a change with the migration that came with it', async ({ page }) =
 
   await expect(page.getByText('Changes applied')).toBeVisible()
   await expect(
-    page
-      .getByRole('region', { name: 'History' })
-      .getByText(/1 migration run: Turns translation on/),
+    page.getByRole('region', { name: 'History' }).getByText(/Turns translation on/),
   ).toBeVisible()
 
   const stored = (await (
@@ -164,4 +162,62 @@ test('deletes a model with its records after typing its API name, and writes its
     file.includes('delete-the-model-old-notes-oldnote-and-its-records'),
   )
   expect(written).toHaveLength(1)
+})
+
+// A type changed by hand in the file, with no migration: nothing can be applied until it is made again from the model.
+test('blocks applying a type changed by hand, and says how to make it again', async ({ page }) => {
+  await signIn(page)
+  const model = (await (
+    await page.request.post('/api/admin/models.create', {
+      data: { apiKey: 'handNote', kind: 'collection', label: 'Hand notes' },
+    })
+  ).json()) as { model: { id: string } }
+  await page.request.post('/api/admin/fields.create', {
+    data: { modelId: model.model.id, apiKey: 'subtitle', type: 'text', label: 'Subtitle' },
+  })
+  await page.request.post('/api/admin/records.create', {
+    data: { modelId: model.model.id, values: { subtitle: 'Kept' } },
+  })
+
+  const file = join(schemaFolder, 'models', 'handNote.json')
+  const written = readFileSync(file, 'utf8')
+  const parsed = JSON.parse(written) as {
+    fields: { apiKey: string; type: string; settings: object; presentation: object }[]
+  }
+  writeFileSync(
+    file,
+    `${JSON.stringify(
+      {
+        ...parsed,
+        fields: parsed.fields.map((one) =>
+          one.apiKey === 'subtitle'
+            ? {
+                ...one,
+                type: 'longText',
+                settings: { format: 'plain' },
+                presentation: { ...one.presentation, editor: 'textarea' },
+              }
+            : one,
+        ),
+      },
+      null,
+      4,
+    )}\n`,
+  )
+
+  try {
+    await page.goto('/admin/changes')
+    const section = page.getByRole('region', { name: /Hand notes/ })
+    await expect(section.getByText('Blocks applying', { exact: true })).toBeVisible()
+    // This installation runs in production: the change is made again where the project is developed.
+    await expect(section.getByText(/^In your local project, undo the edit/)).toBeVisible()
+    await expect(section.getByText(/^Commit and deploy/)).toBeVisible()
+    const apply = page.getByRole('button', { name: 'Apply changes' })
+    await expect(apply).toBeDisabled()
+    await expect(apply).toHaveAccessibleDescription(
+      /arrived without the migration that converts the content/,
+    )
+  } finally {
+    writeFileSync(file, written)
+  }
 })

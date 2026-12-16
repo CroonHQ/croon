@@ -171,6 +171,27 @@ test.describe.serial('updates', () => {
     useTestRelease(feedFolder)
   })
 
+  test('announces a release but leaves installing it to the deployment', async ({ page }) => {
+    // config.php says the project's deployment copies the code.
+    const configFile = join(installationRoot, 'config.php')
+    const written = readFileSync(configFile, 'utf8')
+    expect(written).toContain("'mode' => 'builtin'")
+    writeFileSync(configFile, written.replace("'mode' => 'builtin'", "'mode' => 'deployment'"))
+
+    try {
+      await signIn(page)
+      await page.goto('/admin/updates')
+      await page.getByRole('button', { name: 'Check for updates' }).click()
+
+      const available = page.getByRole('region', { name: `Croon ${release} is available` })
+      await expect(available.getByText('This installation is updated by deploying.')).toBeVisible()
+      await expect(available.getByRole('button', { name: `Update to ${release}` })).toHaveCount(0)
+      await expect(page.getByText('Install a release you upload')).toHaveCount(0)
+    } finally {
+      writeFileSync(configFile, written)
+    }
+  })
+
   test('updates to a major the installed Croon Pro is not made for, once accepted', async ({
     page,
   }) => {

@@ -83,6 +83,8 @@ export interface UpdateStatus {
   trusted: boolean
   /** Whether this server can make outbound requests. */
   outbound: boolean
+  /** How the code is updated (config.php `updates.mode`): by the panel, or by the project's deployment. */
+  mode: 'builtin' | 'deployment'
   requirements: UpdateRequirement[]
   check: UpdateCheck | null
   job: UpdateJob | null
@@ -94,6 +96,14 @@ export interface UpdateStatus {
   pro: ProStatus | null
   /** The Pro release the last check found to install, or null. */
   proUpdate: string | null
+}
+
+/**
+ * Why the panel cannot install updates on this installation, or null when
+ * it can: the project's deployment copies the code.
+ */
+export function updatesLock(status: Pick<UpdateStatus, 'mode'>): 'deployment' | null {
+  return status.mode === 'deployment' ? 'deployment' : null
 }
 
 /** What `updates.check` answers. */

@@ -1,5 +1,22 @@
 <script setup lang="ts">
-import { ArrowRight, CircleCheck, History, Info, TriangleAlert } from '@lucide/vue'
+import {
+  Archive,
+  ArrowLeftRight,
+  ArrowRight,
+  ArrowUpDown,
+  CircleCheck,
+  History,
+  Info,
+  KeyRound,
+  Minus,
+  OctagonAlert,
+  Pencil,
+  Plus,
+  Sprout,
+  TriangleAlert,
+  UserRound,
+  type LucideIcon,
+} from '@lucide/vue'
 import { computed, onMounted, ref, shallowRef } from 'vue'
 import { I18nT, useI18n } from 'vue-i18n'
 import { operation } from '../../shared/api'
@@ -17,22 +34,22 @@ import PageHeader from '../components/PageHeader.vue'
 import { useDateFormat } from '../preferences/usePreferences'
 import { isActive } from '../schema/conversion'
 import {
-  appliedCount,
   applyBlock,
   changeCounts,
-  historyLineKey,
+  historyKind,
   historyMigrations,
+  describeHistoryPlan,
+  historyPlan,
   historySeeders,
   historyTellsBackup,
   type ApplyJob,
+  type MigrationOutcome,
   type SchemaApplication,
   type SchemaHistory,
 } from '../schema/schemaApply'
 import {
-  applyPlan,
   changeRows,
   changesState,
-  describeApplyPlan,
   describeMigrationProblem,
   describeMigrationStep,
   describeRow,
@@ -41,10 +58,15 @@ import {
   groupChanges,
   migrationRecords,
   migrationTitle,
+  rowAction,
+  rowField,
+  rowNotice,
   rowTag,
   schemaFileErrors,
+  type ChangeOrigin,
   type SchemaChangeGroup,
   type SchemaChanges,
+  type SchemaRowAction,
 } from '../schema/schemaChanges'
 import { useSchema } from '../schema/useSchema'
 import { actorName } from '../users/users'
@@ -105,11 +127,13 @@ const translate = (key: string, params?: Record<string, unknown>, plural?: numbe
   plural === undefined ? t(key, params ?? {}) : t(key, params ?? {}, plural)
 const list = (items: string[]) =>
   new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(items)
-/** What applying will do, in one sentence beside the Apply button. */
-const plan = computed(() =>
-  result.value && state.value === 'changes'
-    ? describeApplyPlan(applyPlan(result.value), translate, list)
-    : '',
+
+/**
+ * Where a change that needs a migration can be fixed: here, in a
+ * development installation, or where the files were written.
+ */
+const origin = computed<ChangeOrigin>(() =>
+  environment.value === 'development' ? 'development' : 'deployed',
 )
 
 function groupTitle(group: SchemaChangeGroup): string {
@@ -118,23 +142,116 @@ function groupTitle(group: SchemaChangeGroup): string {
   return t(`panel.schemaChanges.${group.kind}`)
 }
 
-/** The history line of an entry: what applied it, by whom, and where. */
-function historyLine(entry: SchemaApplication): string {
-  const params = {
-    name: actorName(entry.actor, t),
-    environment: t(`panel.environments.${entry.environment}`),
-    count: n(appliedCount(entry)),
-  }
-
-  return t(`panel.schemaApply.${historyLineKey(entry)}`, params, appliedCount(entry))
+const ACTION_ICONS: Record<SchemaRowAction, LucideIcon> = {
+  added: Plus,
+  removed: Minus,
+  changed: Pencil,
+  reordered: ArrowUpDown,
 }
 
-const TAG_KEYS = {
-  migration: ['needsMigration', 'needsMigrationHelp'],
-  covered: ['covered', 'coveredHelp'],
-  data: ['touchesData', 'touchesDataHelp'],
-  safe: ['safe', 'safeHelp'],
-} as const
+/**
+ * The rows of each group as the list shows them: what each does (its
+ * icon), the field it is about, its sentences, its tag, and, unless it is
+ * safe, what applying it will do and what to do about it.
+ */
+const groupRows = computed(() =>
+  groups.value.map((group, groupIndex) => ({
+    group,
+    rows: changeRows(group.changes).map((row, rowIndex) => {
+      const notice = rowNotice(row, origin.value)
+
+      return {
+        key: row.key,
+        action: rowAction(row),
+        field: rowField(row),
+        lines: describeRow(row, translate, list),
+        tag: rowTag(row),
+        notice,
+        // A row that blocks applying says why and what to do; Apply points to it.
+        noticeId: notice?.startsWith('blocked')
+          ? `schema-changes-blocked-${groupIndex}-${rowIndex}`
+          : undefined,
+      }
+    }),
+  })),
+)
+
+/** The notices of the rows that block applying, which explain the disabled button. */
+const blockingNotices = computed(() =>
+  groupRows.value.flatMap(({ rows }) =>
+    rows.flatMap((row) => (row.noticeId ? [row.noticeId] : [])),
+  ),
+)
+
+/**
+ * Why the changes cannot be applied, in a line above the list; a change
+ * that needs a migration says so, with what to do, in its own row.
+ */
+const blockedText = computed(() =>
+  blockedHint.value === null || blockedHint.value === 'needsMigration'
+    ? ''
+    : t(`panel.schemaApply.blocked.${blockedHint.value}`),
+)
+
+/** What a migration did to the records, as "3 kept · 1 rewritten"; null when not kept. */
+function outcomeText(outcome: Required<MigrationOutcome> | null): string | null {
+  if (outcome === null) return null
+
+  const parts = (['kept', 'changed', 'cleared', 'deleted'] as const)
+    .filter((key) => outcome[key] > 0)
+    .map((key) => t(`panel.schemaApply.outcomes.${key}`, { n: n(outcome[key]) }, outcome[key]))
+
+  return parts.length > 0 ? parts.join(' · ') : t('panel.schemaApply.outcomes.none')
+}
+
+/**
+ * The history as the list shows it: who applied each entry and where, what
+ * it did in one sentence, then a line for each migration it ran with what
+ * it did to the records, the records of initial data it created, and the
+ * backup made before it.
+ */
+const historyEntries = computed(() =>
+  history.value.map((entry: SchemaApplication) => {
+    const kind = historyKind(entry)
+    const migrationsRun = historyMigrations(entry, translate)
+    const seeded = historySeeders(entry)
+
+    return {
+      entry,
+      actorIcon: entry.actor.type === 'token' ? KeyRound : UserRound,
+      title:
+        kind === 'plan'
+          ? describeHistoryPlan(historyPlan(entry), translate, list)
+          : t(`panel.schemaApply.history.${kind}`),
+      migrations: migrationsRun.run.map((migration) => ({
+        ...migration,
+        outcome: outcomeText(migration.outcome),
+      })),
+      skipped: migrationsRun.skipped,
+      seeders:
+        seeded.created + seeded.skipped === 0
+          ? null
+          : [
+              seeded.created > 0
+                ? t(
+                    'panel.schemaApply.history.seedersCreated',
+                    { n: n(seeded.created) },
+                    seeded.created,
+                  )
+                : '',
+              seeded.skipped > 0
+                ? t(
+                    'panel.schemaApply.history.seedersSkipped',
+                    { n: n(seeded.skipped) },
+                    seeded.skipped,
+                  )
+                : '',
+            ]
+              .filter(Boolean)
+              .join(' · '),
+    }
+  }),
+)
 
 async function load(): Promise<void> {
   try {
@@ -192,20 +309,16 @@ onMounted(reload)
     <PageHeader :title="t('panel.schemaChanges.title')" docs="schemaChanges">
       <template #meta>
         {{ t('panel.schemaChanges.intro') }}
-        <strong v-if="plan" id="schema-changes-plan" class="schema-changes__plan">{{
-          plan
-        }}</strong>
       </template>
       <template v-if="loadState === 'ready'" #actions>
         <AppButton
           :disabled="blocked !== null && activeJob === null"
           :aria-describedby="
-            [
-              plan ? 'schema-changes-plan' : '',
-              blockedHint && activeJob === null ? 'schema-changes-apply-hint' : '',
-            ]
-              .filter(Boolean)
-              .join(' ') || undefined
+            activeJob !== null
+              ? undefined
+              : blockedText
+                ? 'schema-changes-apply-hint'
+                : blockingNotices.join(' ') || undefined
           "
           @click="applying = true"
         >
@@ -216,11 +329,11 @@ onMounted(reload)
 
     <div class="schema-changes__body">
       <p
-        v-if="loadState === 'ready' && blockedHint !== null && activeJob === null"
+        v-if="loadState === 'ready' && blockedText && activeJob === null"
         id="schema-changes-apply-hint"
         class="schema-changes__apply-hint"
       >
-        {{ t(`panel.schemaApply.blocked.${blockedHint}`) }}
+        {{ blockedText }}
       </p>
       <p v-if="loadState === 'failed'" class="schema-changes__error" role="alert">
         {{ t('panel.schemaChanges.loadFailed') }}
@@ -340,7 +453,7 @@ onMounted(reload)
           </ul>
         </section>
         <section
-          v-for="group in groups"
+          v-for="{ group, rows } in groupRows"
           :key="group.key"
           class="schema-changes__group"
           :aria-labelledby="`schema-changes-${group.key}`"
@@ -354,46 +467,98 @@ onMounted(reload)
           </h2>
           <ul class="schema-changes__list">
             <li
-              v-for="row in changeRows(group.changes)"
+              v-for="row in rows"
               :key="row.key"
               class="schema-changes__change"
+              :class="`schema-changes__change--${row.tag}`"
             >
-              <span class="schema-changes__lines">
+              <div class="schema-changes__change-head">
                 <span
-                  v-for="(line, lineIndex) in describeRow(row, translate, list)"
-                  :key="lineIndex"
-                  class="schema-changes__line"
+                  class="schema-changes__action"
+                  :class="`schema-changes__action--${row.action}`"
+                  :title="t(`panel.schemaChanges.actions.${row.action}`)"
                 >
-                  {{ line.text }}
-                  <span v-if="line.rename" class="schema-changes__rename">
-                    <code>{{ line.rename.from }}</code>
-                    <AppIcon :icon="ArrowRight" :size="12" />
-                    <span class="visually-hidden">{{ t('panel.schemaChanges.to') }}</span>
-                    <code>{{ line.rename.to }}</code>
+                  <AppIcon :icon="ACTION_ICONS[row.action]" :size="14" />
+                  <span class="visually-hidden">{{
+                    t(`panel.schemaChanges.actions.${row.action}`)
+                  }}</span>
+                </span>
+                <span class="schema-changes__lines">
+                  <span v-if="row.field" class="schema-changes__subject">
+                    <strong>{{ row.field.label || row.field.apiKey }}</strong>
+                    <code class="schema-changes__api-key">{{ row.field.apiKey }}</code>
+                  </span>
+                  <span
+                    v-for="(line, lineIndex) in row.lines"
+                    :key="lineIndex"
+                    class="schema-changes__line"
+                    :class="{ 'schema-changes__line--secondary': lineIndex > 0 }"
+                  >
+                    {{ line.text }}
+                    <span v-if="line.rename" class="schema-changes__rename">
+                      <code>{{ line.rename.from }}</code>
+                      <AppIcon :icon="ArrowRight" :size="12" />
+                      <span class="visually-hidden">{{ t('panel.schemaChanges.to') }}</span>
+                      <code>{{ line.rename.to }}</code>
+                    </span>
+                    <span v-if="line.transition" class="schema-changes__transition">
+                      <span class="schema-changes__type">{{ line.transition.from }}</span>
+                      <AppIcon :icon="ArrowRight" :size="12" />
+                      <span class="visually-hidden">{{ t('panel.schemaChanges.to') }}</span>
+                      <span class="schema-changes__type schema-changes__type--to">{{
+                        line.transition.to
+                      }}</span>
+                    </span>
                   </span>
                 </span>
-              </span>
-              <AppTooltip
-                class="schema-changes__badge"
-                :text="t(`panel.schemaChanges.${TAG_KEYS[rowTag(row)][1]}`)"
-                align="end"
+                <AppTooltip
+                  v-if="row.tag === 'safe'"
+                  class="schema-changes__badge"
+                  :text="t('panel.schemaChanges.safeHelp')"
+                  align="end"
+                >
+                  <template #default="{ id }">
+                    <span
+                      class="schema-changes__tag schema-changes__tag--safe"
+                      tabindex="0"
+                      :aria-describedby="id"
+                    >
+                      {{ t('panel.schemaChanges.tags.safe') }}
+                    </span>
+                  </template>
+                </AppTooltip>
+                <span
+                  v-else
+                  class="schema-changes__tag schema-changes__badge"
+                  :class="`schema-changes__tag--${row.tag}`"
+                >
+                  <AppIcon
+                    :icon="row.tag === 'migration' ? OctagonAlert : TriangleAlert"
+                    :size="12"
+                  />
+                  {{ t(`panel.schemaChanges.tags.${row.tag}`) }}
+                </span>
+              </div>
+              <div
+                v-if="row.noticeId"
+                :id="row.noticeId"
+                class="schema-changes__notice"
+                :class="`schema-changes__notice--${row.tag}`"
               >
-                <template #default="{ id }">
-                  <span
-                    class="schema-changes__tag"
-                    :class="`schema-changes__tag--${rowTag(row)}`"
-                    tabindex="0"
-                    :aria-describedby="id"
-                  >
-                    <AppIcon
-                      v-if="['migration', 'data'].includes(rowTag(row))"
-                      :icon="TriangleAlert"
-                      :size="12"
-                    />
-                    {{ t(`panel.schemaChanges.${TAG_KEYS[rowTag(row)][0]}`) }}
-                  </span>
-                </template>
-              </AppTooltip>
+                <strong>{{ t(`panel.schemaChanges.notices.${row.notice}.title`) }}</strong>
+                <ol class="schema-changes__notice-steps">
+                  <li v-for="step in ['undo', 'remake', 'finish']" :key="step">
+                    {{ t(`panel.schemaChanges.notices.${row.notice}.${step}`) }}
+                  </li>
+                </ol>
+              </div>
+              <p
+                v-else-if="row.notice"
+                class="schema-changes__notice"
+                :class="`schema-changes__notice--${row.tag}`"
+              >
+                {{ t(`panel.schemaChanges.notices.${row.notice}`) }}
+              </p>
             </li>
           </ul>
         </section>
@@ -465,77 +630,77 @@ onMounted(reload)
           :title="t('panel.schemaApply.historyEmpty')"
         />
         <ul v-else class="schema-changes__list">
-          <li v-for="entry in history" :key="entry.id" class="schema-changes__entry">
-            <span class="schema-changes__entry-main">
-              <strong>{{ dates.dateTime(entry.createdAt) }}</strong>
-              {{ historyLine(entry) }}
-            </span>
-            <span
-              v-if="historyMigrations(entry, translate).run.length > 0"
-              class="schema-changes__entry-meta"
-            >
-              {{
-                t(
-                  'panel.schemaApply.historyMigrations',
-                  {
-                    n: historyMigrations(entry, translate).run.length,
-                    names: historyMigrations(entry, translate).run.join('; '),
-                  },
-                  historyMigrations(entry, translate).run.length,
-                )
-              }}
-            </span>
-            <span
-              v-if="historyMigrations(entry, translate).skipped > 0"
-              class="schema-changes__entry-meta"
-            >
-              {{
-                t(
-                  'panel.schemaApply.historySkipped',
-                  { n: historyMigrations(entry, translate).skipped },
-                  historyMigrations(entry, translate).skipped,
-                )
-              }}
-            </span>
-            <span
-              v-if="historySeeders(entry).created + historySeeders(entry).skipped > 0"
-              class="schema-changes__entry-meta"
-            >
-              {{
-                t('panel.schemaApply.historySeeders', {
-                  created: n(historySeeders(entry).created),
-                  skipped: n(historySeeders(entry).skipped),
-                })
-              }}
-            </span>
-            <span
-              v-if="historyTellsBackup(entry) || entry.invalidRecords > 0"
-              class="schema-changes__entry-meta"
-            >
-              <I18nT v-if="entry.backup" keypath="panel.schemaApply.historyBackup">
-                <template #file>
-                  <RouterLink
-                    v-if="session.can('project.manage')"
-                    :to="{ name: 'backups', query: { backup: entry.backup } }"
-                    >{{ entry.backup }}</RouterLink
+          <li
+            v-for="{
+              entry,
+              actorIcon,
+              title,
+              migrations: ran,
+              skipped,
+              seeders: seeded,
+            } in historyEntries"
+            :key="entry.id"
+            class="schema-changes__entry"
+          >
+            <div class="schema-changes__entry-head">
+              <AppIcon :icon="actorIcon" :size="14" class="schema-changes__entry-actor-icon" />
+              <strong>{{ actorName(entry.actor, t) }}</strong>
+              <span class="schema-changes__environment">{{
+                t(`panel.environments.${entry.environment}`)
+              }}</span>
+              <time class="schema-changes__entry-date" :datetime="entry.createdAt">{{
+                dates.dateTime(entry.createdAt)
+              }}</time>
+            </div>
+            <p class="schema-changes__entry-title">{{ title }}</p>
+            <ul class="schema-changes__facts-list">
+              <li v-for="migration in ran" :key="migration.id" class="schema-changes__fact">
+                <AppIcon :icon="ArrowLeftRight" :size="13" />
+                <span>
+                  {{ migration.name }}
+                  <span v-if="migration.outcome" class="schema-changes__fact-detail">
+                    · {{ migration.outcome }}</span
                   >
-                  <template v-else>{{ entry.backup }}</template>
-                </template>
-              </I18nT>
-              <template v-else-if="historyTellsBackup(entry)">{{
-                t('panel.schemaApply.historyNoBackup')
-              }}</template>
-              <template v-if="entry.invalidRecords > 0">
-                ·
-                {{
+                </span>
+              </li>
+              <li v-if="skipped > 0" class="schema-changes__fact">
+                <AppIcon :icon="Info" :size="13" />
+                <span>{{ t('panel.schemaApply.historySkipped', { n: skipped }, skipped) }}</span>
+              </li>
+              <li v-if="seeded" class="schema-changes__fact">
+                <AppIcon :icon="Sprout" :size="13" />
+                <span>{{ seeded }}</span>
+              </li>
+              <li
+                v-if="entry.invalidRecords > 0"
+                class="schema-changes__fact schema-changes__fact--warning"
+              >
+                <AppIcon :icon="TriangleAlert" :size="13" />
+                <span>{{
                   t(
                     'panel.schemaApply.historyInvalid',
                     { n: entry.invalidRecords },
                     entry.invalidRecords,
                   )
-                }}
-              </template>
-            </span>
+                }}</span>
+              </li>
+              <li v-if="historyTellsBackup(entry)" class="schema-changes__fact">
+                <AppIcon :icon="Archive" :size="13" />
+                <span>
+                  <I18nT v-if="entry.backup" keypath="panel.schemaApply.historyBackup">
+                    <template #file>
+                      <RouterLink
+                        v-if="session.can('project.manage')"
+                        :to="{ name: 'backups', query: { backup: entry.backup } }"
+                        >{{ entry.backup }}</RouterLink
+                      >
+                      <template v-else>{{ entry.backup }}</template>
+                    </template>
+                  </I18nT>
+                  <template v-else>{{ t('panel.schemaApply.historyNoBackup') }}</template>
+                </span>
+              </li>
+            </ul>
           </li>
         </ul>
         <div v-if="historyNext">
@@ -615,21 +780,114 @@ onMounted(reload)
   }
 
   &__change {
-    display: flex;
-    gap: var(--space-s);
-    align-items: flex-start;
-    justify-content: space-between;
+    display: grid;
+    gap: var(--space-xs);
     padding: var(--space-s);
     font-size: var(--text-s);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-border);
     border-radius: 9px;
+
+    &--migration {
+      border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border));
+    }
+  }
+
+  &__change-head {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: flex-start;
+  }
+
+  &__action {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--color-muted);
+    background: var(--color-neutral-soft);
+    border-radius: 6px;
+
+    &--added {
+      color: var(--color-success);
+      background: var(--color-success-soft);
+    }
+
+    &--removed {
+      color: var(--color-danger);
+      background: var(--color-danger-soft);
+    }
   }
 
   &__lines {
     display: grid;
+    flex: 1;
     gap: var(--space-2xs);
     min-width: 0;
+    padding-top: 0.125rem;
+  }
+
+  &__subject {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    align-items: baseline;
+  }
+
+  &__line--secondary {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+
+  &__transition {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    align-items: center;
+    margin-left: var(--space-2xs);
+    color: var(--color-muted);
+    vertical-align: middle;
+  }
+
+  &__type {
+    padding: 0.0625rem var(--space-xs);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--color-text);
+    background: var(--color-neutral-soft);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+
+    &--to {
+      color: var(--color-accent-text);
+      background: var(--color-accent-soft);
+      border-color: transparent;
+    }
+  }
+
+  &__notice {
+    margin: 0;
+    padding: var(--space-xs) var(--space-s);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+    border-radius: 6px;
+
+    &--migration {
+      color: var(--color-danger);
+      background: var(--color-danger-soft);
+    }
+
+    &--covered,
+    &--data {
+      color: var(--color-text);
+      background: var(--color-warning-soft);
+    }
+  }
+
+  &__notice-steps {
+    margin: var(--space-2xs) 0 0;
+    padding-left: var(--space-m);
   }
 
   &__rename {
@@ -659,7 +917,7 @@ onMounted(reload)
 
   &__entry {
     display: grid;
-    gap: 0.125rem;
+    gap: var(--space-2xs);
     padding: var(--space-s);
     font-size: var(--text-s);
     background: var(--color-surface-raised);
@@ -667,15 +925,67 @@ onMounted(reload)
     border-radius: 9px;
   }
 
-  &__entry-meta {
+  &__entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    align-items: center;
+  }
+
+  &__entry-actor-icon {
     color: var(--color-muted);
   }
 
-  &__plan {
-    display: block;
-    margin-top: var(--space-2xs);
+  &__environment {
+    padding: 0 var(--space-xs);
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+    background: var(--color-neutral-soft);
+    border-radius: 999px;
+  }
+
+  &__entry-date {
+    margin-left: auto;
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+  }
+
+  &__entry-title {
+    margin: 0;
     font-weight: 600;
+  }
+
+  &__facts-list {
+    display: grid;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__fact {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: baseline;
+    color: var(--color-muted);
+
+    :deep(svg) {
+      flex: none;
+      transform: translateY(0.125rem);
+    }
+
+    &--warning {
+      color: var(--color-danger);
+    }
+  }
+
+  &__fact-detail {
     color: var(--color-text);
+  }
+
+  &__entry-meta {
+    color: var(--color-muted);
   }
 
   &__details {
@@ -738,7 +1048,7 @@ onMounted(reload)
     }
 
     &--data .schema-changes__stat-count {
-      color: var(--color-danger);
+      color: var(--color-warning);
     }
 
     &--none .schema-changes__stat-count {
@@ -764,7 +1074,6 @@ onMounted(reload)
   }
 
   &__tag {
-    cursor: help;
     display: inline-flex;
     flex: none;
     gap: 0.25rem;
@@ -776,24 +1085,21 @@ onMounted(reload)
     border-radius: 999px;
 
     &--safe {
-      color: var(--color-accent-text);
-      background: var(--color-accent-soft);
+      cursor: help;
+      color: var(--color-muted);
+      background: var(--color-neutral-soft);
     }
 
-    &--covered {
-      color: var(--color-accent-text);
-      background: var(--color-accent-soft);
-      font-weight: 600;
+    &--covered,
+    &--data {
+      color: var(--color-warning);
+      background: var(--color-warning-soft);
     }
 
-    &--data,
     &--migration {
+      font-weight: 600;
       color: var(--color-danger);
       background: var(--color-danger-soft);
-    }
-
-    &--migration {
-      font-weight: 600;
     }
   }
 }

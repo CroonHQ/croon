@@ -313,6 +313,34 @@ it('refuses to apply when nothing is pending or the files are invalid', function
         ->and(json($invalid, 'schemaErrors'))->toBe(['models/broken.json' => 'invalid_json']);
 });
 
+it('answers files_invalid, with the errors and their lines, whatever hash it is sent', function (?array $input): void {
+    $content = ContentFixture::create();
+    editAppliedFile($content->paths, 'models/category.json', static fn(array $data): array => ['label' => 'Topics', 'surprise' => true] + $data);
+
+    /** @var array<string, mixed> $sent */
+    $sent = $input ?? [];
+    $response = operation($content->paths, $content->session, 'schema.apply', $sent);
+
+    expect($response->getStatusCode())->toBe(409)
+        ->and(json($response, 'reason'))->toBe('files_invalid')
+        ->and(array_keys((array) json($response, 'schemaErrors')))->not->toBe([])
+        ->and(json($response, 'schemaErrorLines'))->toBeArray();
+})->with([
+    'no hash' => [null],
+    'null' => [['hash' => null]],
+    'empty' => [['hash' => '']],
+    'malformed' => [['hash' => 'nope']],
+    'well formed' => [['hash' => str_repeat('a', 64)]],
+]);
+
+it('asks for the hash once the files are valid', function (): void {
+    $content = ContentFixture::create();
+    editAppliedFile($content->paths, 'models/category.json', static fn(array $data): array => ['label' => 'Topics'] + $data);
+
+    expect(json(operation($content->paths, $content->session, 'schema.apply'), 'errors.hash'))->toBe('required')
+        ->and(json(operation($content->paths, $content->session, 'schema.apply', ['hash' => 'nope']), 'errors.hash'))->toBe('invalid');
+});
+
 it('stores again which records are pending when applying changes the languages', function (): void {
     $content = ContentFixture::create();
     $content->localeStatuses(['es' => 'public']);

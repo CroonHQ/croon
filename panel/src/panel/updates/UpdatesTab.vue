@@ -25,6 +25,7 @@ import {
   offeredReleases,
   progressPercent,
   runUpdateJob,
+  updatesLock,
   type AvailableRelease,
   type OfferedRelease,
   type UpdateCheck,
@@ -90,6 +91,7 @@ let generation = 0
 
 const check = computed<UpdateCheck | null>(() => status.value?.check ?? null)
 const offered = computed(() => offeredReleases(check.value))
+const lock = computed(() => (status.value ? updatesLock(status.value) : null))
 const held = computed(() => (check.value?.next?.pro?.version ? null : check.value?.heldBack))
 const blocking = computed(() => failedRequirements(status.value?.requirements ?? []))
 const busy = computed(
@@ -518,8 +520,15 @@ onBeforeUnmount(() => {
             </template>
           </p>
 
-          <h3 class="updates__heading">{{ t('panel.updates.requirementsTitle') }}</h3>
-          <ul class="updates__requirements">
+          <AppNotice v-if="lock" tone="warning" :icon="TriangleAlert">
+            <strong>{{ t(`panel.updates.locked.${lock}.title`) }}</strong>
+            {{ t(`panel.updates.locked.${lock}.text`) }}
+          </AppNotice>
+
+          <h3 v-if="!lock" class="updates__heading">
+            {{ t('panel.updates.requirementsTitle') }}
+          </h3>
+          <ul v-if="!lock" class="updates__requirements">
             <li
               v-for="requirement in offer.release.requirements"
               :key="requirement.id"
@@ -540,7 +549,7 @@ onBeforeUnmount(() => {
             </li>
           </ul>
 
-          <div class="updates__backup">
+          <div v-if="!lock" class="updates__backup">
             <h3 class="updates__heading">{{ t('panel.updates.backupTitle') }}</h3>
             <p class="updates__hint">{{ t('panel.updates.backupHint') }}</p>
             <RouterLink class="updates__link" :to="{ name: 'backups' }">
@@ -551,7 +560,7 @@ onBeforeUnmount(() => {
               {{ t('panel.updates.backupConfirm') }}
             </label>
           </div>
-          <div v-if="offer.pro" class="updates__backup">
+          <div v-if="offer.pro && !lock" class="updates__backup">
             <h3 class="updates__heading">{{ t('panel.updates.proTitle') }}</h3>
             <p class="updates__hint">{{ t('panel.updates.proNeeded', { pro: offer.pro }) }}</p>
             <label class="updates__check">
@@ -559,7 +568,7 @@ onBeforeUnmount(() => {
               {{ t('panel.updates.proAccept', { pro: offer.pro }) }}
             </label>
           </div>
-          <div>
+          <div v-if="!lock">
             <AppButton :busy="starting" :disabled="!canStart(offer)" @click="start(offer)">
               {{ t('panel.updates.start', { version: offer.release.version }) }}
             </AppButton>
@@ -627,7 +636,7 @@ onBeforeUnmount(() => {
 
         <p v-if="message" class="updates__error" role="alert">{{ message }}</p>
 
-        <details class="updates__upload" :open="!status.outbound">
+        <details v-if="!lock" class="updates__upload" :open="!status.outbound">
           <summary>{{ t('panel.updates.upload') }}</summary>
           <form class="updates__upload-form" novalidate @submit.prevent="upload">
             <p class="updates__hint">{{ t('panel.updates.uploadHint') }}</p>

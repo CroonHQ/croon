@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Croon\Config\UpdateMode;
 use Croon\Container;
 use Croon\Database\Connection;
 use Croon\Database\Migration;
@@ -112,7 +113,7 @@ function updatableInstallation(): array
 /**
  * The installer as version `$version` of the code would run it.
  */
-function releaseInstaller(Container $container, FakeHttp $http, FakeRelease $release, string $version = '1.0.0', int $chunkBytes = ReleaseInstaller::CHUNK_BYTES, ?int $proContract = null, ?ProChecker $pro = null): ReleaseInstaller
+function releaseInstaller(Container $container, FakeHttp $http, FakeRelease $release, string $version = '1.0.0', int $chunkBytes = ReleaseInstaller::CHUNK_BYTES, ?int $proContract = null, ?ProChecker $pro = null, UpdateMode $mode = UpdateMode::Builtin): ReleaseInstaller
 {
     $store = $container->updateStore();
     $root = $container->paths->root;
@@ -133,6 +134,7 @@ function releaseInstaller(Container $container, FakeHttp $http, FakeRelease $rel
         $pro ?? (new Container($container->paths, http: $http))->proChecker(),
         $chunkBytes,
         $proContract,
+        $mode,
     );
 }
 
@@ -528,6 +530,28 @@ it('never overwrites a development copy', function (): void {
     [$refused] = runRelease($container, $installer, $container->jobs()->save($installer->confirm($ready)));
 
     expect($refused->error)->toBe('development_checkout')
+        ->and(installedFiles($paths, array_keys(INSTALLED_FILES)))->toBe(INSTALLED_FILES);
+});
+
+it('does not start an update, from the feed or an upload, where the deployment updates the code', function (): void {
+    [, $container, $release, $http] = updatableInstallation();
+    $installer = releaseInstaller($container, $http, $release, mode: UpdateMode::Deployment);
+
+    expect(fn() => $installer->startFromCheck(releaseCheck($release), 'actor'))
+        ->toThrow(OperationConflict::class, 'updates_by_deployment')
+        ->and(fn() => $installer->startFromUpload('/nowhere.zip', $release->envelope, 'actor'))
+        ->toThrow(OperationConflict::class, 'updates_by_deployment');
+});
+
+it('does not replace the code of a job confirmed after the installation moved to deployment updates', function (): void {
+    [$paths, $container, $release, $http] = updatableInstallation();
+    $builtin = releaseInstaller($container, $http, $release);
+    [$ready] = runRelease($container, $builtin, $builtin->startFromCheck(releaseCheck($release), 'actor'));
+    $deployment = releaseInstaller($container, $http, $release, mode: UpdateMode::Deployment);
+
+    [$refused] = runRelease($container, $deployment, $container->jobs()->save($deployment->confirm($ready)));
+
+    expect($refused->error)->toBe('updates_by_deployment')
         ->and(installedFiles($paths, array_keys(INSTALLED_FILES)))->toBe(INSTALLED_FILES);
 });
 

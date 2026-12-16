@@ -1297,6 +1297,7 @@ final class Container
             new ErrorLogLogger(),
             $this->proChecker(),
             proContract: $this->proContract(),
+            mode: $this->config()->updates->mode,
         );
     }
 
@@ -1523,6 +1524,7 @@ final class Container
             $this->maintenance(),
             $this->pro(),
             $proStatus,
+            $this->config()->updates->mode,
         );
 
         $catalog = new Catalog([

@@ -25,7 +25,7 @@ const drivers = computed(() =>
   <InstallStep
     :title="t('install.steps.database')"
     :intro="t('install.database.intro')"
-    @submit="installer.goTo('package')"
+    @submit="installer.move(1)"
   >
     <p v-if="fieldError('database')" class="database__alert" role="alert">
       {{ fieldError('database') }}
@@ -130,7 +130,7 @@ const drivers = computed(() =>
     </FormField>
 
     <template #actions>
-      <AppButton variant="secondary" @click="installer.goTo('requirements')">
+      <AppButton variant="secondary" @click="installer.move(-1)">
         {{ t('install.back') }}
       </AppButton>
       <AppButton type="submit">{{ t('install.continue') }}</AppButton>

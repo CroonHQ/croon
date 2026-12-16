@@ -7,6 +7,7 @@ namespace Croon\Example;
 use Croon\Auth\ActorType;
 use Croon\Content\Scheduling\ScheduleAction;
 use Croon\Content\Scheduling\ScheduleRepository;
+use Croon\Install\ProjectFiles;
 use Croon\Install\Requirements;
 use Croon\Media\AssetFolders;
 use Croon\Media\AssetLibrary;
@@ -69,17 +70,20 @@ final readonly class ExampleInstaller
     ) {}
 
     /**
-     * Whether this installation can take the example: its images are
-     * drawn with PHP's zlib and kept in `media/`, which must be writable,
-     * and its models would replace schema files uploaded with the code,
-     * so there must be none.
+     * Why this installation cannot take the example, or null when it can:
+     * its images are drawn with PHP's zlib (`zlib_missing`) and kept in
+     * `media/`, which must be writable (`media_not_writable`), and its
+     * models would replace schema files uploaded with the code, so there
+     * must be none (`schema_has_project`).
      */
-    public static function possible(Paths $paths): bool
+    public static function unavailable(Paths $paths): ?string
     {
-        return function_exists('gzcompress')
-            && (new Requirements($paths))->canWriteMedia()
-            && ! is_file($paths->schema(SchemaFiles::PROJECT_FILE))
-            && (glob($paths->schema('models/*.json')) ?: []) === [];
+        return match (true) {
+            ! function_exists('gzcompress') => 'zlib_missing',
+            ! (new Requirements($paths))->canWriteMedia() => 'media_not_writable',
+            (new ProjectFiles($paths))->exists() => 'schema_has_project',
+            default => null,
+        };
     }
 
     /**

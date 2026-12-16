@@ -12,6 +12,7 @@ use Croon\Http\HttpError;
 use Croon\Install\ExposureProbe;
 use Croon\Install\InstallPackages;
 use Croon\Install\PendingInstallation;
+use Croon\Install\ProjectFiles;
 use Croon\Install\Requirement;
 use Croon\Install\Requirements;
 use Croon\Users\PasswordRules;
@@ -25,7 +26,10 @@ use Symfony\Component\HttpFoundation\Response;
  * packages wait in `storage/packages/` (moved there first from the root,
  * where they may be uploaded too; what they hold needs their password, see
  * `InstallPackagesController`), and whether a package is being restored
- * (then the installer goes on with it instead).
+ * (then the installer goes on with it instead), why the example project
+ * cannot be added (`exampleUnavailable`: `zlib_missing`,
+ * `media_not_writable`, or `schema_has_project`), and what `schema/`
+ * already holds (`project`: its models and records of initial data, or null).
  */
 final readonly class InstallStatusController implements Controller
 {
@@ -35,7 +39,8 @@ final readonly class InstallStatusController implements Controller
         private ExposureProbe $probe,
         private InstallPackages $packages,
         private PendingInstallation $pending,
-        private bool $example,
+        private ?string $exampleUnavailable,
+        private ProjectFiles $project,
     ) {}
 
     public function __invoke(Request $request): Response
@@ -61,7 +66,9 @@ final readonly class InstallStatusController implements Controller
             'passwordMinLength' => PasswordRules::MINIMUM_LENGTH,
             'packageCount' => $this->packages->count(),
             'restoring' => $this->pending->exists(),
-            'example' => $this->example,
+            'example' => $this->exampleUnavailable === null,
+            'exampleUnavailable' => $this->exampleUnavailable,
+            'project' => $this->project->summary(),
         ], headers: ['Cache-Control' => 'no-store']);
     }
 }

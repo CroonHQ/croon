@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  appliedCount,
   applyBlock,
   applyStages,
   waitsToVerify,
@@ -10,7 +9,9 @@ import {
   historySeeders,
   invalidFields,
   migrationConflicts,
-  historyLineKey,
+  historyKind,
+  historyPlan,
+  describeHistoryPlan,
   historyTellsBackup,
   migrationReports,
   namedRecords,
@@ -53,10 +54,40 @@ function result(overrides: Partial<SchemaChanges> = {}): SchemaChanges {
 }
 
 describe('changeCounts', () => {
+  const field = (id: string) => ({ id, apiKey: id, label: id, type: 'text' })
+
   it('counts every change, the safe ones, and those that touch data', () => {
-    expect(changeCounts([change(), change({ touchesData: true }), change()])).toEqual([
+    expect(
+      changeCounts([
+        change({ kind: 'field.added', field: field('a') }),
+        change({ kind: 'field.removed', field: field('b'), touchesData: true }),
+        change({ kind: 'field.added', field: field('c') }),
+      ]),
+    ).toEqual([
       { key: 'total', count: 3, label: 'summaryTotal' },
       { key: 'safe', count: 2, label: 'summarySafe' },
+      { key: 'data', count: 1, label: 'summaryData' },
+    ])
+  })
+
+  it('counts a type change and the settings that follow it as one change', () => {
+    const subtitle = field('subtitle')
+
+    expect(
+      changeCounts([
+        change({
+          kind: 'field.changed',
+          field: subtitle,
+          touchesData: true,
+          needsMigration: true,
+          details: [{ property: 'type', from: 'text', to: 'longText' }],
+        }),
+        change({ kind: 'field.changed', field: subtitle, details: [{ property: 'settings' }] }),
+        change({ kind: 'field.changed', field: subtitle, details: [{ property: 'presentation' }] }),
+      ]),
+    ).toEqual([
+      { key: 'total', count: 1, label: 'summaryTotal' },
+      { key: 'safe', count: 0, label: 'summarySafe' },
       { key: 'data', count: 1, label: 'summaryData' },
     ])
   })
@@ -171,46 +202,99 @@ describe('invalidFields', () => {
   })
 })
 
-describe('appliedCount', () => {
-  it('adds the changes of every kind', () => {
-    const application: SchemaApplication = {
+describe('history entries', () => {
+  const entry = (summary: Partial<SchemaApplication['summary']>, backup: string | null = null) =>
+    ({
       id: '019a8b7c-0000-7000-8000-000000000001',
       jobId: '019a8b7c-0000-7000-8000-000000000002',
-      environment: 'staging',
-      actor: { type: 'user', id: '019a8b7c-0000-7000-8000-000000000003', name: 'Ada' },
+      environment: 'production',
+      actor: { type: 'token', id: 't', name: 'Deploy' },
       fromHash: null,
       toHash: 'b'.repeat(64),
-      summary: { baseline: 'known', counts: { 'model.changed': 2, 'field.added': 1 }, changes: [] },
-      backup: null,
+      summary: { baseline: 'known', counts: {}, changes: [], ...summary },
+      backup,
       invalidRecords: 0,
       createdAt: '2026-11-21T10:00:00Z',
-    }
+    }) satisfies SchemaApplication
+  const subtitle = { id: 'f1', apiKey: 'subtitle', label: 'Subtitle', type: 'text' }
 
-    expect(appliedCount(application)).toBe(3)
+  it('says what an apply did, counting a field once however many of its parts changed', () => {
+    const applied = entry({
+      changes: [
+        change({ kind: 'field.changed', field: subtitle, details: [{ property: 'type' }] }),
+        change({ kind: 'field.changed', field: subtitle, details: [{ property: 'settings' }] }),
+      ],
+      migrations: [{ id: 'a', file: 'a.json', description: 'Convert', skipped: false }],
+    })
+
+    expect(historyKind(applied)).toBe('plan')
+    expect(historyPlan(applied)).toEqual([
+      { key: 'fieldsChanged', count: 1 },
+      { key: 'migrations', count: 1 },
+    ])
+  })
+
+  it('says what an apply did in one sentence', () => {
+    const t = (key: string, params?: Record<string, unknown>) =>
+      key.endsWith('.sentence') ? String(params?.plan) : (key.split('.').pop() ?? '')
+    const join = (items: string[]) => items.join(' and ')
+
+    expect(
+      describeHistoryPlan(
+        [
+          { key: 'modelsAdded', count: 1 },
+          { key: 'migrations', count: 2 },
+        ],
+        t,
+        join,
+      ),
+    ).toBe('ModelsAdded and migrations')
+    expect(describeHistoryPlan([], t, join)).toBe('')
+  })
+
+  it('counts the records of initial data it created, even when nothing else changed', () => {
+    const seeded = entry({
+      seeders: [
+        { id: 's1', file: 's1.json', model: 'author', title: 'Marc', outcome: 'created' },
+        { id: 's2', file: 's2.json', model: 'author', title: 'Ada', outcome: 'skipped' },
+      ],
+    })
+
+    expect(historyKind(seeded)).toBe('plan')
+    expect(historyPlan(seeded)).toEqual([{ key: 'seeders', count: 1 }])
   })
 
   it('labels an installation made from a package or the example, which has nothing to back up', () => {
-    const entry = (summary: Partial<SchemaApplication['summary']>, backup: string | null = null) =>
-      ({
-        id: '019a8b7c-0000-7000-8000-000000000001',
-        jobId: '019a8b7c-0000-7000-8000-000000000002',
-        environment: 'production',
-        actor: { type: 'user', id: 'u', name: 'Ada' },
-        fromHash: null,
-        toHash: 'b'.repeat(64),
-        summary: { baseline: 'known', counts: {}, changes: [], ...summary },
-        backup,
-        invalidRecords: 0,
-        createdAt: '2026-11-21T10:00:00Z',
-      }) satisfies SchemaApplication
-
-    expect(historyLineKey(entry({ origin: 'package' }))).toBe('historyOrigin.package')
-    expect(historyLineKey(entry({ origin: 'example' }))).toBe('historyOrigin.example')
-    expect(historyLineKey(entry({}))).toBe('historyLine')
-    expect(historyLineKey(entry({ baseline: 'unknown' }))).toBe('historyLineFiles')
+    expect(historyKind(entry({ origin: 'package' }))).toBe('package')
+    expect(historyKind(entry({ origin: 'example' }))).toBe('example')
+    expect(historyKind(entry({ baseline: 'unknown' }))).toBe('files')
+    expect(historyKind(entry({}))).toBe('rewritten')
     expect(historyTellsBackup(entry({ origin: 'package' }))).toBe(false)
     expect(historyTellsBackup(entry({}))).toBe(true)
     expect(historyTellsBackup(entry({ origin: 'apply' }, 'backup.zip'))).toBe(true)
+  })
+
+  it('adds up what each migration did to the records, when it was kept', () => {
+    const applied = entry({
+      migrations: [
+        {
+          id: 'a',
+          file: 'a.json',
+          description: 'Convert',
+          outcomes: [
+            { kept: 3, changed: 1, cleared: 0 },
+            { kept: 2, changed: 0, cleared: 1 },
+          ],
+          skipped: false,
+        },
+        { id: 'b', file: 'b.json', description: 'Old', skipped: false },
+      ],
+    })
+
+    expect(historyMigrations(applied, (key) => key).run).toEqual([
+      { id: 'a', name: 'Convert', outcome: { kept: 5, changed: 1, cleared: 1, deleted: 0 } },
+      { id: 'b', name: 'Old', outcome: null },
+    ])
   })
 })
 
@@ -461,7 +545,11 @@ describe('historyMigrations', () => {
       createdAt: '2026-11-21T10:00:00Z',
     }
 
-    expect(historyMigrations(entry, (key) => key)).toEqual({ run: ['Convert'], skipped: 1 })
+    const names = (t: (key: string, params?: Record<string, unknown>) => string) =>
+      historyMigrations(entry, t).run.map((migration) => migration.name)
+
+    expect(names((key) => key)).toEqual(['Convert'])
+    expect(historyMigrations(entry, (key) => key).skipped).toBe(1)
 
     // Once its steps are kept, the panel names it in its own language.
     entry.summary.migrations?.push({
@@ -484,16 +572,13 @@ describe('historyMigrations', () => {
       key === 'panel.schemaChanges.migrationSteps.deleteModel'
         ? `Elimina ${String(params?.model)}.`
         : key
-    expect(historyMigrations(entry, translate).run).toEqual(['Convert', 'Elimina News'])
+    expect(names(translate)).toEqual(['Convert', 'Elimina News'])
 
     // A model this installation never had leaves a step without a name for it.
     const [unnamed] = entry.summary.migrations?.splice(2) ?? []
     unnamed?.steps?.forEach((step) => (step.model = { id: 'm_news', apiKey: '', label: '' }))
     if (unnamed) entry.summary.migrations?.push(unnamed)
-    expect(historyMigrations(entry, translate).run).toEqual([
-      'Convert',
-      'Delete the model News (news) and its records',
-    ])
+    expect(names(translate)).toEqual(['Convert', 'Delete the model News (news) and its records'])
   })
 })
 

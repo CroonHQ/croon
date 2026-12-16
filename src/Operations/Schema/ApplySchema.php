@@ -10,7 +10,6 @@ use Croon\Operations\Description;
 use Croon\Operations\Operation;
 use Croon\Operations\OperationContext;
 use Croon\Operations\Shape;
-use Croon\Validation\Input;
 
 /**
  * Starts applying the pending changes of the schema files: `hash` is the
@@ -19,7 +18,9 @@ use Croon\Validation\Input;
  * first checks which records the changes leave invalid and what the
  * pending migrations would do to records; nothing is applied
  * until it is confirmed (`jobs.confirm`, with a backup outside
- * development) and `jobs.run` applies it. It works on locked installations
+ * development) and `jobs.run` applies it. Invalid files are refused first,
+ * with their errors and lines, so a deployment learns why instead of that
+ * its hash is wrong. It works on locked installations
  * too: applying is how they change.
  */
 final readonly class ApplySchema implements Operation
@@ -44,7 +45,7 @@ final readonly class ApplySchema implements Operation
     public function describe(): Description
     {
         return new Description(
-            'Starts applying the pending changes of the schema files and returns the job that first checks their effect on records; nothing is applied until `jobs.confirm` and `jobs.run`. Refused when the files no longer hold the reviewed hash.',
+            'Starts applying the pending changes of the schema files and returns the job that first checks their effect on records; nothing is applied until `jobs.confirm` and `jobs.run`. Refused with `files_invalid` (and the `schemaErrors` with their `schemaErrorLines`) when the files are invalid, whatever the hash, and when the files no longer hold the reviewed hash.',
             Shape::object([
                 'hash' => Shape::string('SHA-256 hash of the schema files you reviewed with `schema.changes`, 64 lowercase hexadecimal characters.'),
             ]),
@@ -53,11 +54,10 @@ final readonly class ApplySchema implements Operation
 
     public function parse(array $input): ApplySchemaInput
     {
-        $reader = new Input($input);
-        $hash = $reader->matching('hash', '/^[0-9a-f]{64}$/D');
-        $reader->validate();
+        // Read as sent: the files are checked first, so invalid files answer `files_invalid` whatever the hash.
+        $hash = $input['hash'] ?? null;
 
-        return new ApplySchemaInput($hash);
+        return new ApplySchemaInput(is_string($hash) ? $hash : '');
     }
 
     public function execute(object $input, OperationContext $context): array

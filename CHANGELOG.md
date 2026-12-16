@@ -6,6 +6,29 @@ Every release of Croon, newest first. Each one is also on
 sites and extensions rely on, a minor version adds features, and a patch
 version fixes bugs.
 
+## 1.2.0 — 2026-12-16
+
+Deploying a project from git, end to end, and a clearer Schema › Changes.
+
+- `updates.mode` in `config.php`: set to `deployment` where a deployment
+  copies the code, and the panel announces new releases but never
+  installs one that the next deployment would undo.
+- The installer finds a project already in `schema/`: it skips the
+  starting point, says how many models and records of initial data the
+  files hold, and leaves applying them to Schema › Changes. With a package
+  beside them, it asks for one of the two to go.
+- Schema › Changes shows each change with what it does, the field it is
+  about, and the type before and after, tagged safe, changes content,
+  migrates content, or blocks applying. A change that blocks applying
+  lists the steps to make it again, for development or for a deployed
+  installation.
+- The history says in one sentence what each apply did, and what each
+  migration did to the records: kept, rewritten, emptied, or deleted.
+- `schema.apply` with invalid schema files answers `files_invalid` with
+  each error and its line, whatever hash it is sent.
+- The documentation shows a tested `post-receive` hook that deploys
+  Croon with a push and applies the schema changes with a backup.
+
 ## 1.1.0 — 2026-12-15
 
 Fields of blocks now change type like any other field.

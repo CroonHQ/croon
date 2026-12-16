@@ -68,12 +68,13 @@ it('gives the version of a loaded Pro to the signed in, never to the public heal
     createUser($paths, Role::Admin);
     $session = signIn($paths);
     $without = json(operation($paths, $session, 'dashboard.get'), 'pro');
-    FakePro::install($paths);
+    // A version Croon itself never has, so the health check cannot hold it by chance.
+    FakePro::install($paths, ['version' => '7.3.1']);
     $health = (string) request('GET', '/api/health', $paths->root)->getContent();
 
     expect($without)->toBeNull()
-        ->and(json(operation($paths, $session, 'dashboard.get'), 'pro'))->toBe('1.2.0')
-        ->and(str_contains($health, '1.2.0') || str_contains($health, 'pro'))->toBeFalse();
+        ->and(json(operation($paths, $session, 'dashboard.get'), 'pro'))->toBe('7.3.1')
+        ->and(str_contains($health, '7.3.1') || str_contains($health, 'pro'))->toBeFalse();
 });
 
 it('leaves out a Pro that did not load', function (): void {

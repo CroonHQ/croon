@@ -32,7 +32,7 @@ final readonly class SchemaApplications
      * @param  array{type: string, id: string, name: string}  $actor
      * @param  list<array<string, mixed>>  $changes  as `schema.changes` lists them
      * @param  'known'|'unknown'  $baseline  `unknown` when what was applied before is not known, and the changes could not be listed
-     * @param  list<array{id: string, file: string, description: string, steps?: mixed, skipped: bool}>  $migrations  the migrations whose result it applied, with their `steps` as `schema.changes` summarizes them (`skipped` on an installation that applied nothing before)
+     * @param  list<array{id: string, file: string, description: string, steps?: mixed, skipped: bool, outcomes?: list<array<string, int>|null>}>  $migrations  the migrations whose result it applied, with their `steps` as `schema.changes` summarizes them (`skipped` on an installation that applied nothing before) and what each step did to records (`outcomes`, aligned with `steps`: `kept`, `changed`, and `cleared` counts, or `deleted`; null for a step not counted)
      */
     public function record(
         string $jobId,

@@ -44,7 +44,9 @@ test('applies a change made to the schema files outside the panel', async ({ pag
   await expect(page.getByText('Changes applied')).toBeVisible()
   await expect(page.getByText('The database matches the schema files.')).toBeVisible()
   const history = page.getByRole('region', { name: 'History' })
-  await expect(history.getByText(/applied 1 change in Production/)).toBeVisible()
+  // Who applied it, where, and what it did, in one sentence.
+  await expect(history.getByText('Changed 1 model.')).toBeVisible()
+  await expect(history.getByText('Production', { exact: true })).toBeVisible()
   // The backup made first is linked, and listed in Settings › Backups as made for this apply, checked.
   const link = history.getByRole('link', { name: /^backup-\d{8}-\d{6}-[0-9a-f]{6}\.zip$/ })
   await expect(link).toBeVisible()

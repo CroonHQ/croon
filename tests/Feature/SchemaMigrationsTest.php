@@ -348,6 +348,7 @@ it('runs a field conversion migration before applying the files, once', function
             'description' => 'Convert News › Body from longText to text',
             'skipped' => false,
         ])
+        ->and(json($history, 'applications.0.summary.migrations.0.outcomes'))->toBe([['kept' => 0, 'changed' => 1, 'cleared' => 0]])
         ->and(json($history, 'applications.0.summary.migrations.0.steps.0.kind'))->toBe('convertField')
         ->and(json($history, 'applications.0.summary.migrations.0.steps.0.model.label'))->toBe('News')
         ->and(json($history, 'applications.0.summary.migrations.0.steps.0.field.label'))->toBe('Body')
@@ -427,6 +428,7 @@ it('deletes the records of a removed model in another installation', function ()
         ->and(json($changes, 'changes.0'))->toMatchArray(['kind' => 'model.removed', 'needsMigration' => true, 'covered' => true])
         ->and(json($checked, "job.report.migrationChecks.{$key}.deleted.count"))->toBe(2)
         ->and(json($done, 'job.state'))->toBe('done')
+        ->and(json(operation($production, $content->session, 'schema.history'), 'applications.0.summary.migrations.0.outcomes'))->toBe([['deleted' => 2]])
         ->and(migrationRecordCount($production, $content->newsModel))->toBe(0)
         ->and($production->schema('models/news.json'))->not->toBeFile();
 });
@@ -587,6 +589,7 @@ it('records the migrations of an installation that applied nothing yet without r
     expect(json($changes, 'migrations.0.state'))->toBe('skipped')
         ->and(json($done, 'job.state'))->toBe('done')
         ->and(json(operation($fresh, $session, 'schema.history'), 'applications.0.summary.migrations.0.skipped'))->toBeTrue()
+        ->and(json(operation($fresh, $session, 'schema.history'), 'applications.0.summary.migrations.0.outcomes'))->toBe([null])
         ->and(json_decode(migrationText(array_values($rows), '0.summary'), true))->toBe(['origin' => 'skipped'])
         ->and(json(operation($fresh, $session, 'schema.changes'), 'migrations'))->toBe([]);
 });
