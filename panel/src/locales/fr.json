@@ -3007,8 +3007,14 @@
       "locked": {
         "deployment": {
           "title": "Cette installation se met à jour par déploiement.",
-          "text": "Si vous mettiez Croon à jour ici, le prochain déploiement remettrait la version de votre dépôt. Mettez Croon à jour dans votre projet local, faites un commit et déployez."
+          "text": "Si vous mettiez Croon à jour ici, le déploiement suivant remettrait la version de votre dépôt. Mettez Croon à jour depuis le panneau de votre installation locale, committez et déployez : le déploiement suivant apportera ici la nouvelle version."
         }
+      },
+      "repository": {
+        "title": "Cette installation est un dépôt Git.",
+        "text": "La mise à jour modifie les fichiers de Croon qu’il contient. Ensuite, committez-les et déployez, pour que vos autres installations aient la même version.",
+        "updatedTitle": "Croon {to} a été installé dans les fichiers de ce dépôt.",
+        "updatedText": "Si ce n’est pas encore fait, committez les fichiers modifiés (git status les liste) et déployez, pour que vos autres installations l’aient aussi."
       },
       "reasons": {
         "unreachable": "Le canal de publication est injoignable. Le serveur bloque peut-être les connexions sortantes : téléversez plutôt la version.",
@@ -3024,8 +3030,8 @@
         "download_failed": "Le téléchargement a été interrompu. Réessayez.",
         "write_failed": "Le serveur n’a pas pu écrire la mise à jour. Le disque est peut-être plein.",
         "not_writable": "Le serveur web ne peut pas écrire certains fichiers de Croon. Donnez-lui la permission d’écriture sur le dossier de l’installation, puis réessayez.",
-        "development_checkout": "Cette installation est une copie de développement (un checkout Git ou des dossiers liés). Mettez-la à jour avec Git à la place.",
-        "updates_by_deployment": "Le code de cette installation est déployé par le déploiement du projet (config.php : updates.mode vaut deployment), donc le panneau n’installe pas de mises à jour. Placez les fichiers de la nouvelle version dans le dépôt et déployez.",
+        "development_checkout": "Cette installation est une copie de développement de Croon (son code source, ou des dossiers de code liés depuis ailleurs), qu’une mise à jour n’écrase jamais. Mettez à jour la source dont elle vient.",
+        "updates_by_deployment": "Le code de cette installation est apporté par le déploiement du projet (config.php : updates.mode vaut deployment), donc le panneau n’installe pas de mises à jour. Mettez Croon à jour depuis le panneau de votre installation locale, committez et déployez.",
         "swap_failed": "Le remplacement du code a échoué et a été annulé : le site exécute la version précédente. Réessayez.",
         "rollback_failed": "Le remplacement du code a échoué et n’a pas pu être entièrement annulé. Restaurez par FTP les fichiers conservés dans storage/update/rollback (voir le guide d’installation).",
         "old_code_running": "Le serveur exécute encore la version précédente. Réessayez dans un instant.",

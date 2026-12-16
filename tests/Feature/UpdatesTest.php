@@ -102,6 +102,7 @@ it('shows the installed version and checks the feed only when asked', function (
     expect($status->getStatusCode())->toBe(200)
         ->and(json($status, 'version'))->toBe(Application::VERSION)
         ->and(json($status, 'trusted'))->toBeTrue()
+        ->and(json($status, 'repository'))->toBeFalse()
         ->and(json($status, 'check'))->toBeNull()
         ->and($http->requests)->toBe([]);
 
@@ -116,6 +117,13 @@ it('shows the installed version and checks the feed only when asked', function (
     // Shown again for a day without asking the feed.
     expect(json(updateRequest($paths, $http, 'POST', '/api/admin/updates.status', $sessions['admin']), 'check.available.version'))->toBe('9.0.0')
         ->and(count($http->requests))->toBe(2);
+});
+
+it('says when the installation folder is a Git repository', function (): void {
+    [$paths, $http, , $sessions] = updateFixture();
+    mkdir($paths->root . '/.git');
+
+    expect(json(updateRequest($paths, $http, 'POST', '/api/admin/updates.status', $sessions['admin']), 'repository'))->toBeTrue();
 });
 
 it('announces newer releases but installs none where the deployment updates the code', function (): void {

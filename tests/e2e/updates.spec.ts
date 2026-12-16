@@ -1,6 +1,13 @@
 import { expect, test, type Page } from './test.ts'
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  appendFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -169,6 +176,24 @@ test.describe.serial('updates', () => {
       'The release is not signed by a trusted key. Nothing was installed.',
     )
     useTestRelease(feedFolder)
+  })
+
+  test('says to commit and deploy where the installation is a Git repository', async ({ page }) => {
+    const repository = join(installationRoot, '.git')
+    mkdirSync(repository)
+
+    try {
+      await signIn(page)
+      await page.goto('/admin/updates')
+      await page.getByRole('button', { name: 'Check for updates' }).click()
+
+      const available = page.getByRole('region', { name: `Croon ${release} is available` })
+      await expect(available.getByText('This installation is a Git repository.')).toBeVisible()
+      await expect(available.getByText(/commit them and deploy/)).toBeVisible()
+      await expect(available.getByRole('button', { name: `Update to ${release}` })).toBeVisible()
+    } finally {
+      rmSync(repository, { recursive: true, force: true })
+    }
   })
 
   test('announces a release but leaves installing it to the deployment', async ({ page }) => {

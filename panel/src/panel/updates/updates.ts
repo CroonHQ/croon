@@ -85,6 +85,8 @@ export interface UpdateStatus {
   outbound: boolean
   /** How the code is updated (config.php `updates.mode`): by the panel, or by the project's deployment. */
   mode: 'builtin' | 'deployment'
+  /** Whether the installation folder is a Git repository, whose updated files are committed and deployed. */
+  repository: boolean
   requirements: UpdateRequirement[]
   check: UpdateCheck | null
   job: UpdateJob | null
@@ -104,6 +106,17 @@ export interface UpdateStatus {
  */
 export function updatesLock(status: Pick<UpdateStatus, 'mode'>): 'deployment' | null {
   return status.mode === 'deployment' ? 'deployment' : null
+}
+
+/**
+ * The version an update installed in a Git repository's files, whose
+ * changes the person still commits and deploys, or null: the installation
+ * is not a repository, its code is deployed, or no update left its copies.
+ */
+export function installedInRepository(
+  status: Pick<UpdateStatus, 'mode' | 'repository' | 'rollback'>,
+): string | null {
+  return status.repository && updatesLock(status) === null ? (status.rollback?.to ?? null) : null
 }
 
 /** What `updates.check` answers. */

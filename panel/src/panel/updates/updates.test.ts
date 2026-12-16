@@ -5,6 +5,7 @@ import {
   progressPercent,
   runUpdateJob,
   updatesLock,
+  installedInRepository,
   RETRIED_ERROR,
   type AvailableRelease,
   type UpdateJob,
@@ -162,5 +163,19 @@ describe('updatesLock', () => {
   it('says when the panel cannot install updates', () => {
     expect(updatesLock({ mode: 'builtin' })).toBeNull()
     expect(updatesLock({ mode: 'deployment' })).toBe('deployment')
+  })
+})
+
+describe('installedInRepository', () => {
+  const rollback = { from: '1.2.0', to: '1.2.1' }
+
+  it('names the version an update put in a Git repository', () => {
+    expect(installedInRepository({ mode: 'builtin', repository: true, rollback })).toBe('1.2.1')
+  })
+
+  it('says nothing without a repository, an update, or where the deployment carries the code', () => {
+    expect(installedInRepository({ mode: 'builtin', repository: false, rollback })).toBeNull()
+    expect(installedInRepository({ mode: 'builtin', repository: true, rollback: null })).toBeNull()
+    expect(installedInRepository({ mode: 'deployment', repository: true, rollback })).toBeNull()
   })
 })

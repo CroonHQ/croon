@@ -106,12 +106,25 @@ final readonly class CodeSwap
     }
 
     /**
-     * Whether the code is a development copy (a Git checkout, or folders
-     * linked from elsewhere), which an update must never overwrite.
+     * Whether the installation folder is a Git repository, whose updated
+     * files are committed and deployed afterwards.
+     */
+    public function isRepository(): bool
+    {
+        return file_exists($this->root . '/.git');
+    }
+
+    /**
+     * Whether the code is a development copy, which an update must never
+     * overwrite: Croon's own source (with the panel's sources, which
+     * releases never ship), or code folders linked from elsewhere, where an update
+     * would write into another folder. A project's repository that holds
+     * Croon's released code is not one: the update changes its files,
+     * which are then committed and deployed.
      */
     public function isDevelopmentCopy(): bool
     {
-        if (file_exists($this->root . '/.git')) {
+        if (is_dir($this->root . '/panel/src') && is_file($this->root . '/panel/install.html')) {
             return true;
         }
 
@@ -144,7 +157,7 @@ final readonly class CodeSwap
         $this->recover($now);
 
         if ($this->isDevelopmentCopy()) {
-            throw new UpdateFailed('development_checkout', 'This installation is a development copy; update it with Git.');
+            throw new UpdateFailed('development_checkout', 'This installation is a development copy of Croon; update the source it comes from.');
         }
 
         $plan = $this->plan($manifest);

@@ -3007,8 +3007,14 @@
       "locked": {
         "deployment": {
           "title": "This installation is updated by deploying.",
-          "text": "If you updated Croon here, the next deployment would put back the version in your repository. Update Croon in your local project, commit, and deploy."
+          "text": "If you updated Croon here, the next deployment would put back the version in your repository. Update Croon from the panel of your local installation, commit, and deploy: the next deployment brings the new version here."
         }
+      },
+      "repository": {
+        "title": "This installation is a Git repository.",
+        "text": "Updating changes Croon’s files in it. Afterwards, commit them and deploy, so your other installations get the same version.",
+        "updatedTitle": "Croon {to} was installed in this repository’s files.",
+        "updatedText": "If you have not yet, commit the files it changed (git status lists them) and deploy, so your other installations get it too."
       },
       "reasons": {
         "unreachable": "The release channel could not be reached. The server may block outbound connections: upload the release instead.",
@@ -3024,8 +3030,8 @@
         "download_failed": "The download was interrupted. Try again.",
         "write_failed": "The server could not write the update. The disk may be full.",
         "not_writable": "The web server cannot write some of Croon's files. Give it write permission on the installation folder, then try again.",
-        "development_checkout": "This installation is a development copy (a Git checkout or linked folders). Update it with Git instead.",
-        "updates_by_deployment": "This installation’s code is deployed by the project’s deployment (config.php: updates.mode is deployment), so the panel does not install updates. Put the new release’s files in the repository and deploy.",
+        "development_checkout": "This installation is a development copy of Croon (its source, or code folders linked from elsewhere), which an update never overwrites. Update the source it comes from.",
+        "updates_by_deployment": "This installation’s code is deployed by the project’s deployment (config.php: updates.mode is deployment), so the panel does not install updates. Update Croon from the panel of your local installation, commit, and deploy.",
         "swap_failed": "Replacing the code failed and was undone: the site runs the previous version. Try again.",
         "rollback_failed": "Replacing the code failed and could not be fully undone. Restore the files kept in storage/update/rollback by FTP (see the installation guide).",
         "old_code_running": "The server still runs the previous version. Try again in a moment.",

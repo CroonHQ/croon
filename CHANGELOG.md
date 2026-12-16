@@ -6,6 +6,20 @@ Every release of Croon, newest first. Each one is also on
 sites and extensions rely on, a minor version adds features, and a patch
 version fixes bugs.
 
+## 1.2.1 — 2026-12-16
+
+The panel updates a project kept in Git, so a local installation can bring
+a new version to a deployment.
+
+- An installation whose folder is a Git repository updates from the panel
+  like any other, and the panel reminds to commit the changed files and
+  deploy. Only a development copy of Croon (its source, or code folders
+  linked from elsewhere) is still left alone.
+- Where a deployment carries the code, the panel says to update from the
+  local installation's panel, commit, and deploy. A server whose code is a
+  Git checkout updated with `git pull` sets `updates.mode` to `deployment`
+  in `config.php`, so its panel does not change files the next pull brings.
+
 ## 1.2.0 — 2026-12-16
 
 Deploying a project from git, end to end, and a clearer Schema › Changes.

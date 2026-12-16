@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleCheck, TriangleAlert } from '@lucide/vue'
+import { CircleCheck, GitCommitHorizontal, TriangleAlert } from '@lucide/vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ApiError, operation, serverStopped } from '../../shared/api'
@@ -25,6 +25,7 @@ import {
   offeredReleases,
   progressPercent,
   runUpdateJob,
+  installedInRepository,
   updatesLock,
   type AvailableRelease,
   type OfferedRelease,
@@ -92,6 +93,7 @@ let generation = 0
 const check = computed<UpdateCheck | null>(() => status.value?.check ?? null)
 const offered = computed(() => offeredReleases(check.value))
 const lock = computed(() => (status.value ? updatesLock(status.value) : null))
+const committedVersion = computed(() => (status.value ? installedInRepository(status.value) : null))
 const held = computed(() => (check.value?.next?.pro?.version ? null : check.value?.heldBack))
 const blocking = computed(() => failedRequirements(status.value?.requirements ?? []))
 const busy = computed(
@@ -411,6 +413,12 @@ onBeforeUnmount(() => {
           <p v-if="status.rollback" class="updates__hint">
             {{ t('panel.updates.rollbackKept', { from: status.rollback.from }) }}
           </p>
+          <AppNotice v-if="committedVersion" tone="accent" :icon="GitCommitHorizontal">
+            <strong>{{
+              t('panel.updates.repository.updatedTitle', { to: committedVersion })
+            }}</strong>
+            {{ t('panel.updates.repository.updatedText') }}
+          </AppNotice>
           <p
             v-if="check && !check.error && offered.length === 0 && !check.heldBack"
             class="updates__current"
@@ -523,6 +531,11 @@ onBeforeUnmount(() => {
           <AppNotice v-if="lock" tone="warning" :icon="TriangleAlert">
             <strong>{{ t(`panel.updates.locked.${lock}.title`) }}</strong>
             {{ t(`panel.updates.locked.${lock}.text`) }}
+          </AppNotice>
+
+          <AppNotice v-if="!lock && status.repository" tone="accent" :icon="GitCommitHorizontal">
+            <strong>{{ t('panel.updates.repository.title') }}</strong>
+            {{ t('panel.updates.repository.text') }}
           </AppNotice>
 
           <h3 v-if="!lock" class="updates__heading">

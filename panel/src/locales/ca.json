@@ -3007,8 +3007,14 @@
       "locked": {
         "deployment": {
           "title": "Aquesta instal·lació s'actualitza desplegant.",
-          "text": "Si actualitzessis Croon aquí, el pròxim desplegament tornaria a posar la versió que tens al repositori. Actualitza Croon al teu projecte local, fes commit i desplega."
+          "text": "Si actualitzessis Croon aquí, el desplegament següent tornaria a posar la versió del teu repositori. Actualitza Croon des del panell de la teva instal·lació local, fes commit i desplega: el desplegament següent portarà aquí la versió nova."
         }
+      },
+      "repository": {
+        "title": "Aquesta instal·lació és un repositori Git.",
+        "text": "L’actualització canvia els fitxers de Croon que hi ha. Després, fes-ne commit i desplega, perquè les altres instal·lacions tinguin la mateixa versió.",
+        "updatedTitle": "Croon {to} s’ha instal·lat als fitxers d’aquest repositori.",
+        "updatedText": "Si encara no ho has fet, fes commit dels fitxers que ha canviat (git status els llista) i desplega, perquè també la tinguin les altres instal·lacions."
       },
       "reasons": {
         "unreachable": "No s’ha pogut accedir al canal de versions. Potser el servidor bloqueja les connexions sortints: puja la versió.",
@@ -3024,8 +3030,8 @@
         "download_failed": "La baixada s’ha interromput. Torna-ho a provar.",
         "write_failed": "El servidor no ha pogut escriure l’actualització. Potser el disc és ple.",
         "not_writable": "El servidor web no pot escriure alguns fitxers de Croon. Dona-li permís d’escriptura a la carpeta d’instal·lació i torna-ho a provar.",
-        "development_checkout": "Aquesta instal·lació és una còpia de desenvolupament (un checkout de Git o carpetes enllaçades). Actualitza-la amb Git.",
-        "updates_by_deployment": "El codi d’aquesta instal·lació el desplega el desplegament del projecte (config.php: updates.mode val deployment), així que el panell no instal·la actualitzacions. Posa els fitxers de la nova versió al repositori i desplega.",
+        "development_checkout": "Aquesta instal·lació és una còpia de desenvolupament de Croon (el seu codi font, o carpetes de codi enllaçades d’un altre lloc), que una actualització no sobreescriu mai. Actualitza el codi font d’on ve.",
+        "updates_by_deployment": "El codi d’aquesta instal·lació el porta el desplegament del projecte (config.php: updates.mode és deployment), així que el panell no instal·la actualitzacions. Actualitza Croon des del panell de la teva instal·lació local, fes commit i desplega.",
         "swap_failed": "No s’ha pogut substituir el codi i s’ha desfet: el lloc executa la versió anterior. Torna-ho a provar.",
         "rollback_failed": "No s’ha pogut substituir el codi i no s’ha pogut desfer del tot. Restaura per FTP els fitxers guardats a storage/update/rollback (consulta la guia d’instal·lació).",
         "old_code_running": "El servidor encara executa la versió anterior. Torna-ho a provar d’aquí a un moment.",

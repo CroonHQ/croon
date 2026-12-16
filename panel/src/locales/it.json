@@ -3007,8 +3007,14 @@
       "locked": {
         "deployment": {
           "title": "Questa installazione si aggiorna con la distribuzione.",
-          "text": "Se aggiornassi Croon qui, la prossima distribuzione rimetterebbe la versione del tuo repository. Aggiorna Croon nel tuo progetto locale, fai commit e distribuisci."
+          "text": "Se aggiornassi Croon qui, la distribuzione successiva rimetterebbe la versione del tuo repository. Aggiorna Croon dal pannello della tua installazione locale, fai commit e distribuisci: la distribuzione successiva porterà qui la nuova versione."
         }
+      },
+      "repository": {
+        "title": "Questa installazione è un repository Git.",
+        "text": "L’aggiornamento modifica i file di Croon che contiene. Poi fai commit e distribuisci, così le altre installazioni avranno la stessa versione.",
+        "updatedTitle": "Croon {to} è stato installato nei file di questo repository.",
+        "updatedText": "Se non l’hai ancora fatto, fai commit dei file modificati (git status li elenca) e distribuisci, così l’avranno anche le altre installazioni."
       },
       "reasons": {
         "unreachable": "Impossibile raggiungere il canale dei rilasci. Il server potrebbe bloccare le connessioni in uscita: carica invece il rilascio.",
@@ -3024,8 +3030,8 @@
         "download_failed": "Il download è stato interrotto. Riprova.",
         "write_failed": "Il server non ha potuto scrivere l’aggiornamento. Il disco potrebbe essere pieno.",
         "not_writable": "Il server web non può scrivere alcuni file di Croon. Dagli il permesso di scrittura sulla cartella dell’installazione, poi riprova.",
-        "development_checkout": "Questa installazione è una copia di sviluppo (un checkout Git o cartelle collegate). Aggiornala invece con Git.",
-        "updates_by_deployment": "Il codice di questa installazione è distribuito dal deployment del progetto (config.php: updates.mode vale deployment), quindi il pannello non installa aggiornamenti. Metti i file della nuova versione nel repository e fai il deploy.",
+        "development_checkout": "Questa installazione è una copia di sviluppo di Croon (il suo codice sorgente, o cartelle di codice collegate da altrove), che un aggiornamento non sovrascrive mai. Aggiorna il codice sorgente da cui proviene.",
+        "updates_by_deployment": "Il codice di questa installazione arriva con la distribuzione del progetto (config.php: updates.mode è deployment), quindi il pannello non installa aggiornamenti. Aggiorna Croon dal pannello della tua installazione locale, fai commit e distribuisci.",
         "swap_failed": "La sostituzione del codice non è riuscita ed è stata annullata: il sito usa la versione precedente. Riprova.",
         "rollback_failed": "La sostituzione del codice non è riuscita e non si è potuta annullare del tutto. Ripristina via FTP i file conservati in storage/update/rollback (vedi la guida all’installazione).",
         "old_code_running": "Il server usa ancora la versione precedente. Riprova tra un attimo.",

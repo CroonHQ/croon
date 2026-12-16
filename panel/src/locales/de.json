@@ -3006,9 +3006,15 @@
       "uploading": "Upload läuft: {received} von {size}",
       "locked": {
         "deployment": {
-          "title": "Diese Installation wird durch Bereitstellen aktualisiert.",
-          "text": "Würdest du Croon hier aktualisieren, brächte die nächste Bereitstellung die Version aus deinem Repository zurück. Aktualisiere Croon in deinem lokalen Projekt, committe und stelle bereit."
+          "title": "Diese Installation wird per Deployment aktualisiert.",
+          "text": "Würdest du Croon hier aktualisieren, brächte das nächste Deployment die Version aus deinem Repository zurück. Aktualisiere Croon im Panel deiner lokalen Installation, committe und deploye: Das nächste Deployment bringt die neue Version hierher."
         }
+      },
+      "repository": {
+        "title": "Diese Installation ist ein Git-Repository.",
+        "text": "Das Update ändert die Dateien von Croon darin. Committe sie danach und deploye, damit deine anderen Installationen dieselbe Version bekommen.",
+        "updatedTitle": "Croon {to} wurde in den Dateien dieses Repositorys installiert.",
+        "updatedText": "Falls noch nicht geschehen, committe die geänderten Dateien (git status listet sie) und deploye, damit deine anderen Installationen sie auch bekommen."
       },
       "reasons": {
         "unreachable": "Der Release-Kanal war nicht erreichbar. Der Server blockiert womöglich ausgehende Verbindungen: Lade stattdessen das Release hoch.",
@@ -3024,8 +3030,8 @@
         "download_failed": "Der Download wurde unterbrochen. Versuche es erneut.",
         "write_failed": "Der Server konnte das Update nicht schreiben. Der Datenträger ist möglicherweise voll.",
         "not_writable": "Der Webserver kann einige Dateien von Croon nicht schreiben. Gib ihm Schreibrechte für den Installationsordner und versuche es erneut.",
-        "development_checkout": "Diese Installation ist eine Entwicklungskopie (ein Git-Checkout oder verlinkte Ordner). Aktualisiere sie stattdessen mit Git.",
-        "updates_by_deployment": "Der Code dieser Installation wird vom Deployment des Projekts ausgespielt (config.php: updates.mode steht auf deployment), daher installiert das Panel keine Updates. Lege die Dateien der neuen Version ins Repository und führe das Deployment aus.",
+        "development_checkout": "Diese Installation ist eine Entwicklungskopie von Croon (sein Quellcode oder von anderswo verlinkte Codeordner), die ein Update nie überschreibt. Aktualisiere die Quelle, aus der sie stammt.",
+        "updates_by_deployment": "Den Code dieser Installation bringt das Deployment des Projekts (config.php: updates.mode ist deployment), daher installiert das Panel keine Updates. Aktualisiere Croon im Panel deiner lokalen Installation, committe und deploye.",
         "swap_failed": "Das Ersetzen des Codes ist fehlgeschlagen und wurde rückgängig gemacht: Die Website läuft mit der vorherigen Version. Versuche es erneut.",
         "rollback_failed": "Das Ersetzen des Codes ist fehlgeschlagen und ließ sich nicht vollständig rückgängig machen. Stelle die in storage/update/rollback behaltenen Dateien per FTP wieder her (siehe Installationsanleitung).",
         "old_code_running": "Der Server läuft noch mit der vorherigen Version. Versuche es gleich noch einmal.",

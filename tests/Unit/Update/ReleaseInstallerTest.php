@@ -521,16 +521,40 @@ it('checks write access before it changes anything', function (): void {
         ->and(is_dir($container->updateStore()->path('rollback')))->toBeFalse();
 })->skip(fn(): bool => function_exists('posix_getuid') && posix_getuid() === 0, 'root writes anywhere');
 
-it('never overwrites a development copy', function (): void {
+it('never overwrites a development copy of Croon', function (string $copy): void {
     [$paths, $container, $release, $http] = updatableInstallation();
-    mkdir($paths->root . '/.git');
     $installer = releaseInstaller($container, $http, $release);
     [$ready] = runRelease($container, $installer, $installer->startFromCheck(releaseCheck($release), 'actor'));
+    if ($copy === 'source') {
+        mkdir($paths->root . '/panel/src', 0o777, true);
+        file_put_contents($paths->root . '/panel/install.html', '<!doctype html>');
+    } else {
+        // The code comes from another folder, as in Croon's own tests.
+        rename($paths->root . '/vendor', $paths->root . '/vendor-source');
+        symlink($paths->root . '/vendor-source', $paths->root . '/vendor');
+    }
 
     [$refused] = runRelease($container, $installer, $container->jobs()->save($installer->confirm($ready)));
 
     expect($refused->error)->toBe('development_checkout')
         ->and(installedFiles($paths, array_keys(INSTALLED_FILES)))->toBe(INSTALLED_FILES);
+})->with(['Croon\'s source' => 'source', 'linked code folders' => 'linked']);
+
+it('updates a project\'s Git repository, leaving the repository itself alone', function (): void {
+    [$paths, $container, $release, $http] = updatableInstallation();
+    mkdir($paths->root . '/.git');
+    file_put_contents($paths->root . '/.git/HEAD', "ref: refs/heads/main\n");
+    $installer = releaseInstaller($container, $http, $release);
+    [$ready] = runRelease($container, $installer, $installer->startFromCheck(releaseCheck($release), 'actor'));
+
+    [$swapped] = runRelease($container, $installer, $container->jobs()->save($installer->confirm($ready)));
+
+    expect($swapped->error)->toBe('old_code_running')
+        ->and(installedFiles($paths, ['index.php', 'src/Update/New.php']))->toBe([
+            'index.php' => RELEASE_FILES['index.php'],
+            'src/Update/New.php' => RELEASE_FILES['src/Update/New.php'],
+        ])
+        ->and(file_get_contents($paths->root . '/.git/HEAD'))->toBe("ref: refs/heads/main\n");
 });
 
 it('does not start an update, from the feed or an upload, where the deployment updates the code', function (): void {

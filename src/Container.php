@@ -1210,6 +1210,14 @@ final class Container
     }
 
     /**
+     * Replaces the installation's code with a staged release.
+     */
+    public function codeSwap(): CodeSwap
+    {
+        return new CodeSwap($this->paths->root, $this->updateStore(), $this->maintenance());
+    }
+
+    /**
      * Verifies releases with the keys in the code and those config.php adds.
      */
     public function releaseSignature(): ReleaseSignature
@@ -1287,7 +1295,7 @@ final class Container
             $this->http,
             $this->releaseSignature(),
             $store,
-            new CodeSwap($this->paths->root, $store, $this->maintenance()),
+            $this->codeSwap(),
             $this->maintenance(),
             $this->updateRequirements(),
             $this->jobs(),
@@ -1525,6 +1533,7 @@ final class Container
             $this->pro(),
             $proStatus,
             $this->config()->updates->mode,
+            $this->codeSwap()->isRepository(),
         );
 
         $catalog = new Catalog([

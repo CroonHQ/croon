@@ -39,6 +39,8 @@ use DateTimeZone;
  * `mode`, `builtin` or `deployment` (config.php `updates.mode`): with
  * `deployment` the panel announces newer releases but cannot install them
  * (`updates.start` and `updates.upload` refuse with `updates_by_deployment`);
+ * `repository`, whether the installation folder is a Git repository, whose
+ * files an update changes and that are then committed and deployed;
  * `pro`, null without the Pro package, or whether it loaded, its version,
  * and why it did not (`ProRefused`); and `proUpdate`, the version of the
  * Pro release the last check found to install, or null.
@@ -60,6 +62,7 @@ final readonly class GetUpdateStatus extends UpdateOperation
         private ProStatus $pro,
         private GetProStatus $proStatus,
         private UpdateMode $mode = UpdateMode::Builtin,
+        private bool $repository = false,
     ) {}
 
     public function name(): string
@@ -75,7 +78,7 @@ final readonly class GetUpdateStatus extends UpdateOperation
     public function describe(): Description
     {
         return new Description(
-            'Shows the installed version, whether this server can update (`mode`: `builtin` or `deployment`), the last check for updates, the running update job, maintenance mode, and the version of the Croon Pro release to install (`proUpdate`), without asking the release feed.',
+            'Shows the installed version, whether this server can update (`mode`: `builtin` or `deployment`), whether it is a Git repository (`repository`), the last check for updates, the running update job, maintenance mode, and the version of the Croon Pro release to install (`proUpdate`), without asking the release feed.',
             Shape::none(),
         );
     }
@@ -95,6 +98,7 @@ final readonly class GetUpdateStatus extends UpdateOperation
             'php' => PHP_VERSION,
             'feed' => $this->feedUrl,
             'mode' => $this->mode->value,
+            'repository' => $this->repository,
             'trusted' => $this->keys !== [],
             'outbound' => NativeHttpClient::available(),
             'requirements' => self::requirements($this->requirements->forUpdating()),

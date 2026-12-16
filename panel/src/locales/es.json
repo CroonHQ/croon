@@ -3007,8 +3007,14 @@
       "locked": {
         "deployment": {
           "title": "Esta instalación se actualiza desplegando.",
-          "text": "Si actualizaras Croon aquí, el próximo despliegue volvería a poner la versión de tu repositorio. Actualiza Croon en tu proyecto local, haz commit y despliega."
+          "text": "Si actualizaras Croon aquí, el siguiente despliegue volvería a poner la versión de tu repositorio. Actualiza Croon desde el panel de tu instalación local, haz commit y despliega: el siguiente despliegue traerá aquí la versión nueva."
         }
+      },
+      "repository": {
+        "title": "Esta instalación es un repositorio Git.",
+        "text": "La actualización cambia los archivos de Croon que contiene. Después, haz commit de ellos y despliega, para que tus otras instalaciones tengan la misma versión.",
+        "updatedTitle": "Croon {to} se ha instalado en los archivos de este repositorio.",
+        "updatedText": "Si aún no lo has hecho, haz commit de los archivos que ha cambiado (git status los lista) y despliega, para que también la tengan tus otras instalaciones."
       },
       "reasons": {
         "unreachable": "No se ha podido acceder al canal de versiones. Puede que el servidor bloquee las conexiones salientes: sube la versión.",
@@ -3024,8 +3030,8 @@
         "download_failed": "La descarga se ha interrumpido. Vuelve a intentarlo.",
         "write_failed": "El servidor no ha podido escribir la actualización. Puede que el disco esté lleno.",
         "not_writable": "El servidor web no puede escribir algunos archivos de Croon. Dale permiso de escritura en la carpeta de instalación y vuelve a intentarlo.",
-        "development_checkout": "Esta instalación es una copia de desarrollo (un checkout de Git o carpetas enlazadas). Actualízala con Git.",
-        "updates_by_deployment": "El código de esta instalación lo despliega el despliegue del proyecto (config.php: updates.mode vale deployment), así que el panel no instala actualizaciones. Pon los archivos de la nueva versión en el repositorio y despliega.",
+        "development_checkout": "Esta instalación es una copia de desarrollo de Croon (su código fuente, o carpetas de código enlazadas desde otro lugar), que una actualización nunca sobrescribe. Actualiza el código fuente del que viene.",
+        "updates_by_deployment": "El código de esta instalación lo trae el despliegue del proyecto (config.php: updates.mode es deployment), así que el panel no instala actualizaciones. Actualiza Croon desde el panel de tu instalación local, haz commit y despliega.",
         "swap_failed": "No se ha podido sustituir el código y se ha deshecho: el sitio ejecuta la versión anterior. Vuelve a intentarlo.",
         "rollback_failed": "No se ha podido sustituir el código ni deshacerlo del todo. Restaura por FTP los archivos guardados en storage/update/rollback (consulta la guía de instalación).",
         "old_code_running": "El servidor todavía ejecuta la versión anterior. Vuelve a intentarlo en un momento.",
