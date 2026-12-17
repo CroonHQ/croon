@@ -6,6 +6,14 @@ Every release of Croon, newest first. Each one is also on
 sites and extensions rely on, a minor version adds features, and a patch
 version fixes bugs.
 
+## 1.2.2 — 2026-12-17
+
+Croon runs on PHP 8.6 without notices.
+
+- PHP 8.6 deprecates class constants named `namespace`. The two Croon had
+  are renamed, so a host that shows PHP's notices no longer prints one
+  into the panel or the API's responses.
+
 ## 1.2.1 — 2026-12-16
 
 The panel updates a project kept in Git, so a local installation can bring

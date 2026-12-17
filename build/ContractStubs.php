@@ -73,7 +73,7 @@ final readonly class ContractStubs
 
         foreach ($class->getReflectionConstants(ReflectionClassConstant::IS_PUBLIC) as $constant) {
             if ($constant->getDeclaringClass()->name === $class->name && $promised($constant->name)) {
-                $type = $constant->hasType() ? self::type($constant->getType()) . ' ' : '';
+                $type = $constant->hasType() ? self::type($constant->getType(), $class->name) . ' ' : '';
                 $body[] = self::doc($constant->getDocComment(), '    ')
                     . "    public const {$type}{$constant->name} = " . self::value($constant->getValue()) . ';';
             }
@@ -85,7 +85,7 @@ final readonly class ContractStubs
             if ($declared && $promised($property->name) && ! ($constructor && $property->isPromoted())) {
                 $body[] = self::doc($property->getDocComment() ?: self::promotedDoc($class, $property->name), '    ')
                     . '    public ' . ($property->isStatic() ? 'static ' : '') . self::readonly($property, $class)
-                    . self::type($property->getType()) . ' $' . $property->name . ';';
+                    . self::type($property->getType(), $class->name) . ' $' . $property->name . ';';
             }
         }
 
@@ -162,7 +162,7 @@ final readonly class ContractStubs
     {
         $signature = 'public ' . ($method->isStatic() ? 'static ' : '') . 'function ' . $method->name
             . '(' . implode(', ', array_map(self::parameter(...), $method->getParameters())) . ')'
-            . ($method->hasReturnType() ? ': ' . self::type($method->getReturnType()) : '');
+            . ($method->hasReturnType() ? ': ' . self::type($method->getReturnType(), $method->getDeclaringClass()->name) : '');
 
         return self::doc($method->getDocComment(), '    ') . '    ' . $signature . ($abstract ? ';' : ' {}');
     }
@@ -179,7 +179,7 @@ final readonly class ContractStubs
         $promoted = $property !== null && $property->isPublic()
             ? 'public ' . self::readonly($property, $property->getDeclaringClass())
             : '';
-        $signature = $promoted . ($parameter->hasType() ? self::type($parameter->getType()) . ' ' : '')
+        $signature = $promoted . ($parameter->hasType() ? self::type($parameter->getType(), $parameter->getDeclaringClass()?->name) . ' ' : '')
             . ($parameter->isPassedByReference() ? '&' : '') . ($parameter->isVariadic() ? '...' : '')
             . '$' . $parameter->name;
 
@@ -251,17 +251,36 @@ final readonly class ContractStubs
             . '    ' . ($class->isInterface() ? 'interface ' : 'final class ') . $class->getShortName() . "\n    {\n    }\n}\n";
     }
 
-    private static function type(?ReflectionType $type): string
+    /**
+     * A type as declared. PHP 8.5 reflects `self` as the name of the class
+     * that declares it, so a class naming itself is written back as `self`:
+     * the stubs read the same on every PHP version Croon runs on.
+     */
+    private static function type(?ReflectionType $type, ?string $self = null): string
     {
         return match (true) {
             $type instanceof ReflectionNamedType => ($type->allowsNull() && $type->getName() !== 'mixed' && $type->getName() !== 'null' ? '?' : '')
-                . ($type->isBuiltin() || in_array($type->getName(), ['self', 'static'], true) ? $type->getName() : '\\' . $type->getName()),
+                . self::typeName($type, $self),
             $type instanceof ReflectionUnionType => implode('|', array_map(
-                static fn(ReflectionType $part): string => $part instanceof ReflectionIntersectionType ? '(' . self::type($part) . ')' : self::type($part),
+                static fn(ReflectionType $part): string => $part instanceof ReflectionIntersectionType ? '(' . self::type($part, $self) . ')' : self::type($part, $self),
                 $type->getTypes(),
             )),
-            $type instanceof ReflectionIntersectionType => implode('&', array_map(self::type(...), $type->getTypes())),
+            $type instanceof ReflectionIntersectionType => implode('&', array_map(
+                static fn(ReflectionType $part): string => self::type($part, $self),
+                $type->getTypes(),
+            )),
             default => throw new RuntimeException('A contract signature has no type where one is needed.'),
+        };
+    }
+
+    private static function typeName(ReflectionNamedType $type, ?string $self): string
+    {
+        $name = $type->getName();
+
+        return match (true) {
+            $self !== null && strcasecmp($name, $self) === 0 => 'self',
+            $type->isBuiltin(), in_array($name, ['self', 'static'], true) => $name,
+            default => '\\' . $name,
         };
     }
 

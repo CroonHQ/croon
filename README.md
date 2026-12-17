@@ -29,9 +29,9 @@ The rest of this file is for working on the source.
 
 ## Requirements
 
-- Runtime: PHP 8.3 or later with `pdo_sqlite` (or `pdo_mysql`), and `gd`
-  or `imagick` for image sizes. No SSH, Composer, Node, or Docker needed on
-  the server.
+- Runtime: PHP 8.3 or later (8.6 recommended) with `pdo_sqlite` (or
+  `pdo_mysql`), and `gd` or `imagick` for image sizes. No SSH, Composer,
+  Node, or Docker needed on the server.
 - Development: PHP 8.3, Composer 2, Node 24, pnpm 10.
 
 ## Setup

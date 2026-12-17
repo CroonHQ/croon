@@ -18,7 +18,7 @@ final readonly class ProManifest
     public const string PRODUCT = 'croon-pro';
 
     /** The namespace of Pro's classes, loaded from `pro/src/`. */
-    public const string NAMESPACE = 'Croon\\Pro\\';
+    public const string CLASS_PREFIX = 'Croon\\Pro\\';
 
     /**
      * @param  array<string, array{string, int}>  $files  SHA-256 and size of each file, by path inside `pro/`
@@ -73,11 +73,11 @@ final readonly class ProManifest
      */
     public function classFile(string $class): ?string
     {
-        if (! str_starts_with($class, self::NAMESPACE)) {
+        if (! str_starts_with($class, self::CLASS_PREFIX)) {
             return null;
         }
 
-        $path = 'src/' . str_replace('\\', '/', substr($class, strlen(self::NAMESPACE))) . '.php';
+        $path = 'src/' . str_replace('\\', '/', substr($class, strlen(self::CLASS_PREFIX))) . '.php';
 
         return isset($this->files[$path]) ? $path : null;
     }

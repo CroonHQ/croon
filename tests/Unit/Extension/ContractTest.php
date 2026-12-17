@@ -70,7 +70,7 @@ function contractMembers(ReflectionClass $class, ?array $members, bool $construc
 
     foreach ($class->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
         if ($property->getDeclaringClass()->name === $class->name) {
-            $add($property->name, ($property->isReadOnly() ? 'readonly ' : '') . $property->getType() . ' $' . $property->name);
+            $add($property->name, ($property->isReadOnly() ? 'readonly ' : '') . contractType($property->getType(), $class->name) . ' $' . $property->name);
         }
     }
 
@@ -78,7 +78,7 @@ function contractMembers(ReflectionClass $class, ?array $members, bool $construc
         if ($method->getDeclaringClass()->name === $class->name && (! $method->isConstructor() || $constructor)) {
             $add($method->name, ($method->isStatic() ? 'static ' : '') . $method->name
                 . '(' . implode(', ', array_map(contractParameter(...), $method->getParameters())) . ')'
-                . ($method->isConstructor() ? '' : ': ' . $method->getReturnType()));
+                . ($method->isConstructor() ? '' : ': ' . contractType($method->getReturnType(), $class->name)));
         }
     }
 
@@ -87,9 +87,21 @@ function contractMembers(ReflectionClass $class, ?array $members, bool $construc
     return $lines;
 }
 
+/**
+ * A type as declared. PHP 8.5 reflects `self` as the name of the class that
+ * declares it, so a class naming itself is written back as `self`: the
+ * contract reads the same on every PHP version Croon runs on.
+ */
+function contractType(?ReflectionType $type, ?string $self): string
+{
+    $written = (string) $type;
+
+    return $self === null ? $written : (string) preg_replace('/(?<![\\\\\w])' . preg_quote($self, '/') . '(?![\\\\\w])/i', 'self', $written);
+}
+
 function contractParameter(ReflectionParameter $parameter): string
 {
-    $signature = $parameter->getType() . ' ' . ($parameter->isPassedByReference() ? '&' : '') . ($parameter->isVariadic() ? '...' : '') . '$' . $parameter->name;
+    $signature = contractType($parameter->getType(), $parameter->getDeclaringClass()?->name) . ' ' . ($parameter->isPassedByReference() ? '&' : '') . ($parameter->isVariadic() ? '...' : '') . '$' . $parameter->name;
 
     if (! $parameter->isDefaultValueAvailable()) {
         return $signature;

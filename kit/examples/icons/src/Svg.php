@@ -28,7 +28,7 @@ final readonly class Svg
 {
     public const int MAX_LENGTH = 20_000;
 
-    private const string NAMESPACE = 'http://www.w3.org/2000/svg';
+    private const string SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
     private const array ELEMENTS = [
         'svg', 'g', 'defs', 'title', 'desc',
@@ -74,7 +74,7 @@ final readonly class Svg
         libxml_use_internal_errors($previous);
         $root = $document->documentElement;
 
-        if (! $parsed || $root === null || $root->localName !== 'svg' || $root->namespaceURI !== self::NAMESPACE) {
+        if (! $parsed || $root === null || $root->localName !== 'svg' || $root->namespaceURI !== self::SVG_NAMESPACE) {
             return 'not_svg';
         }
 
@@ -91,7 +91,7 @@ final readonly class Svg
     private static function isSafe(DOMElement $element): bool
     {
         // Unprefixed only: a browser reads an inlined `<s:svg>` as HTML, not SVG.
-        if ($element->namespaceURI !== self::NAMESPACE || $element->prefix !== '' || ! in_array($element->localName, self::ELEMENTS, true)) {
+        if ($element->namespaceURI !== self::SVG_NAMESPACE || $element->prefix !== '' || ! in_array($element->localName, self::ELEMENTS, true)) {
             return false;
         }
 
