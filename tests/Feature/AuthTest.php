@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Croon\Auth\ActorType;
 use Croon\Auth\Authenticator;
+use Croon\Auth\LoginThrottle;
 use Croon\Tests\Support\TemporaryInstallation;
 use Croon\Users\PasswordHasher;
 use Croon\Users\Role;
@@ -76,6 +77,36 @@ it('throttles repeated failures, even with the right password afterwards', funct
 
     expect($response->getStatusCode())->toBe(429)
         ->and(body($response)['retryAfter'] ?? 0)->toBeGreaterThan(0);
+});
+
+it('throttles failures for one email from many addresses, even with the right password afterwards', function (): void {
+    $paths = TemporaryInstallation::create(installed: true);
+    createUser($paths, Role::Admin);
+    $signIn = static fn(string $address, string $password): Response => request('POST', '/api/auth/login', $paths->root, ['REMOTE_ADDR' => $address], json_encode(['email' => 'ada@example.com', 'password' => $password], JSON_THROW_ON_ERROR));
+
+    foreach (range(1, LoginThrottle::MAXIMUM_FAILURES_PER_EMAIL) as $attempt) {
+        expect($signIn("203.0.113.{$attempt}", 'not the password')->getStatusCode())->toBe(401);
+    }
+
+    $refused = $signIn('198.51.100.7', TEST_PASSWORD);
+
+    expect($refused->getStatusCode())->toBe(429)
+        ->and(body($refused)['retryAfter'] ?? 0)->toBeGreaterThan(0)
+        ->and($signIn('198.51.100.7', TEST_PASSWORD)->getStatusCode())->toBe(429);
+});
+
+it('forgets the failures for an email once its person signs in', function (): void {
+    $paths = TemporaryInstallation::create(installed: true);
+    createUser($paths, Role::Admin);
+    $signIn = static fn(string $address, string $password): Response => request('POST', '/api/auth/login', $paths->root, ['REMOTE_ADDR' => $address], json_encode(['email' => 'ada@example.com', 'password' => $password], JSON_THROW_ON_ERROR));
+
+    foreach ([1, 2] as $round) {
+        foreach (range(1, LoginThrottle::MAXIMUM_FAILURES_PER_EMAIL - 1) as $attempt) {
+            $signIn("203.0.113.{$attempt}", 'not the password');
+        }
+
+        expect($signIn('198.51.100.7', TEST_PASSWORD)->getStatusCode())->toBe(200);
+    }
 });
 
 it('refuses sign-in requests from other sites', function (): void {

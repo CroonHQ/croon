@@ -231,6 +231,20 @@ it('stops an address that keeps sending wrong recovery codes', function (): void
         ->and(is_file($paths->storage('recover')))->toBeTrue();
 });
 
+it('counts the wrong recovery codes of one IPv6 network together', function (): void {
+    $paths = TemporaryInstallation::create(installed: true);
+    createUser($paths, Role::Admin);
+    file_put_contents($paths->storage('recover'), RECOVERY_CODE);
+    $send = static fn(string $address): Response => request('POST', '/api/auth/recover', $paths->root, ['REMOTE_ADDR' => $address], json_encode(['code' => 'a wrong recovery code', 'password' => 'a new long password'], JSON_THROW_ON_ERROR));
+
+    foreach (range(1, Croon\Http\Controller\RecoveryController::MAXIMUM_WRONG_CODES) as $attempt) {
+        $send('2001:db8:1:2::' . $attempt);
+    }
+
+    expect($send('2001:db8:1:2::ffff')->getStatusCode())->toBe(429)
+        ->and($send('2001:db8:1:3::1')->getStatusCode())->toBe(422);
+});
+
 it('refuses recovery from another site', function (): void {
     $paths = TemporaryInstallation::create(installed: true);
     createUser($paths, Role::Admin);

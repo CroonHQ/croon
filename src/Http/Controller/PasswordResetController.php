@@ -61,8 +61,9 @@ final readonly class PasswordResetController implements Controller
             LoginThrottle::resetEmailKey($email) => LoginThrottle::MAXIMUM_RESETS_PER_EMAIL,
             LoginThrottle::resetAddressKey($request->getClientIp() ?? '') => LoginThrottle::MAXIMUM_RESETS_PER_ADDRESS,
         ];
+        // Each request is counted before it is answered, so those sent at once cannot all pass.
         $retryAfter = max(array_map(
-            static fn(string $key, int $maximum): int => $throttle->retryAfter($key, $maximum),
+            static fn(string $key, int $maximum): int => $throttle->attempt($key, $maximum),
             array_keys($limits),
             $limits,
         ));
@@ -73,10 +74,6 @@ final readonly class PasswordResetController implements Controller
                 'Too many password reset requests. Try again later.',
                 ['retryAfter' => $retryAfter],
             );
-        }
-
-        foreach (array_keys($limits) as $key) {
-            $throttle->recordFailure($key);
         }
 
         $locale = $body['locale'] ?? null;

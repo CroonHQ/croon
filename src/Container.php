@@ -483,7 +483,7 @@ final class Container
      */
     public function recovery(): Recovery
     {
-        return new Recovery($this->paths->storage('recover'), $this->users(), $this->sessions(), $this->signInLimit(), $this->clock);
+        return new Recovery($this->paths->storage('recover'), $this->users(), $this->sessions(), $this->agentConnections(), $this->signInLimit(), $this->clock);
     }
 
     /**
@@ -540,7 +540,7 @@ final class Container
 
     public function accountLinks(): AccountLinks
     {
-        return new AccountLinks($this->users(), $this->userLinks(), $this->sessions());
+        return new AccountLinks($this->users(), $this->userLinks(), $this->sessions(), $this->agentConnections());
     }
 
     /**
@@ -571,7 +571,7 @@ final class Container
      */
     public function mailSettings(): MailSettingsRepository
     {
-        return MailSettingsRepository::withSecret($this->connection(), $this->clock, $this->config()->secret);
+        return MailSettingsRepository::withSecret($this->connection(), $this->clock, $this->config()->secret, $this->paths->storage());
     }
 
     /**
@@ -1643,7 +1643,7 @@ final class Container
             new VerifyBackup($backupVerifier),
             new DeleteBackup($backups, $jobs),
             new UploadBackup($this->uploads(), $backups, $this->config()->installationId),
-            new RestoreBackup($backupRestorer),
+            new RestoreBackup($backupRestorer, $this->mailSettings()),
             new ListPackages($packages, $jobs, $project, $this->config()->updates->feed),
             new CreatePackage($packageBuilder, $this->packageRelease()),
             new UploadPackage($this->uploads(), $packages),

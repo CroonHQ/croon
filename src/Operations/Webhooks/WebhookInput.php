@@ -162,7 +162,11 @@ final readonly class WebhookInput
      * secret, and headers alone keeps them as stored, still unreadable; one
      * that sends any of them must send every unreadable one, since a
      * webhook is never half re-entered (`url`, `secret`, or `headers`:
-     * `required`).
+     * `required`). Header values, which every request carries, are kept
+     * only for the address they were saved for: a change of URL sends the
+     * headers again, or none, so their values are never sent to another
+     * address (`headers`: `required`). The secret stays: it signs requests
+     * and is never sent.
      *
      * @throws ValidationFailed
      */
@@ -183,6 +187,10 @@ final readonly class WebhookInput
             }
 
             $unreadable = [];
+        }
+
+        if ($this->url !== null && $this->url !== $webhook->url && $webhook->headers !== [] && $this->headers === null) {
+            throw new ValidationFailed([Webhook::HEADERS => 'required']);
         }
 
         return new Webhook(

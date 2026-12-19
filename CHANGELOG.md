@@ -6,6 +6,33 @@ Every release of Croon, newest first. Each one is also on
 sites and extensions rely on, a minor version adds features, and a patch
 version fixes bugs.
 
+## 1.3.0 — 2026-12-19
+
+Security fixes found in a review of Croon, of moderate severity. None is
+known to have been used against a site. Update when you can.
+
+- Sign-ins, password resets, and recovery count each attempt before
+  checking it, so attempts sent at once share one limit. An IPv6 network
+  counts as one address, and failed sign-ins for one email are limited
+  from any address.
+- Changing your own password or email limits wrong guesses of the current
+  password like sign-ins.
+- Choosing a password again from a reset link or recovery also
+  disconnects that person's agents, not only their sessions.
+- One address registers a limited number of agent clients in an hour.
+- The SMTP password is kept for the server it was entered for: change the
+  server, port, encryption, or username and Settings › Email asks for it
+  again. A backup restored over other mail settings does the same.
+- A webhook whose address changes asks for its headers again, or to
+  replace them with none.
+- Importing a package writes only schema files that a server cannot run.
+- A request to a public endpoint can remove only the files it uploaded.
+- PHP warnings no longer reach the answers of the API.
+- Extensions: public endpoints count and check an attempt in one call
+  (`attempt()` on the throttle) and read the sender's network
+  (`clientNetwork()` on the request).
+- Symfony's components are updated to 7.4.27.
+
 ## 1.2.2 — 2026-12-17
 
 Croon runs on PHP 8.6 without notices.

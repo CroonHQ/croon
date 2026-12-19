@@ -133,6 +133,39 @@ test.describe.serial('Webhooks and sync', () => {
     expect((await received(page))[1]?.headers['x-croon-event']).toBe('webhook.test')
   })
 
+  test('asks for the headers again when the address of a webhook changes', async ({ page }) => {
+    await signIn(page)
+    const { webhook } = await adminOperation<{ webhook: { id: string } }>(page, 'webhooks.create', {
+      name: 'With a key',
+      url: `${receiver}/with-a-key`,
+      events: ['record.published'],
+      headers: [{ name: 'Authorization', value: 'Bearer one' }],
+      allowPrivateNetwork: true,
+    })
+    await page.goto('/admin/integrations?tab=webhooks')
+    await page.getByRole('button', { name: 'Actions for With a key' }).click()
+    await page.getByRole('menuitem', { name: 'Edit' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Edit With a key' })
+    const again = dialog.getByText('If the address changes, enter the headers again')
+    await expect(again).toHaveCount(0)
+
+    await dialog.getByLabel('URL', { exact: true }).fill(`${receiver}/another-address`)
+    await expect(again).toBeVisible()
+
+    // Saving as it is is refused, with the same words.
+    await dialog.getByRole('button', { name: 'Save' }).click()
+    await expect(
+      dialog.getByRole('alert').filter({ hasText: 'If the address changes' }),
+    ).toBeVisible()
+
+    await dialog.getByRole('button', { name: 'Replace headers' }).click()
+    await dialog.getByRole('button', { name: 'Remove header 1' }).click()
+    await dialog.getByRole('button', { name: 'Save' }).click()
+
+    await expect(page.getByText('With a key saved successfully')).toBeVisible()
+    await adminOperation(page, 'webhooks.delete', { id: webhook.id })
+  })
+
   test('moves a webhook used as a build hook to Deploys once confirmed', async ({ page }) => {
     await signIn(page)
     const { webhook } = await adminOperation<{ webhook: { id: string } }>(page, 'webhooks.create', {

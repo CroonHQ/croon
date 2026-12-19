@@ -38,7 +38,7 @@ describe('the Email form', () => {
   it('sends the password only when one is typed, and the port as a number', () => {
     const form = toForm(SAVED, '')
 
-    expect(toInput(form)).toEqual({
+    expect(toInput(form, SAVED)).toEqual({
       transport: 'smtp',
       fromAddress: '',
       fromName: 'Acme',
@@ -48,12 +48,38 @@ describe('the Email form', () => {
       smtpEncryption: 'tls',
       smtpUsername: 'web',
     })
-    expect(toInput({ ...form, smtpPassword: ' secret ', smtpPort: 'x' })).toMatchObject({
+    expect(toInput({ ...form, smtpPassword: ' secret ', smtpPort: 'x' }, SAVED)).toMatchObject({
       smtpPassword: ' secret ',
       smtpPort: 'x',
     })
-    expect(toInput({ ...form, smtpPort: 587 })).toMatchObject({ smtpPort: 587 })
-    expect(toInput({ ...form, clearSmtpPassword: true })).toMatchObject({ clearSmtpPassword: true })
+    expect(toInput({ ...form, smtpPort: 587 }, SAVED)).toMatchObject({ smtpPort: 587 })
+    expect(toInput({ ...form, clearSmtpPassword: true }, SAVED)).toMatchObject({
+      clearSmtpPassword: true,
+    })
+  })
+
+  it('sends the SMTP server as saved while the form does not show it', () => {
+    const hidden = {
+      ...toForm(SAVED, ''),
+      smtpHost: 'smtp.elsewhere.example',
+      smtpPort: '25',
+      smtpUsername: 'other',
+      smtpPassword: 'typed',
+      clearSmtpPassword: true,
+    }
+
+    for (const transport of ['php', 'off'] as const) {
+      expect(toInput({ ...hidden, transport }, SAVED)).toEqual({
+        transport,
+        fromAddress: '',
+        fromName: 'Acme',
+        panelUrl: 'https://cms.example.com',
+        smtpHost: 'smtp.example.com',
+        smtpPort: 465,
+        smtpEncryption: 'tls',
+        smtpUsername: 'web',
+      })
+    }
   })
 })
 

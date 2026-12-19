@@ -16,6 +16,14 @@ if (PHP_VERSION_ID < 80300) {
     exit;
 }
 
+// Whatever PHP has to say goes to the server's log, never into an answer:
+// a warning would show paths of the server and break the JSON around it.
+// A host that disables `ini_set` keeps its own setting.
+if (function_exists('ini_set')) {
+    ini_set('display_errors', '0');
+    ini_set('log_errors', '1');
+}
+
 require __DIR__ . '/vendor/autoload.php';
 
 $app = new Croon\Application(__DIR__);

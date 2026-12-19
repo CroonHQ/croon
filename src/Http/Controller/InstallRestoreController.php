@@ -6,7 +6,6 @@ namespace Croon\Http\Controller;
 
 use Croon\Auth\Actor;
 use Croon\Auth\Authenticator;
-use Croon\Auth\LoginThrottle;
 use Croon\Http\Controller;
 use Croon\Http\HttpError;
 use Croon\Http\JsonBody;
@@ -147,8 +146,7 @@ final readonly class InstallRestoreController implements Controller
         $password = is_string($body['password'] ?? null) ? $body['password'] : '';
         $services = $this->restore->services();
         $throttle = $services->loginThrottle();
-        $key = LoginThrottle::key($email, $request->getClientIp() ?? '');
-        $retryAfter = $throttle->retryAfter($key);
+        $retryAfter = $throttle->signIn($email, $request->getClientIp() ?? '');
 
         if ($retryAfter > 0) {
             throw new HttpError(Response::HTTP_TOO_MANY_REQUESTS, 'Too many failed sign-in attempts. Try again later.', ['retryAfter' => $retryAfter]);
@@ -157,12 +155,10 @@ final readonly class InstallRestoreController implements Controller
         $secret = $this->restore->signIn($email, $password);
 
         if ($secret === null) {
-            $throttle->recordFailure($key);
-
             throw new HttpError(Response::HTTP_UNAUTHORIZED, 'The email or the password is not correct.');
         }
 
-        $throttle->clear($key);
+        $throttle->signedIn($email, $request->getClientIp() ?? '');
         $response = $this->answer($request, $this->restore->job(), $this->packages->all());
         $response->headers->setCookie(SessionCookie::create($request, $secret, $services->clock->now()));
 

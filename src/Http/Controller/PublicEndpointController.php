@@ -375,7 +375,9 @@ final readonly class PublicEndpointController implements Controller
     }
 
     /**
-     * Deletes a file PHP received that the request still holds, nested or not.
+     * Deletes a file PHP received that the request still holds, nested or
+     * not. One PHP did not receive itself is left alone: its path is whatever
+     * the request claimed, and may be a file of the server.
      */
     private static function removeUploaded(mixed $uploaded): void
     {
@@ -387,7 +389,7 @@ final readonly class PublicEndpointController implements Controller
             return;
         }
 
-        if ($uploaded instanceof UploadedFile && $uploaded->getPathname() !== '' && is_file($uploaded->getPathname())) {
+        if ($uploaded instanceof UploadedFile && $uploaded->isValid() && is_file($uploaded->getPathname())) {
             unlink($uploaded->getPathname());
         }
     }

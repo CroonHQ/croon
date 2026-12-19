@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Croon\Extension;
 
+use Croon\Auth\LoginThrottle;
+
 /**
  * A request to a public endpoint as the core read it: what the endpoint
  * needs, never the framework's request, so a package never depends on
@@ -33,6 +35,15 @@ final readonly class PublicRequest
         public string $clientIp = '',
         private array $headers = [],
     ) {}
+
+    /**
+     * What to count the sender's requests under: `clientIp`, or the /64
+     * network of an IPv6 address, which is what one connection is given.
+     */
+    public function clientNetwork(): string
+    {
+        return LoginThrottle::network($this->clientIp);
+    }
 
     /**
      * A request header, by any letter case, or null when it was not sent.

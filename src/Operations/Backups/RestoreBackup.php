@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Croon\Operations\Backups;
 
 use Croon\Backups\Restore\BackupRestorer;
+use Croon\Mail\MailSettingsRepository;
 use Croon\Operations\Description;
 use Croon\Operations\Destructive;
 use Croon\Operations\ForPeople;
@@ -20,7 +21,7 @@ use Croon\Operations\Shape;
  */
 final readonly class RestoreBackup extends BackupOperation implements Destructive, ForPeople
 {
-    public function __construct(private BackupRestorer $restorer) {}
+    public function __construct(private BackupRestorer $restorer, private MailSettingsRepository $mail) {}
 
     public function name(): string
     {
@@ -57,6 +58,9 @@ final readonly class RestoreBackup extends BackupOperation implements Destructiv
     public function execute(object $input, OperationContext $context): array
     {
         assert($input instanceof BackupFileInput);
+        // Reading the mail settings binds a password saved before passwords were
+        // bound to its server, so the backup cannot bring it back beside another.
+        $this->mail->get();
 
         return ['job' => $this->restorer->start($input->file, $context->personId())->toArray()];
     }

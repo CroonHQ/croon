@@ -73,16 +73,32 @@ export function toForm(settings: MailSettings, fallbackUrl: string): MailForm {
 /**
  * What `mail.update` takes from the form: a port that is not a whole
  * number goes as typed, for the server to refuse, and the password only
- * when one was typed.
+ * when one was typed. The SMTP server is the form's only while the form
+ * shows it: with another way of sending it goes as `saved` has it, so
+ * nothing typed there and then hidden is saved, or refused out of sight.
  */
-export function toInput(form: MailForm): Record<string, unknown> {
-  const port = String(form.smtpPort).trim()
-
-  return {
+export function toInput(form: MailForm, saved: MailSettings): Record<string, unknown> {
+  const sender = {
     transport: form.transport,
     fromAddress: form.fromAddress.trim(),
     fromName: form.fromName.trim(),
     panelUrl: form.panelUrl.trim(),
+  }
+
+  if (form.transport !== 'smtp') {
+    return {
+      ...sender,
+      smtpHost: saved.smtpHost,
+      smtpPort: saved.smtpPort,
+      smtpEncryption: saved.smtpEncryption,
+      smtpUsername: saved.smtpUsername,
+    }
+  }
+
+  const port = String(form.smtpPort).trim()
+
+  return {
+    ...sender,
     smtpHost: form.smtpHost.trim(),
     smtpPort: /^\d+$/.test(port) ? Number(port) : port,
     smtpEncryption: form.smtpEncryption,
@@ -95,8 +111,8 @@ export function toInput(form: MailForm): Record<string, unknown> {
 /**
  * Whether the mail form shows the error of `key` next to an input: the
  * sender inputs show unless mail is off, and the SMTP ones only for SMTP.
- * Every value is sent whatever the transport, so a hidden one can still be
- * refused.
+ * The sender is sent whatever the transport, so a hidden input can still
+ * be refused.
  */
 export function isMailErrorShown(key: string, transport: MailTransport): boolean {
   if (key === 'transport') return true

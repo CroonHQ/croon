@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Croon\Operations\Mail;
 
+use Croon\Mail\MailSettings;
 use Croon\Operations\Description;
 use Croon\Operations\MasksLoggedInput;
 use Croon\Operations\OperationContext;
 use Croon\Operations\Shape;
+use Croon\Validation\ValidationFailed;
 
 /**
  * Sets how the installation sends email, the whole settings at once:
@@ -16,8 +18,11 @@ use Croon\Operations\Shape;
  * to: required, `http` or `https`, without a query), and the SMTP server's
  * `smtpHost` (required for `smtp`), `smtpPort`, `smtpEncryption` (`auto`,
  * `tls`, `none`), `smtpUsername`, and `smtpPassword`, which an empty or
- * absent value keeps and `clearSmtpPassword` removes. The operation log
- * never keeps the password. Answers as `mail.get`.
+ * absent value keeps and `clearSmtpPassword` removes. A saved password is
+ * kept only for the server it was saved for: a change of host, port,
+ * encryption, or username takes it again or removes it, so nobody who
+ * may save these settings has it sent to a server of their own. The
+ * operation log never keeps the password. Answers as `mail.get`.
  */
 final readonly class UpdateMailSettings extends MailOperation implements MasksLoggedInput
 {
@@ -34,7 +39,7 @@ final readonly class UpdateMailSettings extends MailOperation implements MasksLo
     public function describe(): Description
     {
         return new Description(
-            'Saves the mail settings, whole: keys left out take their default, except the SMTP password, which is sent only to change it or removed with `clearSmtpPassword`. Returns what `mail.get` does.',
+            'Saves the mail settings, whole: keys left out take their default, except the SMTP password, which is sent only to change it or removed with `clearSmtpPassword`; a saved one must be sent again, or removed, when `smtpHost`, `smtpPort`, `smtpEncryption`, or `smtpUsername` changes (`smtpPassword: required`). Returns what `mail.get` does.',
             Shape::object([
                 'transport' => Shape::enum('How email is sent; `off` disables it.', ['php', 'smtp', 'off']),
                 'panelUrl' => Shape::string('Public address of the panel, used in the links of emails.', maxLength: 255),
@@ -67,12 +72,30 @@ final readonly class UpdateMailSettings extends MailOperation implements MasksLo
     public function execute(object $input, OperationContext $context): array
     {
         assert($input instanceof UpdateMailSettingsInput);
-        $this->settings->save($this->settings->get(), $input->settings, $context->actor->id);
+        $saved = $this->settings->get();
+
+        // A saved password goes only to the server it was saved for: sent to
+        // another one, whoever runs that server would read it.
+        if ($saved->smtpPasswordSet && $input->smtpPassword === null && ! $input->clearSmtpPassword && self::server($saved) !== self::server($input->settings)) {
+            throw new ValidationFailed(['smtpPassword' => 'required']);
+        }
+
+        $this->settings->save($saved, $input->settings, $context->actor->id);
 
         if ($input->smtpPassword !== null || $input->clearSmtpPassword) {
             $this->settings->savePassword($input->smtpPassword, $context->actor->id);
         }
 
         return $this->answer($this->settings->get());
+    }
+
+    /**
+     * Where and how a password is sent: what a saved one is bound to.
+     *
+     * @return array{string, int, string, string}
+     */
+    private static function server(MailSettings $settings): array
+    {
+        return [strtolower($settings->smtpHost), $settings->smtpPort, $settings->smtpEncryption->value, $settings->smtpUsername];
     }
 }

@@ -150,7 +150,7 @@ final readonly class Installer
 
                 // The address the admin is installing from is the one they reach the panel by.
                 if ($address !== null) {
-                    $mail = MailSettingsRepository::withSecret($connection, new SystemClock(), $config->secret);
+                    $mail = MailSettingsRepository::withSecret($connection, new SystemClock(), $config->secret, $this->paths->storage());
                     $mail->save(new MailSettings(), new MailSettings(panelUrl: $address), $adminId);
                 }
 

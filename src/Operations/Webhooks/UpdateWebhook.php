@@ -15,7 +15,9 @@ use Croon\Support\Timestamp;
  * those left out keep their value. The URL is sent only to change it (it
  * is never shown again), `secret` null removes the secret, and `headers`
  * replaces every custom header (their values are never shown, so changing
- * one means sending them all). The URL is resolved again only when it or
+ * one means sending them all). Header values are kept only for the address
+ * they were saved for, so a URL that changes takes the headers again, or
+ * none (`headers: required`). The URL is resolved again only when it or
  * `allowPrivateNetwork` changes.
  */
 final readonly class UpdateWebhook extends WebhookOperation implements MasksLoggedInput
@@ -33,7 +35,7 @@ final readonly class UpdateWebhook extends WebhookOperation implements MasksLogg
     public function describe(): Description
     {
         return new Description(
-            'Changes a webhook; keys left out keep their value. `url` is sent only to change it, `secret` null removes the secret, and `headers` replaces every custom header, so send them all.',
+            'Changes a webhook; keys left out keep their value. `url` is sent only to change it, `secret` null removes the secret, and `headers` replaces every custom header, so send them all. Header values are kept only for the address they were saved for: with a `url` that changes, send `headers` again, or an empty list (`headers: required` otherwise).',
             Shape::object([
                 'id' => Shape::uuid('ID of the webhook.'),
                 'name' => Shape::string('Name of the webhook.', maxLength: 100)->optional(),

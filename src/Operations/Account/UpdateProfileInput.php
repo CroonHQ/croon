@@ -13,5 +13,6 @@ final readonly class UpdateProfileInput
         public string $name,
         public string $email,
         public ?string $currentPassword,
+        public bool $passwordConfirmed = false,
     ) {}
 }

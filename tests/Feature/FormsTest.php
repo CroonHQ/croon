@@ -479,6 +479,20 @@ function formsCallAs(Paths $paths, string $name, array $input): Response
     return operation($paths, signIn($paths), $name, $input);
 }
 
+it('never deletes a file the request names that PHP did not receive', function (): void {
+    [$content] = formsContent();
+    $victim = (string) tempnam(sys_get_temp_dir(), 'croon-victim');
+    file_put_contents($victim, 'kept');
+
+    formsRequest($content->paths, 'POST', '/contact', server: ['CONTENT_TYPE' => 'multipart/form-data; boundary=x'], fields: ['name' => 'Ada', 'email' => 'ada@example.com'], files: [
+        'cv' => new UploadedFile($victim, 'cv.pdf', 'application/pdf', UPLOAD_ERR_OK, false),
+    ]);
+
+    expect(is_file($victim))->toBeTrue();
+
+    unlink($victim);
+});
+
 it('tells record watchers of a deleted submission, whose files go once the deletion commits', function (): void {
     [$content] = formsContent();
     [$id, $file] = formsSubmissionWithFile($content->paths);

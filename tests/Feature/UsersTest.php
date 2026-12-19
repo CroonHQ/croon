@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Croon\Auth\Authenticator;
+use Croon\Auth\LoginThrottle;
 use Croon\Config\DatabaseConfig;
 use Croon\Container;
 use Croon\Database\Connection;
@@ -349,8 +350,9 @@ it('throttles sign-in attempts for an email from an address in the database', fu
 
     $connection = (new Container($paths))->connection();
 
+    // The refused attempt is counted too: each one is, before its password is checked.
     expect(signInWith($paths, 'ADA@example.com', TEST_PASSWORD)->getStatusCode())->toBe(429)
-        ->and($connection->fetchValue('SELECT failures FROM ' . $connection->table('login_attempts')))->toBe(5);
+        ->and($connection->fetchValue('SELECT failures FROM ' . $connection->table('login_attempts')))->toBe(6);
 });
 
 it('lets people change their own name, email, and password', function (): void {
@@ -421,6 +423,54 @@ it('leaves people and roles to people, never to API tokens', function (string $n
 
     expect(json(operation($paths, $token, $name, ['id' => '019a8b7c-0000-7000-8000-000000000000', 'email' => 'x@example.com', 'role' => 'editor', 'name' => 'X', 'permissions' => []]), 'reason'))->toBe('users_only');
 })->with(['users.list', 'users.invite', 'users.reinvite', 'users.createResetLink', 'users.updateRole', 'users.deactivate', 'users.reactivate', 'users.delete', 'roles.list', 'roles.create', 'roles.update', 'roles.delete']);
+
+it('counts only guesses of the current password, and forgets them once it is right', function (): void {
+    [$paths] = peopleFixture();
+    createUser($paths, Role::Editor, 'grace@example.com');
+    $session = signIn($paths, 'grace@example.com');
+    $connection = (new Container($paths))->connection();
+    $counted = static function () use ($connection): int {
+        $failures = $connection->fetchValue('SELECT COALESCE(SUM(failures), 0) FROM ' . $connection->table('login_attempts'));
+
+        return is_numeric($failures) ? (int) $failures : 0;
+    };
+
+    // The same email needs no password, so one sent with it is no guess.
+    foreach (range(1, 6) as $attempt) {
+        expect(operation($paths, $session, 'profile.update', ['name' => 'Grace ' . $attempt, 'email' => 'grace@example.com', 'currentPassword' => 'wrong guess'])->getStatusCode())->toBe(200);
+    }
+
+    expect($counted())->toBe(0);
+
+    foreach (range(1, 4) as $attempt) {
+        operation($paths, $session, 'password.update', ['currentPassword' => 'wrong guess', 'password' => NEW_PASSWORD]);
+    }
+
+    expect($counted())->toBe(4)
+        ->and(operation($paths, $session, 'password.update', ['currentPassword' => TEST_PASSWORD, 'password' => NEW_PASSWORD])->getStatusCode())->toBe(200)
+        ->and($counted())->toBe(0);
+
+    // The right password with an email someone else has: refused, and no guess stays counted.
+    foreach (range(1, 6) as $attempt) {
+        expect(json(operation($paths, $session, 'profile.update', ['name' => 'Grace', 'email' => 'ada@example.com', 'currentPassword' => NEW_PASSWORD]), 'errors'))->toBe(['email' => 'taken']);
+    }
+
+    expect($counted())->toBe(0);
+});
+
+it('counts a guess of the current password before checking it, so guesses made at once share one limit', function (): void {
+    [$paths] = peopleFixture();
+    $grace = createUser($paths, Role::Editor, 'grace@example.com');
+    $session = signIn($paths, 'grace@example.com');
+    $throttle = (new Container($paths))->loginThrottle();
+
+    // Five guesses that were counted and have not been answered yet.
+    foreach (range(1, 5) as $guess) {
+        expect($throttle->attempt(LoginThrottle::accountKey($grace->id)))->toBe(0);
+    }
+
+    expect(operation($paths, $session, 'password.update', ['currentPassword' => TEST_PASSWORD, 'password' => NEW_PASSWORD])->getStatusCode())->toBe(429);
+});
 
 it('throttles wrong current passwords like sign-ins, and a new password revokes pending links', function (): void {
     [$paths, $admin] = peopleFixture();

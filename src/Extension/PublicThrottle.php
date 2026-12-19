@@ -23,4 +23,13 @@ interface PublicThrottle
      * Counts an attempt under `$key`.
      */
     public function hit(string $key): void;
+
+    /**
+     * Counts an attempt under `$key` and answers the seconds to wait when
+     * it is one more than `$max` in the last `$windowSeconds` (from a
+     * second to a day), or null when it may go on. Use it, and not
+     * `retryAfter()` then `hit()`, to limit what is sent: attempts made
+     * at the same moment are each counted before any is answered.
+     */
+    public function attempt(string $key, int $max, int $windowSeconds): ?int;
 }

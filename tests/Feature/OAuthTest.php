@@ -7,6 +7,7 @@ use Croon\Auth\ActorType;
 use Croon\Auth\Authenticator;
 use Croon\Auth\DestructiveCalls;
 use Croon\Container;
+use Croon\Http\Controller\OAuthRegisterController;
 use Croon\OAuth\OAuthClients;
 use Croon\OAuth\RedirectUri;
 use Croon\Paths;
@@ -409,6 +410,44 @@ it('stops an agent when the person who connected it is deactivated, and narrows 
     operation($paths, $admin, 'users.deactivate', ['id' => $developer->id]);
 
     expect(oauthTools($paths, $access)->getStatusCode())->toBe(401);
+});
+
+it('stops the agents of a person whose password is chosen again, by a reset link or by recovery', function (): void {
+    $paths = TemporaryInstallation::create(installed: true);
+    createUser($paths, Role::Admin);
+    $developer = createUser($paths, Role::Developer, 'dev@example.com');
+    $clientId = oauthClient($paths);
+    $connect = static fn(?string $email = null): string => jsonText(oauthTokens($paths, $clientId, oauthCode($paths, $email === null ? signIn($paths) : signIn($paths, $email), $clientId)), 'access_token');
+    $ofDeveloper = $connect('dev@example.com');
+    $ofAdmin = $connect();
+
+    $secret = jsonText(operation($paths, signIn($paths), 'users.createResetLink', ['id' => $developer->id]), 'link.secret');
+    request('POST', "/api/auth/links/{$secret}", $paths->root, json: json_encode(['password' => 'a new long password'], JSON_THROW_ON_ERROR));
+
+    expect(oauthTools($paths, $ofDeveloper)->getStatusCode())->toBe(401)
+        ->and(oauthTools($paths, $ofAdmin)->getStatusCode())->toBe(200);
+
+    testTeam(false);
+    file_put_contents($paths->storage('recover'), "RCVR-1234-5678-9012\n");
+    request('POST', '/api/auth/recover', $paths->root, json: json_encode(['code' => 'RCVR-1234-5678-9012', 'password' => 'another long password'], JSON_THROW_ON_ERROR));
+
+    expect(oauthTools($paths, $ofAdmin)->getStatusCode())->toBe(401);
+});
+
+it('registers only so many clients from one address in an hour', function (): void {
+    $paths = TemporaryInstallation::create(installed: true);
+    $register = static fn(string $address): Response => request('POST', '/api/oauth/register', $paths->root, json: json_encode(['client_name' => 'Example Agent', 'redirect_uris' => [OAUTH_REDIRECT]], JSON_THROW_ON_ERROR), server: ['REMOTE_ADDR' => $address]);
+
+    foreach (range(1, OAuthRegisterController::MAXIMUM_REGISTRATIONS) as $registration) {
+        expect($register('2001:db8:1:2::' . $registration)->getStatusCode())->toBe(201);
+    }
+
+    $refused = $register('2001:db8:1:2::ffff');
+
+    expect($refused->getStatusCode())->toBe(429)
+        ->and(json($refused, 'error'))->toBe('too_many_requests')
+        ->and((int) $refused->headers->get('Retry-After'))->toBeGreaterThan(0)
+        ->and($register('2001:db8:1:3::1')->getStatusCode())->toBe(201);
 });
 
 it('registers only clients it can send back safely', function (): void {

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Croon\Http\Controller;
 
+use Croon\Auth\LoginThrottle;
+use Croon\Auth\WindowThrottle;
 use Croon\Container;
 use Croon\Http\Controller;
 use Croon\Http\HttpError;
@@ -19,10 +21,17 @@ use Symfony\Component\HttpFoundation\Response;
  * may register, as the protocol means it: a client gets an ID and
  * nothing else, no secret and no access, and still needs a person to
  * sign in and agree. Only public clients are registered, with the
- * addresses they may be sent back to.
+ * addresses they may be sent back to, and only so many from one address
+ * in an hour, since each one is written to the database.
  */
 final readonly class OAuthRegisterController implements Controller
 {
+    /** How many clients one address registers in `WINDOW` seconds. */
+    public const int MAXIMUM_REGISTRATIONS = 20;
+
+    /** The hour registrations are counted in, in seconds. */
+    public const int WINDOW = 3600;
+
     public function __construct(private Container $container) {}
 
     public function __invoke(Request $request): Response
@@ -41,6 +50,16 @@ final readonly class OAuthRegisterController implements Controller
             $invalid = is_array($metadata) && isset(OAuthClients::errors($metadata)['redirect_uris']) ? 'invalid_redirect_uri' : 'invalid_client_metadata';
 
             return self::answer(['error' => $invalid, 'error_description' => 'A client needs a client_name of one line and up to ten redirect_uris, HTTPS or on this machine.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $wait = (new WindowThrottle($this->container->connection(), $this->container->clock))
+            ->attempt('oauth.register:' . LoginThrottle::network($request->getClientIp() ?? ''), self::MAXIMUM_REGISTRATIONS, self::WINDOW);
+
+        if ($wait !== null) {
+            $refused = self::answer(['error' => 'too_many_requests', 'error_description' => 'Too many clients registered from this address. Try again later.'], Response::HTTP_TOO_MANY_REQUESTS);
+            $refused->headers->set('Retry-After', (string) $wait);
+
+            return $refused;
         }
 
         $client = $this->container->oauthClients()->register(

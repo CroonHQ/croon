@@ -7,9 +7,11 @@ namespace Croon\Operations;
 use Croon\Validation\ValidationFailed;
 
 /**
- * An operation that keeps a trace of some refusals, such as a wrong
- * current password counted toward a throttle. The engine calls it after
- * the refused run's transaction rolled back, so the trace stays.
+ * An operation that keeps a trace of some refusals, such as a note of
+ * what was refused and why. The engine calls it after the refused run's
+ * transaction rolled back, so the trace stays. It is no place to count
+ * guesses of a secret: count those before checking them, ahead of the
+ * transaction (`PreparesAhead`).
  */
 interface RecordsRejection extends Operation
 {

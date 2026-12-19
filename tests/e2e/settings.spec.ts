@@ -360,6 +360,16 @@ test.describe.serial('settings', () => {
       page.getByText(/^The test email could not be sent: .*127\.0\.0\.1:1/),
     ).toBeVisible()
 
+    // A saved password is for the server it was saved for: another host takes it again.
+    await page.getByLabel('Host').fill('127.0.0.2')
+    await expect(page.getByText('Enter the password again, or remove the saved one')).toBeVisible()
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page.getByRole('status').getByText('Email settings saved')).toHaveCount(0)
+    await expect(page.locator('#mail-smtp-password-error')).toContainText(
+      'Enter the password again',
+    )
+    await page.getByLabel('Host').fill('127.0.0.1')
+
     // The tests after this one send with the server's mail function again.
     await page.getByLabel('Remove the saved password').check()
     await page.getByRole('radio', { name: 'Server’s mail function' }).check()

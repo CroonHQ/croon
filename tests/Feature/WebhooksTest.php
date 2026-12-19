@@ -431,6 +431,34 @@ it('waits for a debounced delivery only where the response is finished', functio
         ->and($sender->secondsUntilDue($created))->toBe(0);
 });
 
+it('keeps header values only for the address they were saved for', function (): void {
+    $hooks = WebhookHarness::create();
+    $id = $hooks->webhook(['secret' => 'a-very-long-signing-secret', 'headers' => [['name' => 'Authorization', 'value' => 'Bearer one']]]);
+    $another = 'https://hooks.example.com/another';
+    $test = static function () use ($hooks, $id): array {
+        $hooks->operation('webhooks.test', ['id' => $id], terminate: true);
+
+        return end($hooks->transport->requests) ?: throw new LogicException('No test was sent.');
+    };
+
+    $refused = $hooks->operation('webhooks.update', ['id' => $id, 'url' => $another]);
+
+    expect($refused->getStatusCode())->toBe(422)
+        ->and(json($refused, 'errors'))->toBe(['headers' => 'required'])
+        // A refusal leaves the webhook as it was, at its address with its headers.
+        ->and($test())->toMatchArray(['url' => 'https://hooks.example.com/build'])
+        ->and($test()['headers']['Authorization'] ?? null)->toBe('Bearer one')
+        // The same address again changes nothing, so nothing is asked for.
+        ->and($hooks->operation('webhooks.update', ['id' => $id, 'url' => 'https://hooks.example.com/build'])->getStatusCode())->toBe(200);
+
+    $hooks->operation('webhooks.update', ['id' => $id, 'url' => $another, 'headers' => [['name' => 'Authorization', 'value' => 'Bearer two']]]);
+
+    expect($test())->toMatchArray(['url' => $another])
+        ->and($test()['headers']['Authorization'] ?? null)->toBe('Bearer two')
+        ->and(json($hooks->operation('webhooks.update', ['id' => $id, 'url' => 'https://hooks.example.com/third', 'headers' => []]), 'webhook'))
+        ->toMatchArray(['headers' => [], 'secret' => true]);
+});
+
 it('updates and deletes webhooks with their deliveries', function (): void {
     $hooks = WebhookHarness::create();
     $id = $hooks->webhook(['secret' => 'a-very-long-signing-secret', 'headers' => [['name' => 'X-Key', 'value' => 'one']]]);

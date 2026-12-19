@@ -235,6 +235,19 @@ final readonly class AgentConnections
     }
 
     /**
+     * Ends every connection a person made, and the codes waiting to become
+     * one: whoever chooses their password again leaves no agent behind.
+     */
+    public function revokeFor(string $userId): void
+    {
+        foreach (['agent_connections', 'oauth_codes'] as $table) {
+            $this->connection->execute('DELETE FROM ' . $this->connection->table($table) . ' WHERE user_id = :id', ['id' => $userId]);
+        }
+
+        $this->forgetSpentOfEnded();
+    }
+
+    /**
      * Drops the spent refresh tokens of connections that no longer exist,
      * however they ended (revoked, lapsed, or their person deleted): with
      * the connection gone, a reuse has nothing left to end.

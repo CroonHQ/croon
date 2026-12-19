@@ -14,7 +14,9 @@ use Croon\Config\DatabaseConfig;
 use Croon\Database\Connection;
 use Croon\Jobs\BatchLimits;
 use Croon\Jobs\JobState;
+use Croon\Mail\MailSettingsRepository;
 use Croon\Paths;
+use Croon\Support\SecretBox;
 use Croon\Tests\Support\ContentFixture;
 use Croon\Tests\Support\MediaFiles;
 use Croon\Tests\Support\TemporaryInstallation;
@@ -322,6 +324,25 @@ it('backs up again when people could work while the first copy was being checked
         ->and($done)->toMatchArray(['state' => 'done', 'error' => null])
         ->and(reported($done, 'safety'))->not->toBe($first)
         ->and(json(operation($paths, signIn($paths), 'backups.list'), 'backups.0.content.records'))->toBe(3);
+});
+
+it('binds the saved mail password to its server before restoring, whatever the backup then brings', function (): void {
+    [$content, $file] = changedSinceBackup();
+    $paths = $content->paths;
+    $container = testContainer($paths);
+    $unbound = json_encode((new SecretBox($container->config()->secret, 'settings'))->encrypt('mailbox password', 'settings/mail.smtpPassword'), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+    $container->connection()->execute(
+        "INSERT INTO croon_settings (name, value, updated_by, updated_at) VALUES ('mail.smtpPassword', :value, 'admin', '2026-11-20 12:00:00')",
+        ['value' => $unbound],
+    );
+    // Updated from a release that did not bind passwords, and nothing has read the mail settings since.
+    @unlink($paths->storage(MailSettingsRepository::BOUND_MARKER));
+
+    startRestore($paths, $content->session, $file);
+
+    expect(is_file($paths->storage(MailSettingsRepository::BOUND_MARKER)))->toBeTrue()
+        ->and($container->connection()->fetchValue("SELECT value FROM croon_settings WHERE name = 'mail.smtpPassword'"))->not->toBe($unbound)
+        ->and($container->mailSettings()->get()->smtpPassword)->toBe('mailbox password');
 });
 
 it('leaves what is not Croon\'s in the media library, and refuses to replace files no backup holds', function (): void {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Croon\Http\Controller;
 
+use Croon\Auth\LoginThrottle;
 use Croon\Auth\SecretToken;
 use Croon\Auth\WindowThrottle;
 use Croon\Container;
@@ -49,7 +50,7 @@ final readonly class RecoveryController implements Controller
         SameOrigin::verify($request);
         $body = JsonBody::decode($request);
         $throttle = new WindowThrottle($this->container->connection(), $this->container->clock);
-        $key = 'recovery:' . ($request->getClientIp() ?? '');
+        $key = 'recovery:' . LoginThrottle::network($request->getClientIp() ?? '');
         $retryAfter = $throttle->retryAfter($key, self::MAXIMUM_WRONG_CODES, Recovery::LIFETIME);
 
         if ($retryAfter !== null) {

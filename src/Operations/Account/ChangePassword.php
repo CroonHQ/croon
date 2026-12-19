@@ -8,7 +8,7 @@ use Croon\Auth\Permission;
 use Croon\Operations\Description;
 use Croon\Operations\ForPeople;
 use Croon\Operations\OperationContext;
-use Croon\Operations\RecordsRejection;
+use Croon\Operations\PreparesAhead;
 use Croon\Operations\Shape;
 use Croon\Users\PasswordRules;
 use Croon\Users\PersonalAccount;
@@ -21,7 +21,7 @@ use Croon\Validation\ValidationFailed;
  * rules. Their other sessions end, this one stays, and any invitation or
  * reset link they had stops working. API tokens are refused (`users_only`).
  */
-final readonly class ChangePassword implements RecordsRejection, ForPeople
+final readonly class ChangePassword implements PreparesAhead, ForPeople
 {
     public function __construct(private PersonalAccount $account) {}
 
@@ -74,18 +74,23 @@ final readonly class ChangePassword implements RecordsRejection, ForPeople
         return new ChangePasswordInput($current, $password);
     }
 
+    /**
+     * Checks the current password before the change's transaction, so a
+     * wrong guess stays counted.
+     */
+    public function prepare(object $input, OperationContext $context): ChangePasswordInput
+    {
+        assert($input instanceof ChangePasswordInput);
+        $this->account->confirmPassword($context->personId(), $input->current);
+
+        return $input;
+    }
+
     public function execute(object $input, OperationContext $context): array
     {
         assert($input instanceof ChangePasswordInput);
-        $this->account->changePassword($context->personId(), $input->current, $input->password, $context->actor->session);
+        $this->account->changePassword($context->personId(), $input->password, $context->actor->session);
 
         return ['changed' => true];
-    }
-
-    public function rejected(object $input, OperationContext $context, ValidationFailed $exception): void
-    {
-        if (($exception->errors['currentPassword'] ?? null) === 'incorrect') {
-            $this->account->recordWrongPassword($context->personId());
-        }
     }
 }

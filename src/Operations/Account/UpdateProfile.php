@@ -8,12 +8,11 @@ use Croon\Auth\Permission;
 use Croon\Operations\Description;
 use Croon\Operations\ForPeople;
 use Croon\Operations\OperationContext;
-use Croon\Operations\RecordsRejection;
+use Croon\Operations\PreparesAhead;
 use Croon\Operations\Shape;
 use Croon\Users\PersonalAccount;
 use Croon\Users\User;
 use Croon\Validation\Input;
-use Croon\Validation\ValidationFailed;
 
 /**
  * Changes the signed-in person's `name` and `email`, which no one else
@@ -21,7 +20,7 @@ use Croon\Validation\ValidationFailed;
  * `currentPassword` (`required`, `incorrect`; wrong guesses are throttled
  * like sign-ins). API tokens are refused (`users_only`).
  */
-final readonly class UpdateProfile implements RecordsRejection, ForPeople
+final readonly class UpdateProfile implements PreparesAhead, ForPeople
 {
     public function __construct(private PersonalAccount $account) {}
 
@@ -63,17 +62,27 @@ final readonly class UpdateProfile implements RecordsRejection, ForPeople
         return new UpdateProfileInput($name, $email, is_string($current) ? $current : null);
     }
 
+    /**
+     * Checks the current password, which another email needs, before the
+     * change's transaction, so a wrong guess stays counted.
+     */
+    public function prepare(object $input, OperationContext $context): UpdateProfileInput
+    {
+        assert($input instanceof UpdateProfileInput);
+
+        if (! $this->account->changesEmail($context->personId(), $input->email)) {
+            return $input;
+        }
+
+        $this->account->confirmPassword($context->personId(), $input->currentPassword);
+
+        return new UpdateProfileInput($input->name, $input->email, $input->currentPassword, passwordConfirmed: true);
+    }
+
     public function execute(object $input, OperationContext $context): array
     {
         assert($input instanceof UpdateProfileInput);
 
-        return ['user' => $this->account->updateProfile($context->personId(), $input->name, $input->email, $input->currentPassword)->toArray()];
-    }
-
-    public function rejected(object $input, OperationContext $context, ValidationFailed $exception): void
-    {
-        if (($exception->errors['currentPassword'] ?? null) === 'incorrect') {
-            $this->account->recordWrongPassword($context->personId());
-        }
+        return ['user' => $this->account->updateProfile($context->personId(), $input->name, $input->email, $input->passwordConfirmed)->toArray()];
     }
 }

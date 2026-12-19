@@ -48,6 +48,31 @@ final readonly class WindowThrottle implements PublicThrottle
         return $row['count'] < $max ? null : $left;
     }
 
+    /**
+     * Counts an attempt under `$key` and answers the seconds to wait when
+     * it is one more than `$max` in the window, or null when it may go on.
+     * Counting comes first, in statements that never delete a running
+     * count, so attempts made at the same moment cannot all pass.
+     */
+    public function attempt(string $key, int $max, int $windowSeconds): ?int
+    {
+        $now = $this->clock->now();
+        $window = max(1, min($windowSeconds, self::MAXIMUM_WINDOW));
+        $restarted = $this->connection->execute(
+            'UPDATE ' . $this->connection->table('login_attempts')
+            . ' SET failures = 1, first_failed_at = :now WHERE key_hash = :key AND first_failed_at <= :expired',
+            ['key' => self::hash($key), 'now' => Timestamp::format($now), 'expired' => Timestamp::format($now->modify("-{$window} seconds"))],
+        ) === 1;
+
+        if (! $restarted) {
+            $this->hit($key);
+        }
+
+        $row = $this->row($key);
+
+        return $row === null || $row['count'] <= $max ? null : max(1, $row['first'] + $window - $now->getTimestamp());
+    }
+
     public function hit(string $key): void
     {
         $table = $this->connection->table('login_attempts');

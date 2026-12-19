@@ -901,8 +901,8 @@ final readonly class PackageImport
         $files = [];
 
         foreach ($manifest->files as $file) {
-            // Only plain paths inside `schema/`: nothing climbs out of it.
-            if (str_starts_with($file->path, 'schema/') && ! str_contains($file->path, '..') && ! str_contains($file->path, '\\') && preg_match('#(^|/)\.#', $file->path) !== 1) {
+            // Only what a backup may hold of `schema/`: nothing climbs out of it, is hidden, or could be run by a server.
+            if (str_starts_with($file->path, 'schema/') && BackupSources::holds($file->path)) {
                 $files[$file->path] = $file;
             }
         }

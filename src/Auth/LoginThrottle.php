@@ -14,16 +14,24 @@ use PDOException;
 /**
  * Slows down password guessing: after five failed sign-ins for the same
  * email from the same address, or five wrong current passwords of one
- * signed-in person, further attempts wait out a 15-minute window. It also
+ * signed-in person, further attempts wait out a 15-minute window, and so
+ * do sign-ins for one email after twenty from any address, which is what
+ * slows guessing spread over many addresses. A sign-in
+ * is counted before its password is checked, so attempts sent at once
+ * cannot all pass, and an IPv6 address counts as its /64 network, which is
+ * what one connection is given. It also
  * limits requests for password reset emails, counting every request, by
  * email (three) and by client address (ten), under keys of their own, so
  * nobody floods a person's inbox or sends email in bulk through it.
- * Starting a count also removes the counts older than any window the table
- * is used for, so failures from new addresses do not accumulate.
+ * The first count of a key also removes the counts older than any window
+ * the table is used for, so failures from new addresses do not accumulate.
  */
 final readonly class LoginThrottle
 {
     public const int MAXIMUM_FAILURES = 5;
+
+    /** Failed sign-ins for one email, from any address, before the wait. */
+    public const int MAXIMUM_FAILURES_PER_EMAIL = 20;
 
     public const string WINDOW = 'PT15M';
 
@@ -38,7 +46,15 @@ final readonly class LoginThrottle
 
     public static function key(string $email, string $clientAddress): string
     {
-        return hash('sha256', mb_strtolower(trim($email)) . '|' . $clientAddress);
+        return hash('sha256', mb_strtolower(trim($email)) . '|' . self::network($clientAddress));
+    }
+
+    /**
+     * The key of sign-ins for one email, from any address.
+     */
+    public static function emailKey(string $email): string
+    {
+        return hash('sha256', 'sign-in-email|' . mb_strtolower(trim($email)));
     }
 
     /**
@@ -63,7 +79,7 @@ final readonly class LoginThrottle
      */
     public static function resetAddressKey(string $clientAddress): string
     {
-        return hash('sha256', 'reset-address|' . $clientAddress);
+        return hash('sha256', 'reset-address|' . self::network($clientAddress));
     }
 
     /**
@@ -82,34 +98,75 @@ final readonly class LoginThrottle
     }
 
     /**
+     * Counts a sign-in attempt before its password is checked, and answers
+     * the seconds to wait when it is one too many, or 0 when it may go on.
+     * Whoever signs in then clears the count.
+     */
+    public function attempt(string $key, int $maximum = self::MAXIMUM_FAILURES): int
+    {
+        $this->recordFailure($key);
+        $row = $this->row($key);
+
+        if ($row === null || $row['failures'] <= $maximum) {
+            return 0;
+        }
+
+        return max(0, $row['windowEnd']->getTimestamp() - $this->clock->now()->getTimestamp());
+    }
+
+    /**
+     * Counts a sign-in for `$email` from `$clientAddress` before its
+     * password is checked, under both of its limits, and answers the
+     * seconds to wait when it is past either, or 0 when it may go on.
+     */
+    public function signIn(string $email, string $clientAddress): int
+    {
+        return max(
+            $this->attempt(self::key($email, $clientAddress)),
+            $this->attempt(self::emailKey($email), self::MAXIMUM_FAILURES_PER_EMAIL),
+        );
+    }
+
+    /**
+     * Forgets the failed sign-ins for `$email`, whose password was right:
+     * those from `$clientAddress` and those from any address.
+     */
+    public function signedIn(string $email, string $clientAddress): void
+    {
+        $this->clear(self::key($email, $clientAddress));
+        $this->clear(self::emailKey($email));
+    }
+
+    /**
      * Counts an attempt: a failed one, or any password reset request.
      */
     public function recordFailure(string $key): void
     {
-        $row = $this->row($key);
-        $now = Timestamp::format($this->clock->now());
+        $table = $this->connection->table('login_attempts');
+        $now = $this->clock->now();
 
-        if ($row === null || $row['windowEnd'] <= $this->clock->now()) {
-            $this->clear($key);
-            $this->purgeExpired();
+        // Each step is one statement, and none deletes a count that is running:
+        // attempts made at the same moment are all counted, whichever comes first.
+        $restarted = $this->connection->execute(
+            "UPDATE {$table} SET failures = 1, first_failed_at = :now WHERE key_hash = :key AND first_failed_at <= :expired",
+            ['key' => $key, 'now' => Timestamp::format($now), 'expired' => Timestamp::format($now->sub(new DateInterval(self::WINDOW)))],
+        ) === 1;
 
-            try {
-                $this->connection->execute(
-                    'INSERT INTO ' . $this->connection->table('login_attempts')
-                    . ' (key_hash, failures, first_failed_at) VALUES (:key, 1, :now)',
-                    ['key' => $key, 'now' => $now],
-                );
-
-                return;
-            } catch (PDOException) {
-                // A concurrent failure inserted the row first: count this one too.
-            }
+        if ($restarted || $this->increment($key)) {
+            return;
         }
 
-        $this->connection->execute(
-            'UPDATE ' . $this->connection->table('login_attempts') . ' SET failures = failures + 1 WHERE key_hash = :key',
-            ['key' => $key],
-        );
+        $this->purgeExpired();
+
+        try {
+            $this->connection->execute(
+                "INSERT INTO {$table} (key_hash, failures, first_failed_at) VALUES (:key, 1, :now)",
+                ['key' => $key, 'now' => Timestamp::format($now)],
+            );
+        } catch (PDOException) {
+            // A concurrent attempt inserted the row first: count this one too.
+            $this->increment($key);
+        }
     }
 
     public function clear(string $key): void
@@ -121,9 +178,37 @@ final readonly class LoginThrottle
     }
 
     /**
+     * Adds one to the count of `$key`, and says whether there was one.
+     */
+    private function increment(string $key): bool
+    {
+        return $this->connection->execute(
+            'UPDATE ' . $this->connection->table('login_attempts') . ' SET failures = failures + 1 WHERE key_hash = :key',
+            ['key' => $key],
+        ) === 1;
+    }
+
+    /**
+     * The network attempts from an address are counted under: the /64 of
+     * an IPv6 address, which is what one connection is given, and the
+     * address itself otherwise (IPv4, also when mapped into IPv6 as
+     * `::ffff:203.0.113.7`).
+     */
+    public static function network(string $address): string
+    {
+        $packed = filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false ? false : inet_pton($address);
+
+        if ($packed === false || str_starts_with($packed, str_repeat("\0", 10) . "\xff\xff")) {
+            return $address;
+        }
+
+        return inet_ntop(substr($packed, 0, 8) . str_repeat("\0", 8)) . '/64';
+    }
+
+    /**
      * Removes every count older than the longest window the table is used
-     * for (`WindowThrottle`'s, a day). It runs only when a failure starts
-     * a count, so it costs nothing on the other requests.
+     * for (`WindowThrottle`'s, a day). It runs only with the first count
+     * of a key, so it costs nothing on the other requests.
      */
     private function purgeExpired(): void
     {

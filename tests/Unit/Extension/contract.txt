@@ -72,6 +72,7 @@ interface Croon\Extension\PublicRecords
 interface Croon\Extension\PublicThrottle
     retryAfter(string $key, int $max, int $windowSeconds): ?int
     hit(string $key): void
+    attempt(string $key, int $max, int $windowSeconds): ?int
 interface Croon\Extension\PrivateFiles
     store(string $tmpPath, string $name, string $type): string
     open(string $id): ?Croon\Extension\PrivateFile
@@ -422,6 +423,7 @@ class Croon\Extension\PublicRequest
     readonly array $fields
     readonly array $files
     readonly string $clientIp
+    clientNetwork(): string
     header(string $name): ?string
 class Croon\Extension\PublicResponse
     readonly ?int $status

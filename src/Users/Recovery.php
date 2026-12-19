@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Croon\Users;
 
 use Croon\Auth\SessionStore;
+use Croon\OAuth\AgentConnections;
 use Croon\Support\Clock;
 use Croon\Validation\ValidationFailed;
 
@@ -32,6 +33,7 @@ final readonly class Recovery
         private string $file,
         private UserRepository $users,
         private SessionStore $sessions,
+        private AgentConnections $agents,
         private SignInLimit $limit,
         private Clock $clock,
     ) {}
@@ -82,6 +84,7 @@ final readonly class Recovery
         unlink($claimed);
         $this->users->setPassword($administrator->id, $password);
         $this->sessions->endAll($administrator->id);
+        $this->agents->revokeFor($administrator->id);
 
         return $administrator;
     }

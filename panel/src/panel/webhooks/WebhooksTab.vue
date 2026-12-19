@@ -93,7 +93,7 @@ const editing = ref<Webhook | 'new' | null>(null)
 const form = reactive<WebhookForm>(webhookForm())
 const formErrors = useFormErrors(
   (key) =>
-    ['name', 'url', 'events', 'secret', 'debounceSeconds'].includes(key) ||
+    ['name', 'url', 'events', 'secret', 'headers', 'debounceSeconds'].includes(key) ||
     /^headers\.\d+\.(name|value)$/.test(key),
 )
 const saving = ref(false)
@@ -104,6 +104,10 @@ const dialogOpen = computed({
   },
 })
 const current = computed(() => (editing.value === 'new' ? undefined : (editing.value ?? undefined)))
+/** Whether a new address would be saved while the header values of the old one are kept. */
+const headersLeftBehind = computed(
+  () => Boolean(current.value?.headers.length) && form.url.trim() !== '' && !form.replaceHeaders,
+)
 
 const confirmingDelete = ref<Webhook | null>(null)
 const deleting = ref(false)
@@ -680,6 +684,12 @@ onBeforeUnmount(() => clearTimeout(pollTimer))
                   ? t('panel.webhooks.headersKept', { names: current.headers.join(', ') })
                   : t('panel.webhooks.noHeaders')
               }}
+            </p>
+            <p v-if="fieldError('headers')" class="webhooks__error" role="alert">
+              {{ t('panel.webhooks.headersAgain') }}
+            </p>
+            <p v-else-if="headersLeftBehind" class="webhooks__hint" role="status">
+              {{ t('panel.webhooks.headersAgain') }}
             </p>
             <div>
               <AppButton variant="secondary" @click="replaceHeaders">

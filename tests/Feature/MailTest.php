@@ -6,6 +6,7 @@ use Croon\Application;
 use Croon\Auth\Authenticator;
 use Croon\Container;
 use Croon\Mail\MailSettings;
+use Croon\Mail\MailSettingsRepository;
 use Croon\Mail\MailTransport;
 use Croon\Mail\SmtpEncryption;
 use Croon\Paths;
@@ -130,6 +131,77 @@ describe('mail settings', function (): void {
         expect($repository->get()->smtpPasswordSet)->toBeFalse();
     });
 
+    it('cannot read the password beside another server, as in a backup edited before it was restored', function (): void {
+        $paths = TemporaryInstallation::create(installed: true);
+        $container = testContainer($paths);
+        $repository = $container->mailSettings();
+        $repository->save($repository->get(), new MailSettings(MailTransport::Smtp, smtpHost: 'smtp.example.com', smtpUsername: 'web'), 'admin');
+        $repository->savePassword('mailbox password', 'admin');
+
+        $container->connection()->execute("UPDATE croon_settings SET value = '\"smtp.elsewhere.example\"' WHERE name = 'mail.smtpHost'");
+        $moved = $repository->get();
+        $container->connection()->execute("UPDATE croon_settings SET value = '\"smtp.example.com\"' WHERE name = 'mail.smtpHost'");
+
+        expect($moved->smtpHost)->toBe('smtp.elsewhere.example')
+            ->and($moved->smtpPassword)->toBeNull()
+            ->and($moved->smtpPasswordUnreadable())->toBeTrue()
+            ->and($repository->get()->smtpPassword)->toBe('mailbox password');
+    });
+
+    it('bind a password saved before passwords were bound, once, and read no unbound one after that', function (): void {
+        $paths = TemporaryInstallation::create(installed: true);
+        $container = testContainer($paths);
+        $repository = $container->mailSettings();
+        $repository->save($repository->get(), new MailSettings(MailTransport::Smtp, smtpHost: 'smtp.example.com'), 'admin');
+        $unbound = json_encode((new SecretBox($container->config()->secret, 'settings'))->encrypt('mailbox password', 'settings/mail.smtpPassword'), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        $store = static fn(): int => $container->connection()->execute(
+            "INSERT INTO croon_settings (name, value, updated_by, updated_at) VALUES ('mail.smtpPassword', :value, 'admin', '2026-11-20 12:00:00')",
+            ['value' => $unbound],
+        );
+        $stored = static fn(): mixed => $container->connection()->fetchValue("SELECT value FROM croon_settings WHERE name = 'mail.smtpPassword'");
+        // An installation updated from a release that did not bind passwords.
+        @unlink($paths->storage(MailSettingsRepository::BOUND_MARKER));
+        $store();
+
+        expect($repository->get()->smtpPassword)->toBe('mailbox password')
+            ->and($stored())->not->toBe($unbound)
+            ->and(is_file($paths->storage(MailSettingsRepository::BOUND_MARKER)))->toBeTrue()
+            ->and($repository->get()->smtpPassword)->toBe('mailbox password');
+
+        // A backup from before brings the unbound password back, beside any server.
+        $container->connection()->execute("DELETE FROM croon_settings WHERE name = 'mail.smtpPassword'");
+        $store();
+
+        expect($repository->get()->smtpPassword)->toBeNull()
+            ->and($repository->get()->smtpPasswordUnreadable())->toBeTrue()
+            ->and($stored())->toBe($unbound);
+    });
+
+    it('keep a password from before readable when the change that first read it is undone', function (): void {
+        $paths = TemporaryInstallation::create(installed: true);
+        $container = testContainer($paths);
+        $repository = $container->mailSettings();
+        $container->connection()->execute(
+            "INSERT INTO croon_settings (name, value, updated_by, updated_at) VALUES ('mail.smtpPassword', :value, 'admin', '2026-11-20 12:00:00')",
+            ['value' => json_encode((new SecretBox($container->config()->secret, 'settings'))->encrypt('mailbox password', 'settings/mail.smtpPassword'), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES)],
+        );
+        @unlink($paths->storage(MailSettingsRepository::BOUND_MARKER));
+
+        try {
+            $container->connection()->transaction(function () use ($repository): never {
+                $repository->get();
+
+                throw new RuntimeException('refused');
+            });
+        } catch (RuntimeException) {
+            // The transaction is undone, and the password with it stays as it was stored.
+        }
+
+        expect(is_file($paths->storage(MailSettingsRepository::BOUND_MARKER)))->toBeFalse()
+            ->and($repository->get()->smtpPassword)->toBe('mailbox password')
+            ->and(is_file($paths->storage(MailSettingsRepository::BOUND_MARKER)))->toBeTrue();
+    });
+
     it('tell when the password was encrypted by another installation', function (): void {
         $paths = TemporaryInstallation::create(installed: true);
         $container = testContainer($paths);
@@ -183,7 +255,7 @@ describe('mail operations', function (): void {
             ->and(testContainer($paths)->mailSettings()->get()->smtpPassword)->toBe('mailbox password');
 
         // Leaving the password out keeps it; clearing it removes it.
-        mailOperation($paths, $mailer, $admin, 'mail.update', mailInput(['smtpPassword' => '', 'smtpPort' => 587]));
+        mailOperation($paths, $mailer, $admin, 'mail.update', mailInput(['smtpPassword' => '', 'fromName' => 'Example']));
 
         expect(testContainer($paths)->mailSettings()->get()->smtpPassword)->toBe('mailbox password');
 
@@ -191,6 +263,32 @@ describe('mail operations', function (): void {
 
         expect(testContainer($paths)->mailSettings()->get()->smtpPasswordSet)->toBeFalse();
     });
+
+    it('keep a saved password only for the server it was saved for', function (array $change): void {
+        /** @var array<string, mixed> $change */
+        $paths = mailInstallation();
+        $mailer = new FakeMailer();
+        $admin = signIn($paths);
+        mailOperation($paths, $mailer, $admin, 'mail.update', mailInput());
+
+        $refused = mailOperation($paths, $mailer, $admin, 'mail.update', mailInput(['smtpPassword' => ''] + $change));
+        $settings = testContainer($paths)->mailSettings()->get();
+
+        expect($refused->getStatusCode())->toBe(422)
+            ->and(json($refused, 'errors'))->toBe(['smtpPassword' => 'required'])
+            ->and($settings->smtpHost)->toBe('smtp.example.com')
+            ->and($settings->smtpPassword)->toBe('mailbox password')
+            // Sent again, or removed, the other server is saved.
+            ->and(mailOperation($paths, $mailer, $admin, 'mail.update', mailInput(['smtpPassword' => 'another password'] + $change))->getStatusCode())->toBe(200)
+            ->and(testContainer($paths)->mailSettings()->get()->smtpPassword)->toBe('another password')
+            ->and(mailOperation($paths, $mailer, $admin, 'mail.update', mailInput(['smtpPassword' => '', 'clearSmtpPassword' => true, 'smtpHost' => 'smtp.example.org']))->getStatusCode())->toBe(200);
+    })->with([
+        'host' => [['smtpHost' => 'smtp.elsewhere.example']],
+        'port' => [['smtpPort' => 2525]],
+        'encryption' => [['smtpEncryption' => 'none']],
+        'username' => [['smtpUsername' => 'someone else']],
+        'host, with email off' => [['smtpHost' => 'smtp.elsewhere.example', 'transport' => 'off']],
+    ]);
 
     it('validate the settings', function (): void {
         $paths = mailInstallation();

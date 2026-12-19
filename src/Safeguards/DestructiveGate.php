@@ -27,7 +27,9 @@ use DateTimeImmutable;
  * The yes is asked where the person is, in the agent's conversation: the
  * call is refused with a code (`destructive_confirmation`), the client asks,
  * and the call made again with the code runs. A client with nobody to
- * ask is told so (`confirmation_unavailable`).
+ * ask is told so (`confirmation_unavailable`). The yes comes back through
+ * the client, so asking guards against an agent's mistakes, not against a
+ * client that answers for the person: `never` is the setting that holds.
  */
 final readonly class DestructiveGate
 {

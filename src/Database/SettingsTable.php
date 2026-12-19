@@ -86,6 +86,22 @@ final readonly class SettingsTable
     }
 
     /**
+     * Stores the value `$from` of a setting again in another form, such as
+     * a secret encrypted anew, leaving who changed it last and when as they
+     * are. A setting changed since `$from` was read keeps its new value:
+     * false then.
+     */
+    public function rewrite(string $name, mixed $from, mixed $to): bool
+    {
+        $encode = static fn(mixed $value): string => json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        return $this->connection->execute(
+            'UPDATE ' . $this->connection->table('settings') . ' SET value = :to WHERE name = :name AND value = :from',
+            ['name' => $name, 'from' => $encode($from), 'to' => $encode($to)],
+        ) > 0;
+    }
+
+    /**
      * Removes a setting, so it reads as never written.
      */
     public function delete(string $name): void

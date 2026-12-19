@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Croon\Http\Controller;
 
-use Croon\Auth\LoginThrottle;
 use Croon\Auth\SecretToken;
 use Croon\Container;
 use Croon\Http\Controller;
@@ -41,8 +40,7 @@ final readonly class LoginController implements Controller
         $password = is_string($body['password'] ?? null) ? $body['password'] : '';
 
         $throttle = $this->container->loginThrottle();
-        $key = LoginThrottle::key($email, $request->getClientIp() ?? '');
-        $retryAfter = $throttle->retryAfter($key);
+        $retryAfter = $throttle->signIn($email, $request->getClientIp() ?? '');
 
         if ($retryAfter > 0) {
             throw new HttpError(
@@ -55,12 +53,10 @@ final readonly class LoginController implements Controller
         $user = $this->container->users()->findByCredentials($email, $password);
 
         if ($user === null) {
-            $throttle->recordFailure($key);
-
             throw new HttpError(Response::HTTP_UNAUTHORIZED, 'The email or the password is not correct.');
         }
 
-        $throttle->clear($key);
+        $throttle->signedIn($email, $request->getClientIp() ?? '');
 
         if ($this->container->signInLimit()->suspends($user)) {
             throw new HttpError(

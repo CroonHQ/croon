@@ -26,6 +26,33 @@ it('blocks a key for the rest of the window after five failures', function (): v
     expect($throttle->retryAfter($key))->toBe(0);
 });
 
+it('counts a sign-in before its password is checked, so the sixth waits whatever the others answered', function (): void {
+    $clock = new FrozenClock();
+    $throttle = (new Container(TemporaryInstallation::create(installed: true), $clock))->loginThrottle();
+    $key = LoginThrottle::key('ada@example.com', '203.0.113.7');
+
+    foreach (range(1, LoginThrottle::MAXIMUM_FAILURES) as $attempt) {
+        expect($throttle->attempt($key))->toBe(0);
+    }
+
+    expect($throttle->attempt($key))->toBe(900);
+
+    $clock->advance('PT15M');
+    expect($throttle->attempt($key))->toBe(0);
+});
+
+it('counts the addresses of one IPv6 network together', function (): void {
+    expect(LoginThrottle::key('ada@example.com', '2001:db8:1:2::1'))->toBe(LoginThrottle::key('ada@example.com', '2001:db8:1:2:ffff::9'))
+        ->and(LoginThrottle::key('ada@example.com', '2001:db8:1:3::1'))->not->toBe(LoginThrottle::key('ada@example.com', '2001:db8:1:2::1'))
+        ->and(LoginThrottle::key('ada@example.com', '::ffff:203.0.113.7'))->not->toBe(LoginThrottle::key('ada@example.com', '::ffff:203.0.113.8'));
+});
+
+it('counts password reset requests from one IPv6 network together', function (): void {
+    expect(LoginThrottle::resetAddressKey('2001:db8:1:2::1'))->toBe(LoginThrottle::resetAddressKey('2001:db8:1:2:ffff::9'))
+        ->and(LoginThrottle::resetAddressKey('2001:db8:1:3::1'))->not->toBe(LoginThrottle::resetAddressKey('2001:db8:1:2::1'))
+        ->and(LoginThrottle::resetAddressKey('203.0.113.7'))->not->toBe(LoginThrottle::resetAddressKey('203.0.113.8'));
+});
+
 it('keeps keys apart by email and address', function (): void {
     expect(LoginThrottle::key('Ada@Example.com ', '203.0.113.7'))->toBe(LoginThrottle::key('ada@example.com', '203.0.113.7'))
         ->and(LoginThrottle::key('ada@example.com', '203.0.113.8'))->not->toBe(LoginThrottle::key('ada@example.com', '203.0.113.7'));

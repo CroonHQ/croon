@@ -583,6 +583,25 @@ it('imports a project package as files pending in Changes, and refuses it while 
     expect(packageRefusal($refused))->toBe([409, 'changes_pending']);
 });
 
+it('never writes a file of a package\'s schema that a server could run', function (): void {
+    [$content, $copy] = packageInstallations();
+    $file = packageExport($content->paths, $content->session, ['type' => 'project']);
+    packageCopy($content->paths, $copy, $file);
+    $script = '<?php echo 1;';
+    packageRewrite($copy, $file, static function (array $entries) use ($script): array {
+        $manifest = packageManifest($entries);
+        $listed = array_values(array_filter((array) $manifest['files'], static fn(mixed $entry): bool => is_array($entry) && $entry['path'] === 'schema/project.json'))[0];
+        $manifest['files'] = [...(array) $manifest['files'], ['path' => 'schema/models/run.php', 'sha256' => hash('sha256', $script), 'size' => strlen($script)] + $listed];
+
+        return ['manifest.json' => (string) json_encode($manifest), 'schema/models/run.php' => $script] + $entries;
+    });
+
+    $done = packageImport($copy, $content->session, packageInspect($copy, $content->session, $file));
+
+    expect(packageAt($done, 'state'))->toBe('done')
+        ->and(is_file($copy->schema('models/run.php')))->toBeFalse();
+});
+
 it('keeps the images a package made before them leaves out, and removes those it names as none', function (): void {
     [$content] = packageInstallations();
     $container = testContainer($content->paths);

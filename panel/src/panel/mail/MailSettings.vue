@@ -92,8 +92,18 @@ const transportOptions = computed(() =>
   MAIL_TRANSPORTS.map((value) => ({ value, label: t(`panel.mail.transports.${value}`) })),
 )
 const mail = computed(() => answer.value?.mail ?? emptySettings())
+/** A saved password is for the saved server: another one takes it again. */
+const serverChanged = computed(
+  () =>
+    mail.value.smtpPasswordSet &&
+    (form.smtpHost.trim().toLowerCase() !== mail.value.smtpHost.toLowerCase() ||
+      String(form.smtpPort).trim() !== String(mail.value.smtpPort) ||
+      form.smtpEncryption !== mail.value.smtpEncryption ||
+      form.smtpUsername.trim() !== mail.value.smtpUsername),
+)
 const passwordHint = computed(() => {
   if (form.clearSmtpPassword) return t('panel.mail.passwordRemoving')
+  if (serverChanged.value && form.smtpPassword === '') return t('panel.mail.passwordAgain')
   if (mail.value.smtpPasswordUnreadable) return undefined
 
   return mail.value.smtpPasswordSet ? t('panel.mail.passwordSaved') : undefined
@@ -104,7 +114,7 @@ async function save(): Promise<void> {
   clear()
 
   try {
-    fill(await operation<MailAnswer>('mail.update', toInput(form)))
+    fill(await operation<MailAnswer>('mail.update', toInput(form, mail.value)))
     test.value = null
     toasts.show(t('panel.toasts.mailSaved'))
   } catch (error) {
@@ -296,7 +306,7 @@ async function sendTest(): Promise<void> {
             id="mail-smtp-password"
             :label="t('panel.mail.smtpPassword')"
             :hint="passwordHint"
-            :error="fieldError('smtpPassword')"
+            :error="fieldError('smtpPassword', { required: t('panel.mail.passwordAgain') })"
           >
             <template #default="{ describedBy }">
               <input
@@ -306,7 +316,9 @@ async function sendTest(): Promise<void> {
                 autocomplete="new-password"
                 :disabled="form.clearSmtpPassword"
                 :placeholder="
-                  mail.smtpPasswordSet && !mail.smtpPasswordUnreadable ? '••••••••' : ''
+                  mail.smtpPasswordSet && !mail.smtpPasswordUnreadable && !serverChanged
+                    ? '••••••••'
+                    : ''
                 "
                 :aria-describedby="describedBy"
               />

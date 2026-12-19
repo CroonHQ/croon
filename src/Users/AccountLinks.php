@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Croon\Users;
 
 use Croon\Auth\SessionStore;
+use Croon\OAuth\AgentConnections;
 use Croon\Validation\ValidationFailed;
 
 /**
  * What a person does with the one-time link an admin gave them, without
  * signing in: accept an invitation (choosing their name and password) or
- * choose a new password, which ends every session they had. A link works
+ * choose a new password, which ends every session they had and every agent
+ * they connected. A link works
  * once and only for the account state it was issued for.
  */
 final readonly class AccountLinks
@@ -19,6 +21,7 @@ final readonly class AccountLinks
         private UserRepository $users,
         private UserLinks $links,
         private SessionStore $sessions,
+        private AgentConnections $agents,
     ) {}
 
     /**
@@ -81,6 +84,7 @@ final readonly class AccountLinks
         } else {
             $this->users->setPassword($user->id, $password);
             $this->sessions->endAll($user->id);
+            $this->agents->revokeFor($user->id);
         }
 
         return $this->users->find($user->id);
