@@ -7,6 +7,7 @@ import {
 } from 'vue-router'
 import { config } from '../shared/config'
 import { useSession } from './auth/session'
+import { followList } from './content/listReturn'
 import { allowsAny, tabsPermission } from './navigation'
 import { registries, screenTabs } from './registries'
 import { usePreferences } from './preferences/usePreferences'
@@ -17,7 +18,8 @@ import { useSchema } from './schema/useSchema'
  * The panel's router over the registered screens, with the guard that
  * sends people who are not signed in to the sign-in screen, keeps each
  * screen to those whose permissions open it, and sends a tab that became a
- * screen of its own there (`movedTabScreen`).
+ * screen of its own there (`movedTabScreen`). It also follows the record
+ * lists, so a record leads back to its list as it was left (`followList`).
  */
 export function createPanelRouter(): Router {
   const router = createRouter({
@@ -71,6 +73,10 @@ export function createPanelRouter(): Router {
     }
 
     return true
+  })
+
+  router.afterEach((to, _from, failure) => {
+    if (!failure) followList(to)
   })
 
   return router

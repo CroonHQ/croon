@@ -292,6 +292,22 @@ test.describe.serial('Record list', () => {
     await expect(rows).toContainText('Large print')
     await expect(filters.getByRole('listitem')).toHaveCount(2)
 
+    // A record edited leads back to the list as it was, by the breadcrumb and the sidebar alike.
+    const breadcrumb = page.locator('.app-shell__breadcrumb').getByRole('link', { name: 'Posters' })
+    const sidebar = page.locator('.content-menu-entry', { hasText: 'Posters' })
+    for (const [index, back] of [breadcrumb, sidebar].entries()) {
+      await rows.getByRole('link', { name: 'Large print' }).click()
+      await expect(page.getByLabel('Title')).toHaveValue('Large print')
+      await page.getByLabel('Copies').fill(String(401 + index))
+      // The toast of the round before may still show, so the server's answer is what counts.
+      const published = page.waitForResponse('**/api/admin/records.publish')
+      await page.getByRole('button', { name: 'Publish changes' }).click()
+      expect((await published).ok()).toBe(true)
+      await back.click()
+      await expect(filters.getByRole('listitem')).toHaveCount(2)
+      await expect(rows).toHaveCount(1)
+    }
+
     await filters.getByRole('button', { name: 'Remove filter: Status is Published' }).click()
     await expect(rows).toHaveCount(2)
     await addFilter('Copies', 'is greater than', '1000')

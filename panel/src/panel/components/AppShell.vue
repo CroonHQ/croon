@@ -9,6 +9,7 @@ import AppTooltip from '../../shared/components/AppTooltip.vue'
 import { shortcutAria, shortcutLabel, useShortcut } from '../../shared/shortcuts'
 import { useMediaQuery } from '../../shared/useMediaQuery'
 import { useSession } from '../auth/session'
+import { listRoute } from '../content/listReturn'
 import DeploySiteButton from '../deploys/DeploySiteButton.vue'
 import { providePageCover } from '../pageCover'
 import PendingChangesLink from '../pending/PendingChangesLink.vue'
@@ -234,7 +235,7 @@ function crumbs(): { label: string; to?: RouteLocationRaw }[] {
       return [
         {
           label: schema.menuLabel(model.id, model.label),
-          to: { name: 'records', params: { model: model.apiKey } },
+          to: listRoute(model.apiKey),
         },
         { label: pageTitle.value },
       ]

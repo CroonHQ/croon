@@ -51,6 +51,7 @@ import {
   localesOf,
   newRecordLocales,
 } from '../content/recordLocales'
+import { listRoute } from '../content/listReturn'
 import { withFieldValue } from '../content/recordContext'
 import { refreshPreview } from '../content/recordPreviews'
 import { publishAction } from '../content/publishAction'
@@ -979,7 +980,7 @@ async function run(action: Action): Promise<void> {
       toasts.show(t('panel.toasts.recordDeleted'))
       // Its unsaved values went with it: leaving asks nothing.
       if (isStillHere(opened, id)) {
-        await pass(() => router.replace({ name: 'records', params: { model: apiKey } }))
+        await pass(() => router.replace(listRoute(apiKey)))
       }
     }
   } catch (error) {
@@ -1589,10 +1590,7 @@ useShortcut('.', () => void togglePanel())
             <AppButton v-if="loadProblem === 'failed'" @click="retry">
               {{ t('panel.records.retry') }}
             </AppButton>
-            <RouterLink
-              v-if="model.kind !== 'singleton'"
-              :to="{ name: 'records', params: { model: model.apiKey } }"
-            >
+            <RouterLink v-if="model.kind !== 'singleton'" :to="listRoute(model.apiKey)">
               {{ t('panel.records.backToList', { model: model.label }) }}
             </RouterLink>
           </template>

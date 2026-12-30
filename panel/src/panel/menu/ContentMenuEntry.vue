@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import AppIcon from '../../shared/components/AppIcon.vue'
 import NavPill from '../components/NavPill.vue'
+import { menuListRoute } from '../content/listReturn'
 import { kindScreen, MODEL_KIND_ICONS } from '../schema/modelKinds'
 import type { Model } from '../schema/types'
 import { menuIcon, ownIcon } from './icons'
@@ -14,11 +15,12 @@ import { isCurrentEntry, isExternal, type MenuEntry } from './menu'
  * A model, a link, the media library, or the forms in the sidebar's menu,
  * named and drawn by the entry's own label and icon when the menu gives it
  * them. A model opens its record list (a singleton's list opens its
- * record) and shows the icon of its kind; the forms open the screen the
- * form kind registers (`kindScreen`), with the pill it gives them, such
- * as the submissions nobody has read; a link to a panel path opens in
- * place and an address outside the panel in a new tab. In the menu
- * editor's preview it is plain text.
+ * record), as it was left when coming from one of its records, and shows
+ * the icon of its kind; the forms open the screen the form kind registers
+ * (`kindScreen`), with the pill it gives them, such as the submissions
+ * nobody has read; a link to a panel path opens in place and an address
+ * outside the panel in a new tab. In the menu editor's preview it is plain
+ * text.
  */
 const props = withDefaults(
   defineProps<{
@@ -61,7 +63,7 @@ const target = computed(() => {
   if (props.entry.kind === 'media') return { name: 'media' }
   if (props.entry.kind === 'forms') return { name: forms?.route }
 
-  return { name: 'records', params: { model: model.value?.apiKey } }
+  return menuListRoute(model.value?.apiKey ?? '', route)
 })
 const current = computed(
   () =>

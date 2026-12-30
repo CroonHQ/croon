@@ -6,6 +6,12 @@ Every release of Croon, newest first. Each one is also on
 sites and extensions rely on, a minor version adds features, and a patch
 version fixes bugs.
 
+## 1.3.1 — 2026-12-30
+
+Record lists stay as you left them.
+
+- Going back from a record to its list keeps the filters and sort it had.
+
 ## 1.3.0 — 2026-12-19
 
 Security fixes found in a review of Croon, of moderate severity. None is
