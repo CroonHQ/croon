@@ -124,7 +124,7 @@ test.describe.serial('Site guide', () => {
 })
 
 test.describe.serial('API panel', () => {
-  test('shows copy-ready examples of a model and tries them', async ({ page, context }) => {
+  test('builds a query of a model, copies its code, and tries it', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await signIn(page)
     const { model } = await adminOperation<{ model: { id: string } }>(page, 'models.create', {
@@ -158,38 +158,82 @@ test.describe.serial('API panel', () => {
     await page.getByRole('tab', { name: 'API' }).click()
     await expect(page).toHaveURL(/\?tab=api$/)
 
-    const list = page.locator('[data-example="list"]')
-    await expect(list.getByRole('heading', { name: 'List published records' })).toBeVisible()
-    await expect(page.locator('[data-example="slug"]')).toContainText(
-      "--data-urlencode 'filter[slug]=hello-world'",
-    )
+    // It opens with a list ready to copy.
+    const code = page.getByRole('region', { name: 'Code' }).locator('pre code').first()
+    const start = page.getByLabel('Start from')
+    const row = (name: string) => page.locator('summary').filter({ hasText: name })
+    await expect(start.locator('option:checked')).toHaveText('List published records')
+    await expect(row('Fields')).toContainText('All')
     // Dispatches are not public: the token comes from the site's server.
     await expect(page.getByText('Reading this model needs a content token.')).toBeVisible()
-    const code = list.getByLabel('List published records', { exact: true })
     await expect(code).toContainText('/api/content/dispatch')
     await expect(code).toContainText('Authorization: Bearer $CROON_CONTENT_TOKEN')
 
-    await list.getByRole('button', { name: 'Copy the code of “List published records”' }).click()
-    await expect(list.getByRole('button', { name: /Copy the code/ })).toContainText('Copied')
+    await page.getByRole('button', { name: 'Copy the code of “curl”' }).click()
+    await expect(page.getByRole('button', { name: /Copy the code/ })).toContainText('Copied')
     const copied = await page.evaluate<string>('navigator.clipboard.readText()')
     expect(copied).toContain(`curl -G '${baseURL}/api/content/dispatch'`)
     expect(copied).toContain("--data-urlencode 'limit=10'")
 
     // Browser apps never carry a token: they read only public models.
-    await page.getByRole('radio', { name: 'Vue' }).check()
+    await page.getByLabel('Code format').selectOption('Vue')
     await expect(page.getByText('A browser app can read only public models.')).toBeVisible()
     await expect(code).toHaveCount(0)
-    await page.getByRole('radio', { name: 'Next.js' }).check()
+    await page.getByLabel('Code format').selectOption('Next.js')
     await expect(code).toContainText('next: { revalidate: 60 }')
-    await page.getByRole('radio', { name: 'Astro' }).check()
+    await page.getByLabel('Code format').selectOption('Astro')
     await expect(code).toContainText("import { CROON_CONTENT_TOKEN } from 'astro:env/server'")
 
-    await list.getByRole('button', { name: 'Try it' }).click()
-    const response = list.getByRole('region', { name: 'Response' })
+    await page.getByRole('button', { name: 'Try it' }).click()
+    const response = page.getByRole('region', { name: 'Response' })
     await expect(response).toContainText('HTTP 200')
     await expect(response).toContainText('Market day')
     await expect(response).not.toContainText('Unpublished draft')
     await expect(response).toContainText('"total": 1')
+
+    // Each control changes the code and what Try it runs, and clears the answer.
+    await page.getByLabel('Code format').selectOption('curl')
+    await start.selectOption('Find a record by its Address')
+    await expect(response).toHaveCount(0)
+    await expect(code).toContainText("'filter[slug]=hello-world'")
+    await row('Filters').click()
+    await page.getByRole('button', { name: 'Add filter' }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByLabel('Filter by').locator('option')).toHaveText([
+      'Headline',
+      'Address',
+    ])
+    await dialog.getByLabel('Filter by').selectOption('Headline')
+    await dialog.getByLabel('Condition').selectOption('contains')
+    await dialog.getByLabel('Value').fill('market')
+    await dialog.getByRole('button', { name: 'Add filter' }).click()
+    await expect(code).toContainText("'filter[headline][contains]=market'")
+    await page.getByRole('button', { name: 'Remove filter: Address is hello-world' }).click()
+    await expect(code).not.toContainText('hello-world')
+    await expect(start.locator('option:checked')).toHaveText('Custom query')
+    await row('Fields').click()
+    await page
+      .getByRole('group', { name: 'Fields' })
+      .getByRole('button', { name: 'Headline' })
+      .click()
+    await row('Sort by').click()
+    await page.getByLabel('Sort by').selectOption('Published')
+    await page.getByLabel('Direction').selectOption('Descending')
+    await expect(row('Sort by')).toContainText('Published · Descending')
+    await expect(code).toContainText("'sort=-publishedAt'")
+    await expect(code).toContainText("'fields=headline'")
+    await page.getByRole('button', { name: 'Try it' }).click()
+    await expect(response).toContainText('HTTP 200')
+    await expect(response).toContainText('Market day')
+    await expect(response).not.toContainText('"slug":')
+
+    // A limit the API refuses stays in its field, and never reaches the code.
+    await row('Limit').click()
+    await page.getByLabel('Limit').fill('500')
+    await expect(page.getByText('Enter a whole number from 1 to 100.')).toBeVisible()
+    await expect(code).toContainText("'limit=1'")
+    await page.getByLabel('Limit').fill('25')
+    await expect(code).toContainText("'limit=25'")
 
     // A reload keeps the tab, and the fields tab is one click away.
     await page.reload()

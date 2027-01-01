@@ -56,6 +56,7 @@ final class Migrations
             new AddRecordVersion(),
             new CreateSpentRefreshTokensTable(),
             new AddRecordSingleton(),
+            new AddAssetPlaceholder(),
         ];
     }
 }

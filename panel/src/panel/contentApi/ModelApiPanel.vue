@@ -1,39 +1,41 @@
 <script setup lang="ts">
 import { Play } from '@lucide/vue'
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ApiError, operation } from '../../shared/api'
 import AppButton from '../../shared/components/AppButton.vue'
 import AppIcon from '../../shared/components/AppIcon.vue'
-import SegmentedControl from '../../shared/components/SegmentedControl.vue'
 import { config } from '../../shared/config'
 import { useSession } from '../auth/session'
+import { useDateFormat } from '../preferences/usePreferences'
 import type { Model } from '../schema/types'
 import { useSchema } from '../schema/useSchema'
 import CodeBlock from './CodeBlock.vue'
 import {
-  apiExamples,
-  endpoint,
+  queryParameters,
+  startingQueries,
+  type ContentQuery,
+  type StartingQuery,
+} from './contentQuery'
+import {
   EXAMPLE_FORMATS,
   EXAMPLE_LANGUAGES,
   exampleCode,
   hasCode,
   queryString,
-  SAMPLE_SLUG,
   TOKEN_VARIABLE,
-  type ApiExample,
   type ExampleFormat,
-  type ExampleKind,
 } from './examples'
+import QueryBuilder from './QueryBuilder.vue'
 
 /**
- * A model's API panel: copy-ready Content API requests built from its own
- * fields and API names (`examples.ts`), as curl, fetch, Vue, React, Svelte,
- * Angular, Next.js, Astro, Nuxt, or SvelteKit code for this installation's
- * address. Try it runs an example's query
- * through `contentApi.query`, so no content token reaches the browser,
- * and shows the response the site would get, errors included. Trying
- * needs read access to the model, which the server checks again.
+ * A model's API panel: a Content API query built with controls
+ * (`QueryBuilder`), from a few to start with, and its code for this
+ * installation's address in the format chosen. Try it runs that same query
+ * through `contentApi.query`, so no content token reaches the browser, and
+ * shows the response the site would get, errors included. Trying needs
+ * read access to the model, which the server checks again. It needs only
+ * the model, so any screen can hold it.
  */
 const props = defineProps<{
   model: Model
@@ -48,206 +50,252 @@ interface Tried {
 const { t } = useI18n()
 const session = useSession()
 const schema = useSchema()
+const dates = useDateFormat()
 
-const format = ref<ExampleFormat | null>('curl')
-const tried = reactive(new Map<ExampleKind, Tried>())
-const trying = ref<ExampleKind | null>(null)
-const failed = ref<ExampleKind | null>(null)
+const format = ref<ExampleFormat>('curl')
+const tried = ref<Tried | null>(null)
+const trying = ref(false)
+const failed = ref(false)
 
 const baseUrl = `${window.location.origin}${config.baseUrl}`
-const examples = computed(() => apiExamples(props.model, schema.schema.value?.locales ?? []))
-const address = computed(() => endpoint(baseUrl, props.model))
+const locales = computed(() => schema.schema.value?.locales ?? [])
+const starts = computed(() => startingQueries(props.model, locales.value))
+const query = ref<ContentQuery | undefined>(starts.value[0]?.query)
 const canTry = computed(() => session.canContent(props.model.id, 'read'))
-const shownFormat = computed(() => format.value ?? 'curl')
 /** Browser formats have no code for models that are not public. */
-const showsCode = computed(() => hasCode(props.model, shownFormat.value))
-const formats = computed(() =>
-  EXAMPLE_FORMATS.map((value) => ({ value, label: t(`panel.apiExamples.formats.${value}`) })),
-)
+const showsCode = computed(() => hasCode(props.model, format.value))
+const parameters = computed(() => (query.value ? parametersOf(query.value) : []))
+const text = computed(() => queryString(parameters.value))
+const code = computed(() => exampleCode(parameters.value, props.model, format.value, baseUrl) ?? '')
 
-// Responses belong to the model they were tried on.
 watch(
   () => props.model.id,
   () => {
-    tried.clear()
-    failed.value = null
+    query.value = starts.value[0]?.query
   },
 )
 
-function code(example: ApiExample): string {
-  return exampleCode(example, props.model, shownFormat.value, baseUrl) ?? ''
+// A response belongs to the query it answered.
+watch([() => props.model.id, text], () => {
+  tried.value = null
+  failed.value = false
+})
+
+function parametersOf(source: ContentQuery) {
+  return queryParameters(source, props.model, locales.value, dates.display.value.timeZone)
 }
 
-function localeName(code: string | undefined): string {
-  return schema.schema.value?.locales.find((locale) => locale.code === code)?.name ?? code ?? ''
+/** The starting query shown, until a control changes it. */
+const start = computed(
+  () =>
+    starts.value.find(({ query: source }) => queryString(parametersOf(source)) === text.value)
+      ?.kind ?? '',
+)
+
+function startFrom(event: Event): void {
+  const kind = (event.target as HTMLSelectElement).value
+
+  query.value = starts.value.find((item) => item.kind === kind)?.query
 }
 
-function title(example: ApiExample): string {
-  const name = example.field?.label ?? ''
+function title({ kind, field, query: source }: StartingQuery): string {
+  const name = field?.label ?? ''
 
-  switch (example.kind) {
-    case 'sort': {
-      // Without a public language, the example asks for none.
-      const key = `${example.field ? 'title' : 'newest'}${example.locale ? '' : 'AnyLanguage'}`
+  if (kind !== 'sort') return t(`panel.apiExamples.${kind}.title`, { name })
 
-      return t(`panel.apiExamples.sort.${key}`, { name, language: localeName(example.locale) })
-    }
-    case 'filter':
-    case 'slug':
-      return t(`panel.apiExamples.${example.kind}.title`, { name })
-    default:
-      return t(`panel.apiExamples.${example.kind}.title`)
-  }
+  const language = locales.value.find((locale) => locale.code === source.locale)?.name
+  // In the primary language, the query asks for none.
+  const key = `${field ? 'title' : 'newest'}${language ? '' : 'AnyLanguage'}`
+
+  return t(`panel.apiExamples.sort.${key}`, { name, language })
 }
 
-function description(example: ApiExample): string {
-  return t(`panel.apiExamples.${example.kind}.description`, { slug: SAMPLE_SLUG })
-}
-
-async function tryExample(example: ApiExample): Promise<void> {
-  trying.value = example.kind
-  failed.value = null
+async function tryQuery(): Promise<void> {
+  const model = props.model.apiKey
+  const sent = text.value
+  const isCurrent = () => model === props.model.apiKey && sent === text.value
+  trying.value = true
+  failed.value = false
 
   try {
-    const body = await operation<unknown>('contentApi.query', {
-      model: props.model.apiKey,
-      query: queryString(example.parameters),
-    })
-    tried.set(example.kind, { status: 200, body: JSON.stringify(body, null, 2) })
+    const body = await operation<unknown>('contentApi.query', { model, query: sent })
+
+    if (isCurrent()) tried.value = { status: 200, body: JSON.stringify(body, null, 2) }
   } catch (error) {
-    if (error instanceof ApiError) {
-      tried.set(example.kind, {
-        status: error.status,
-        body: JSON.stringify(error.details, null, 2),
-      })
-    } else {
-      tried.delete(example.kind)
-      failed.value = example.kind
-    }
+    if (!isCurrent()) return
+
+    tried.value =
+      error instanceof ApiError
+        ? { status: error.status, body: JSON.stringify(error.details, null, 2) }
+        : null
+    failed.value = tried.value === null
   } finally {
-    trying.value = null
+    trying.value = false
   }
 }
 </script>
 
 <template>
   <div class="model-api">
-    <p class="model-api__intro">{{ t('panel.apiExamples.intro') }}</p>
-    <p class="model-api__address">
-      <code>{{ address }}</code>
-    </p>
-    <p class="model-api__access">
+    <p class="model-api__intro">
+      {{ t('panel.apiExamples.intro') }}
       <template v-if="model.publicRead">{{ t('panel.apiExamples.public') }}</template>
       <template v-else>
         {{ t('panel.apiExamples.token', { variable: TOKEN_VARIABLE }) }}
       </template>
     </p>
-    <SegmentedControl
-      v-model="format"
-      class="model-api__formats"
-      name="api-format"
-      :options="formats"
-      :label="t('panel.apiExamples.format')"
-    />
-    <p v-if="!showsCode" class="model-api__browser" role="status">
-      {{ t('panel.apiExamples.browserOnlyPublic') }}
-    </p>
 
-    <article
-      v-for="example in examples"
-      :key="example.kind"
-      class="model-api__example"
-      :data-example="example.kind"
-    >
-      <h3 class="model-api__title">{{ title(example) }}</h3>
-      <p class="model-api__description">{{ description(example) }}</p>
-      <CodeBlock
-        v-if="showsCode"
-        :code="code(example)"
-        :label="title(example)"
-        :language="EXAMPLE_LANGUAGES[shownFormat]"
-      />
-      <div class="model-api__actions">
-        <AppButton
-          variant="primary"
-          :busy="trying === example.kind"
-          :disabled="!canTry"
-          @click="tryExample(example)"
-        >
-          <AppIcon :icon="Play" />
-          {{ t('panel.apiExamples.try') }}
-        </AppButton>
-        <span v-if="!canTry" class="model-api__hint">{{ t('panel.apiExamples.cannotTry') }}</span>
-      </div>
-      <p v-if="failed === example.kind" class="model-api__error" role="alert">
-        {{ t('panel.errors.unexpected') }}
-      </p>
-      <section
-        v-if="tried.get(example.kind)"
-        class="model-api__response"
-        :aria-label="t('panel.apiExamples.response')"
-      >
-        <p
-          class="model-api__status"
-          :class="{ 'model-api__status--error': (tried.get(example.kind)?.status ?? 0) >= 400 }"
-          role="status"
-        >
-          {{ t('panel.apiExamples.status', { status: tried.get(example.kind)?.status }) }}
-        </p>
-        <pre
-          class="model-api__body"
-          tabindex="0"
-        ><code>{{ tried.get(example.kind)?.body }}</code></pre>
+    <div class="model-api__workspace">
+      <section v-if="query" class="model-api__column" :aria-label="t('panel.apiExamples.query')">
+        <header class="model-api__header">
+          <h3 class="model-api__title">{{ t('panel.apiExamples.query') }}</h3>
+          <select
+            v-if="starts.length > 1"
+            class="model-api__select"
+            :aria-label="t('panel.apiExamples.startFrom')"
+            :value="start"
+            @change="startFrom"
+          >
+            <option v-if="start === ''" value="" disabled>
+              {{ t('panel.apiExamples.custom') }}
+            </option>
+            <option v-for="item in starts" :key="item.kind" :value="item.kind">
+              {{ title(item) }}
+            </option>
+          </select>
+        </header>
+        <QueryBuilder :key="model.id" v-model="query" :model="model" />
       </section>
-    </article>
+
+      <section
+        class="model-api__column model-api__column--code"
+        :aria-label="t('panel.apiExamples.code')"
+      >
+        <header class="model-api__header">
+          <h3 class="model-api__title">{{ t('panel.apiExamples.code') }}</h3>
+          <select
+            v-model="format"
+            class="model-api__select"
+            :aria-label="t('panel.apiExamples.format')"
+          >
+            <option v-for="item in EXAMPLE_FORMATS" :key="item" :value="item">
+              {{ t(`panel.apiExamples.formats.${item}`) }}
+            </option>
+          </select>
+        </header>
+        <p v-if="!showsCode" class="model-api__browser" role="status">
+          {{ t('panel.apiExamples.browserOnlyPublic') }}
+        </p>
+        <CodeBlock
+          v-else
+          :code="code"
+          :label="t(`panel.apiExamples.formats.${format}`)"
+          :language="EXAMPLE_LANGUAGES[format]"
+        />
+        <div class="model-api__actions">
+          <AppButton variant="primary" :busy="trying" :disabled="!canTry" @click="tryQuery">
+            <AppIcon :icon="Play" />
+            {{ t('panel.apiExamples.try') }}
+          </AppButton>
+          <span v-if="!canTry" class="model-api__hint">
+            {{ t('panel.apiExamples.cannotTry') }}
+          </span>
+        </div>
+        <p v-if="failed" class="model-api__error" role="alert">
+          {{ t('panel.errors.unexpected') }}
+        </p>
+        <section
+          v-if="tried"
+          class="model-api__response"
+          :aria-label="t('panel.apiExamples.response')"
+        >
+          <p
+            class="model-api__status"
+            :class="{ 'model-api__status--error': tried.status >= 400 }"
+            role="status"
+          >
+            {{ t('panel.apiExamples.status', { status: tried.status }) }}
+          </p>
+          <pre class="model-api__body" tabindex="0"><code>{{ tried.body }}</code></pre>
+        </section>
+      </section>
+    </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
+@use '../../styles/controls' as *;
+
 .model-api {
   display: grid;
-  gap: var(--space-m);
+  gap: var(--space-l);
   padding-bottom: var(--space-xl);
+  container-type: inline-size;
 
   &__intro,
   &__browser,
-  &__access,
-  &__address,
-  &__description,
   &__title,
   &__status,
   &__error {
     margin: 0;
   }
 
-  &__access,
-  &__description,
+  &__intro {
+    max-width: 44rem;
+    color: var(--color-muted);
+  }
+
   &__hint {
     font-size: var(--text-hint);
     color: var(--color-muted);
   }
 
-  &__address {
-    overflow-wrap: anywhere;
-  }
-
-  &__formats {
-    justify-self: start;
-  }
-
-  &__example {
+  // The query beside its code, or above it where both do not fit.
+  &__workspace {
     display: grid;
-    gap: var(--space-xs);
+    gap: var(--space-xl);
+    align-items: start;
+
+    @container (width >= 44rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  &__column {
+    display: grid;
+    gap: var(--space-m);
     min-width: 0;
-    padding: 1.25rem;
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-l);
+  }
+
+  // The code stays in sight while the rows beside it are changed.
+  &__column--code {
+    @container (width >= 44rem) {
+      position: sticky;
+      top: calc(var(--sticky-blocks-top, 0px) + var(--space-m));
+    }
+  }
+
+  &__header {
+    display: flex;
+    gap: var(--space-m);
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
   }
 
   &__title {
     font-size: var(--text-l);
     font-weight: 600;
+  }
+
+  &__select {
+    @include text-control;
+    @include select-chevron;
+
+    width: auto;
+    min-width: 0;
+    font-size: var(--text-s);
+    text-overflow: ellipsis;
   }
 
   &__actions {

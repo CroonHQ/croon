@@ -98,6 +98,7 @@ use Croon\Media\ImageLimits;
 use Croon\Media\ImageProcessors;
 use Croon\Media\MediaFiles;
 use Croon\Media\MetadataStripper;
+use Croon\Media\Placeholders;
 use Croon\Media\RemoteFiles;
 use Croon\Media\SampleImages;
 use Croon\Media\SvgSanitizer;
@@ -358,6 +359,9 @@ use Throwable;
  */
 final class Container
 {
+    /** The most a request spends on placeholders after its response is finished. */
+    private const float PLACEHOLDER_SECONDS = 5;
+
     private ?Config $config = null;
 
     private ?Connection $connection = null;
@@ -1009,13 +1013,13 @@ final class Container
     /**
      * Work after the response is sent: the emails the request queued, then
      * the scheduled publications that are due (checked at most once a
-     * minute), then webhook deliveries that are due, when this request used
-     * the database at all. `$detached` tells whether the response is
-     * already finished for the client; where it is not, only requests no
-     * site waits on (`$admin`: the admin API and the scheduler's address)
-     * check schedules and deliver webhooks, so sites reading the Content
-     * API never wait for either. Emails always go: only the requests that
-     * need one queue it.
+     * minute), then placeholders of images that have none yet, then webhook
+     * deliveries that are due, when this request used the database at all.
+     * `$detached` tells whether the response is already finished for the
+     * client; where it is not, only requests no site waits on (`$admin`:
+     * the admin API and the scheduler's address) do any of the three, one
+     * placeholder each, so sites reading the Content API never wait.
+     * Emails always go: only the requests that need one queue it.
      */
     public function afterResponse(bool $detached, bool $admin): void
     {
@@ -1026,6 +1030,15 @@ final class Container
         if ($this->connection !== null && ($detached || $admin)) {
             try {
                 $this->scheduleTrigger()->whenDue();
+            } catch (Throwable $exception) {
+                (new ErrorLogLogger())->error($exception->getMessage(), ['exception' => $exception]);
+            }
+        }
+
+        // Before webhooks too, so a site they rebuild finds the placeholders of new images.
+        if ($this->connection !== null && ($detached || $admin)) {
+            try {
+                $this->placeholders()->makePending($detached ? self::PLACEHOLDER_SECONDS : 0);
             } catch (Throwable $exception) {
                 (new ErrorLogLogger())->error($exception->getMessage(), ['exception' => $exception]);
             }
@@ -1090,6 +1103,15 @@ final class Container
     public function assetPresenter(string $baseUrl = ''): AssetPresenter
     {
         return new AssetPresenter($this->derivedImages(), $baseUrl);
+    }
+
+    /**
+     * Makes images' placeholders after requests, with their work file and
+     * lock in `storage/`.
+     */
+    public function placeholders(): Placeholders
+    {
+        return new Placeholders($this->assets(), $this->derivedImages(), $this->paths->storage('placeholder'));
     }
 
     /**

@@ -53,6 +53,8 @@ final class SharedTypes
           srcset: Record<string, string> | null
           /** Builds other sizes: replace `{variant}` (`w640`, `w640-16x9`) and `{format}` (`webp`, `jpg`, `png`, `avif`). */
           urlTemplate: string | null
+          /** With `placeholders=true`: a tiny version of the image, as a data URI, to show while it loads. Null until Croon makes it, and always for an image with transparency or one the server cannot resize. */
+          placeholder?: string | null
         }
 
         /** A link to a path of the site, written as it is served. */

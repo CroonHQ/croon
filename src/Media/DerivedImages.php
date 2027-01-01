@@ -116,6 +116,36 @@ final readonly class DerivedImages
     }
 
     /**
+     * Whether the file its derived sizes are made from, the original or
+     * its working copy, is whole in `media/`. One still arriving by FTP
+     * may already have its name, and decodes as a picture that is part
+     * grey. The size of a working copy is stored nowhere, so its end tells.
+     */
+    public function hasSource(Asset $asset): bool
+    {
+        $this->files->settle($asset);
+
+        if ($asset->copy === null) {
+            $path = $this->files->originalPath($asset);
+
+            return is_file($path) && filesize($path) === $asset->size;
+        }
+
+        $path = $this->files->copyPath($asset, $asset->copy);
+        $end = $asset->copy->mime === 'image/png' ? "IEND\xAE\x42\x60\x82" : "\xFF\xD9";
+
+        return is_file($path) && str_ends_with((string) file_get_contents($path), $end);
+    }
+
+    /**
+     * Whether the server writes WebP.
+     */
+    public function writesWebp(): bool
+    {
+        return in_array('webp', $this->processor?->writes() ?? [], true);
+    }
+
+    /**
      * Whether the server can decode this file, which headers alone do not
      * tell: it makes the smallest size of it and discards the result. An
      * image narrower than that size never has one made, so it passes.

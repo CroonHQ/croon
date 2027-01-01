@@ -731,9 +731,52 @@
       "deleteWithRecordsUnknown": "Aquest model té registres, que s’eliminen amb ell. No s’han pogut comptar."
     },
     "apiExamples": {
-      "intro": "Peticions que un lloc pot copiar, fetes amb els camps d’aquest model. Llegeixen els registres publicats.",
+      "intro": "Munta una petició a aquest model i copia’n el codi. Llegeix els registres publicats, com ho fa un lloc.",
       "public": "Aquest model és públic: els llocs el llegeixen sense token.",
       "token": "Per llegir aquest model cal un token de contingut. Guarda’l al servidor del lloc, a {variable}, mai en codi que arribi als navegadors.",
+      "startFrom": "Comença per",
+      "custom": "Consulta personalitzada",
+      "list": {
+        "title": "Llista els registres publicats"
+      },
+      "filter": {
+        "title": "Filtra per {name}"
+      },
+      "sort": {
+        "title": "Ordena per {name} en {language}",
+        "titleAnyLanguage": "Ordena per {name}",
+        "newest": "Els més nous primer, en {language}",
+        "newestAnyLanguage": "Els més nous primer"
+      },
+      "slug": {
+        "title": "Troba un registre pel seu {name}"
+      },
+      "query": "Consulta",
+      "language": "Idioma",
+      "primaryLanguage": "{name} (principal)",
+      "fields": "Camps",
+      "allFields": "Tots",
+      "moreOperators": "L’API té més condicions, per escriure a mà: ne, gte i lte.",
+      "sortBy": "Ordena per",
+      "defaultOrder": "L’ordre del model",
+      "dates": {
+        "publishedAt": "Publicació",
+        "firstPublishedAt": "Primera publicació",
+        "updatedAt": "Últim canvi",
+        "createdAt": "Creació"
+      },
+      "position": "Ordre manual",
+      "direction": "Direcció",
+      "ascending": "Ascendent",
+      "descending": "Descendent",
+      "limit": "Límit",
+      "limitHint": "Afegeix offset al codi per llegir la pàgina següent.",
+      "limitError": "Escriu un nombre enter de l’1 al {maximum}.",
+      "include": "Inclou",
+      "includeHint": "Retorna els registres enllaçats sencers, no només els seus ID.",
+      "placeholders": "Miniatures borroses de les imatges",
+      "placeholdersHint": "Una versió minúscula i borrosa de cada imatge, per mostrar mentre es carrega.",
+      "code": "Codi",
       "format": "Format del codi",
       "formats": {
         "curl": "curl",
@@ -748,29 +791,6 @@
         "sveltekit": "SvelteKit"
       },
       "browserOnlyPublic": "Una aplicació de navegador només pot llegir models públics. Fes públic aquest model, o llegeix-lo a través d’un servidor: Next.js, Astro, Nuxt o SvelteKit.",
-      "list": {
-        "title": "Llista els registres publicats",
-        "description": "Deu registres cada vegada; augmenta offset per a la pàgina següent."
-      },
-      "filter": {
-        "title": "Filtra per {name}",
-        "description": "Només els registres que coincideixen. Altres operadors: ne, gt, gte, lt, lte, in i exists."
-      },
-      "sort": {
-        "title": "Ordena per {name} en {language}",
-        "titleAnyLanguage": "Ordena per {name}",
-        "newest": "Els més nous primer, en {language}",
-        "newestAnyLanguage": "Els més nous primer",
-        "description": "Posa un signe menys davant d’un camp per ordenar de manera descendent."
-      },
-      "slug": {
-        "title": "Troba un registre pel seu {name}",
-        "description": "Substitueix {slug} pel slug d’un registre."
-      },
-      "singleton": {
-        "title": "Obtén el registre",
-        "description": "Un singular té un sol registre; data és null fins que es publica."
-      },
       "copy": "Copia",
       "copied": "Copiat",
       "copyLabel": "Copia el codi de «{name}»",

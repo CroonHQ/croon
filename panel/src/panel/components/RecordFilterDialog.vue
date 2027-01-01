@@ -41,6 +41,8 @@ const props = defineProps<{
   filtered: readonly string[]
   /** Whether the model has sample records, which can then be told apart. */
   samples: boolean
+  /** Offers only the model's fields, as the Content API filters. */
+  fieldsOnly?: boolean
 }>()
 
 const open = defineModel<boolean>('open', { required: true })
@@ -51,7 +53,9 @@ const schema = useSchema()
 const session = useSession()
 
 const targets = computed(() =>
-  filterTargets(props.model).filter((item) => item.kind !== 'sample' || props.samples),
+  filterTargets(props.model).filter(
+    (item) => (item.kind !== 'sample' || props.samples) && (item.field || !props.fieldsOnly),
+  ),
 )
 const key = ref('')
 const operator = ref<FilterOperator>('is')

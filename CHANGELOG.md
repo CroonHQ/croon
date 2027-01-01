@@ -6,6 +6,19 @@ Every release of Croon, newest first. Each one is also on
 sites and extensions rely on, a minor version adds features, and a patch
 version fixes bugs.
 
+## 1.4.0 — 2027-01-01
+
+Images with a blurred placeholder while they load, and a query builder in
+every model's API tab.
+
+- The Content API and the Sync API add a placeholder to each image with
+  `placeholders=true`: a tiny version, about 300 bytes, that a site shows
+  while the image loads. Images already uploaded get theirs a few at a
+  time after the update.
+- The API tab of a model builds the request you need (language, fields,
+  filters, order, limit, relations, and image placeholders), writes its
+  code in ten formats, and runs it with Try it.
+
 ## 1.3.1 — 2026-12-30
 
 Record lists stay as you left them.

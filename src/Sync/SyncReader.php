@@ -57,12 +57,13 @@ final readonly class SyncReader
 
     /**
      * The next page of entries after `$cursor`. `$full` serves records,
-     * else only what changed (`id` and `model`).
+     * else only what changed (`id` and `model`), and
+     * `$placeholders` their images with their placeholders.
      *
      * @param  callable(Model): bool  $canRead
      * @return array{data: list<array<string, mixed>>, meta: array{cursor: string, hasMore: bool, schemaChanged: bool, snapshot: bool, locale: string}}
      */
-    public function read(Schema $schema, SyncCursor $cursor, ContentReader $reader, callable $canRead, int $limit, bool $full): array
+    public function read(Schema $schema, SyncCursor $cursor, ContentReader $reader, callable $canRead, int $limit, bool $full, bool $placeholders): array
     {
         $models = [];
 
@@ -80,7 +81,7 @@ final readonly class SyncReader
                 : new SyncCursor($cursor->installationId, $cursor->epoch, $cursor->position, $schema->hash(), $cursor->locale, $cursor->preview, (string) array_key_last($ids));
             $hasMore = ! $done || $this->log->lastPosition() > $cursor->position;
             $entries = array_values(array_filter(
-                $this->entries($ids, $models, $schema, $cursor, $reader, $canRead, $full),
+                $this->entries($ids, $models, $schema, $cursor, $reader, $canRead, $full, $placeholders),
                 static fn(array $entry): bool => $entry['type'] === 'upsert',
             ));
         } else {
@@ -100,7 +101,7 @@ final readonly class SyncReader
             $last = $changes === [] ? $cursor->position : $changes[array_key_last($changes)]->position;
             $next = new SyncCursor($cursor->installationId, $cursor->epoch, $last, $schema->hash(), $cursor->locale, $cursor->preview);
             $hasMore = count($changes) === $limit;
-            $entries = $this->entries($ids, $models, $schema, $cursor, $reader, $canRead, $full);
+            $entries = $this->entries($ids, $models, $schema, $cursor, $reader, $canRead, $full, $placeholders);
         }
 
         return [
@@ -124,7 +125,7 @@ final readonly class SyncReader
      * @param  callable(Model): bool  $canRead
      * @return list<array<string, mixed>>
      */
-    private function entries(array $ids, array $models, Schema $schema, SyncCursor $cursor, ContentReader $reader, callable $canRead, bool $full): array
+    private function entries(array $ids, array $models, Schema $schema, SyncCursor $cursor, ContentReader $reader, callable $canRead, bool $full, bool $placeholders): array
     {
         $byModel = [];
 
@@ -139,6 +140,7 @@ final readonly class SyncReader
             $query = ContentQuery::parse([
                 'locale' => $cursor->locale,
                 'preview' => $cursor->preview ? 'true' : 'false',
+                'placeholders' => $placeholders ? 'true' : 'false',
                 'limit' => (string) ContentQuery::MAXIMUM_LIMIT,
                 'filter' => ['id' => ['in' => implode(',', $modelIds)]],
             ], $model, $schema, $this->types);

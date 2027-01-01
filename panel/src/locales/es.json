@@ -731,9 +731,52 @@
       "deleteWithRecordsUnknown": "Este modelo tiene registros, que se eliminan con él. No se han podido contar."
     },
     "apiExamples": {
-      "intro": "Peticiones que un sitio puede copiar, hechas con los campos de este modelo. Leen los registros publicados.",
+      "intro": "Monta una petición a este modelo y copia su código. Lee los registros publicados, como lo hace un sitio.",
       "public": "Este modelo es público: los sitios lo leen sin token.",
       "token": "Para leer este modelo hace falta un token de contenido. Guárdalo en el servidor del sitio, en {variable}, nunca en código que llegue a los navegadores.",
+      "startFrom": "Empieza por",
+      "custom": "Consulta personalizada",
+      "list": {
+        "title": "Lista los registros publicados"
+      },
+      "filter": {
+        "title": "Filtra por {name}"
+      },
+      "sort": {
+        "title": "Ordena por {name} en {language}",
+        "titleAnyLanguage": "Ordena por {name}",
+        "newest": "Los más nuevos primero, en {language}",
+        "newestAnyLanguage": "Los más nuevos primero"
+      },
+      "slug": {
+        "title": "Encuentra un registro por su {name}"
+      },
+      "query": "Consulta",
+      "language": "Idioma",
+      "primaryLanguage": "{name} (principal)",
+      "fields": "Campos",
+      "allFields": "Todos",
+      "moreOperators": "La API tiene más condiciones, para escribir a mano: ne, gte y lte.",
+      "sortBy": "Ordenar por",
+      "defaultOrder": "El orden del modelo",
+      "dates": {
+        "publishedAt": "Publicación",
+        "firstPublishedAt": "Primera publicación",
+        "updatedAt": "Último cambio",
+        "createdAt": "Creación"
+      },
+      "position": "Orden manual",
+      "direction": "Dirección",
+      "ascending": "Ascendente",
+      "descending": "Descendente",
+      "limit": "Límite",
+      "limitHint": "Añade offset al código para leer la página siguiente.",
+      "limitError": "Escribe un número entero del 1 al {maximum}.",
+      "include": "Incluir",
+      "includeHint": "Devuelve los registros enlazados enteros, no solo sus ID.",
+      "placeholders": "Miniaturas borrosas de las imágenes",
+      "placeholdersHint": "Una versión minúscula y borrosa de cada imagen, para mostrar mientras se carga.",
+      "code": "Código",
       "format": "Formato del código",
       "formats": {
         "curl": "curl",
@@ -748,29 +791,6 @@
         "sveltekit": "SvelteKit"
       },
       "browserOnlyPublic": "Una aplicación de navegador solo puede leer modelos públicos. Haz público este modelo, o léelo a través de un servidor: Next.js, Astro, Nuxt o SvelteKit.",
-      "list": {
-        "title": "Lista los registros publicados",
-        "description": "Diez registros cada vez; aumenta offset para la página siguiente."
-      },
-      "filter": {
-        "title": "Filtra por {name}",
-        "description": "Solo los registros que coinciden. Otros operadores: ne, gt, gte, lt, lte, in y exists."
-      },
-      "sort": {
-        "title": "Ordena por {name} en {language}",
-        "titleAnyLanguage": "Ordena por {name}",
-        "newest": "Los más nuevos primero, en {language}",
-        "newestAnyLanguage": "Los más nuevos primero",
-        "description": "Pon un signo menos delante de un campo para ordenar de forma descendente."
-      },
-      "slug": {
-        "title": "Encuentra un registro por su {name}",
-        "description": "Sustituye {slug} por el slug de un registro."
-      },
-      "singleton": {
-        "title": "Obtén el registro",
-        "description": "Un singular tiene un solo registro; data es null hasta que se publica."
-      },
       "copy": "Copiar",
       "copied": "Copiado",
       "copyLabel": "Copiar el código de «{name}»",

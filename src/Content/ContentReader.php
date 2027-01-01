@@ -175,6 +175,11 @@ final readonly class ContentReader
         $shown = [...array_map(static fn(Record $record): array => [$record, $model], $records), ...array_values($related)];
         $pages = new SeoPresenter($this->seo, $this->noIndex, $query->locale, $schema->primaryLocale());
         $asset = $this->assetFinder($shown, $schema, $query, $versions, $pages);
+        $pageAsset = static function (string $id) use ($asset): mixed {
+            $found = $asset($id);
+
+            return is_array($found) ? array_diff_key($found, ['placeholder' => true]) : $found;
+        };
         $target = $this->linkFinder($shown, $related, $schema, $query, $versions, $canRead);
         $present = fn(Record $item, Model $itemModel, callable $link): array => $this->withPages($this->presenter->forSite(
             $item,
@@ -183,7 +188,7 @@ final readonly class ContentReader
             $query->locale,
             RecordLocales::fallback($item->locales($versions->of($itemModel->id)), $schema),
             expand: $this->expansions($itemModel, $schema, $asset, $target, $link, []),
-        ), $item, $itemModel, $schema, $query, $versions->of($itemModel->id), $pages, $asset);
+        ), $item, $itemModel, $schema, $query, $versions->of($itemModel->id), $pages, $pageAsset);
         $unlinked = array_map(static fn(array $item): array => $present($item[0], $item[1], static fn(string $id): mixed => null), $related);
         $presented = [
             ...$unlinked,
@@ -200,7 +205,7 @@ final readonly class ContentReader
                 RecordLocales::fallback($record->locales($version), $schema),
                 $query->fields,
                 $expand,
-            ), $record, $model, $schema, $query, $version, $pages, $asset),
+            ), $record, $model, $schema, $query, $version, $pages, $pageAsset),
             $records,
         );
     }
@@ -255,7 +260,7 @@ final readonly class ContentReader
      * page, even when the field is empty.
      *
      * @param  array<string, mixed>  $output
-     * @param  callable(string): mixed  $asset
+     * @param  callable(string): mixed  $asset  assets without their placeholder, as no page shows these images
      * @return array<string, mixed>
      */
     private function withPages(array $output, Record $record, Model $model, Schema $schema, ContentQuery $query, Version $version, SeoPresenter $pages, callable $asset): array
@@ -556,7 +561,7 @@ final readonly class ContentReader
         }
 
         $presented = array_map(
-            fn(Asset $asset): array => $this->assetPresenter->forSite($asset, $query->locale, $schema->primaryLocale()),
+            fn(Asset $asset): array => $this->assetPresenter->forSite($asset, $query->locale, $schema->primaryLocale(), $query->placeholders),
             $this->assets->findMany(array_values($ids)),
         );
 

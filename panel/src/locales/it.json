@@ -731,9 +731,52 @@
       "deleteWithRecordsUnknown": "Questo modello ha dei record, che vengono eliminati con lui. Non è stato possibile contarli."
     },
     "apiExamples": {
-      "intro": "Richieste che un sito può copiare, costruite con i campi di questo modello. Leggono i record pubblicati.",
+      "intro": "Costruisci una richiesta a questo modello e copiane il codice. Legge i record pubblicati, come fa un sito.",
       "public": "Questo modello è pubblico: i siti lo leggono senza token.",
       "token": "Leggere questo modello richiede un token dei contenuti. Tienilo sul server del sito, in {variable}, mai nel codice inviato ai browser.",
+      "startFrom": "Parti da",
+      "custom": "Richiesta personalizzata",
+      "list": {
+        "title": "Elenca i record pubblicati"
+      },
+      "filter": {
+        "title": "Filtra per {name}"
+      },
+      "sort": {
+        "title": "Ordina per {name} in {language}",
+        "titleAnyLanguage": "Ordina per {name}",
+        "newest": "Prima i più recenti in {language}",
+        "newestAnyLanguage": "Prima i più recenti"
+      },
+      "slug": {
+        "title": "Trova un record dal suo {name}"
+      },
+      "query": "Richiesta",
+      "language": "Lingua",
+      "primaryLanguage": "{name} (principale)",
+      "fields": "Campi",
+      "allFields": "Tutti",
+      "moreOperators": "L’API ha altre condizioni, da scrivere a mano: ne, gte e lte.",
+      "sortBy": "Ordina per",
+      "defaultOrder": "L’ordine del modello",
+      "dates": {
+        "publishedAt": "Pubblicazione",
+        "firstPublishedAt": "Prima pubblicazione",
+        "updatedAt": "Ultima modifica",
+        "createdAt": "Creazione"
+      },
+      "position": "Ordine manuale",
+      "direction": "Direzione",
+      "ascending": "Crescente",
+      "descending": "Decrescente",
+      "limit": "Limite",
+      "limitHint": "Aggiungi offset al codice per leggere la pagina successiva.",
+      "limitError": "Inserisci un numero intero da 1 a {maximum}.",
+      "include": "Includi",
+      "includeHint": "Restituisce i record collegati per intero, non solo i loro ID.",
+      "placeholders": "Anteprime sfocate delle immagini",
+      "placeholdersHint": "Una versione minuscola e sfocata di ogni immagine, da mostrare mentre si carica.",
+      "code": "Codice",
       "format": "Formato del codice",
       "formats": {
         "curl": "curl",
@@ -748,29 +791,6 @@
         "sveltekit": "SvelteKit"
       },
       "browserOnlyPublic": "Un’app nel browser può leggere solo modelli pubblici. Rendi pubblico questo modello oppure leggilo tramite un server: Next.js, Astro, Nuxt o SvelteKit.",
-      "list": {
-        "title": "Elenca i record pubblicati",
-        "description": "Dieci record alla volta; aumenta offset per la pagina successiva."
-      },
-      "filter": {
-        "title": "Filtra per {name}",
-        "description": "Solo i record corrispondenti. Altri operatori: ne, gt, gte, lt, lte, in ed exists."
-      },
-      "sort": {
-        "title": "Ordina per {name} in {language}",
-        "titleAnyLanguage": "Ordina per {name}",
-        "newest": "Prima i più recenti in {language}",
-        "newestAnyLanguage": "Prima i più recenti",
-        "description": "Aggiungi un segno meno davanti a un campo per ordinare in modo decrescente."
-      },
-      "slug": {
-        "title": "Trova un record dal suo {name}",
-        "description": "Sostituisci {slug} con lo slug di un record."
-      },
-      "singleton": {
-        "title": "Ottieni il record",
-        "description": "Un singolo ha un solo record; data è null finché non viene pubblicato."
-      },
       "copy": "Copia",
       "copied": "Copiato",
       "copyLabel": "Copia il codice di «{name}»",

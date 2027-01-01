@@ -731,9 +731,52 @@
       "deleteWithRecordsUnknown": "Ce modèle a des enregistrements, qui sont supprimés avec lui. Ils n’ont pas pu être comptés."
     },
     "apiExamples": {
-      "intro": "Des requêtes qu’un site peut copier, construites à partir des champs de ce modèle. Elles lisent les enregistrements publiés.",
+      "intro": "Construisez une requête vers ce modèle et copiez son code. Elle lit les enregistrements publiés, comme le fait un site.",
       "public": "Ce modèle est public : les sites le lisent sans jeton.",
       "token": "Lire ce modèle nécessite un jeton de contenu. Gardez-le sur le serveur du site, dans {variable}, jamais dans le code envoyé aux navigateurs.",
+      "startFrom": "Partir de",
+      "custom": "Requête personnalisée",
+      "list": {
+        "title": "Lister les enregistrements publiés"
+      },
+      "filter": {
+        "title": "Filtrer par {name}"
+      },
+      "sort": {
+        "title": "Trier par {name} en {language}",
+        "titleAnyLanguage": "Trier par {name}",
+        "newest": "Plus récents en premier en {language}",
+        "newestAnyLanguage": "Plus récents en premier"
+      },
+      "slug": {
+        "title": "Trouver un enregistrement par son {name}"
+      },
+      "query": "Requête",
+      "language": "Langue",
+      "primaryLanguage": "{name} (principale)",
+      "fields": "Champs",
+      "allFields": "Tous",
+      "moreOperators": "L’API propose d’autres conditions, à écrire à la main : ne, gte et lte.",
+      "sortBy": "Trier par",
+      "defaultOrder": "L’ordre du modèle",
+      "dates": {
+        "publishedAt": "Publication",
+        "firstPublishedAt": "Première publication",
+        "updatedAt": "Dernière modification",
+        "createdAt": "Création"
+      },
+      "position": "Ordre manuel",
+      "direction": "Sens",
+      "ascending": "Croissant",
+      "descending": "Décroissant",
+      "limit": "Limite",
+      "limitHint": "Ajoutez offset au code pour lire la page suivante.",
+      "limitError": "Saisissez un nombre entier de 1 à {maximum}.",
+      "include": "Inclure",
+      "includeHint": "Renvoie les enregistrements liés en entier, pas seulement leurs ID.",
+      "placeholders": "Aperçus flous des images",
+      "placeholdersHint": "Une version minuscule et floue de chaque image, à afficher pendant son chargement.",
+      "code": "Code",
       "format": "Format du code",
       "formats": {
         "curl": "curl",
@@ -748,29 +791,6 @@
         "sveltekit": "SvelteKit"
       },
       "browserOnlyPublic": "Une application de navigateur ne peut lire que les modèles publics. Rendez ce modèle public, ou lisez-le via un serveur : Next.js, Astro, Nuxt ou SvelteKit.",
-      "list": {
-        "title": "Lister les enregistrements publiés",
-        "description": "Dix enregistrements à la fois ; augmentez offset pour la page suivante."
-      },
-      "filter": {
-        "title": "Filtrer par {name}",
-        "description": "Uniquement les enregistrements qui correspondent. Autres opérateurs : ne, gt, gte, lt, lte, in et exists."
-      },
-      "sort": {
-        "title": "Trier par {name} en {language}",
-        "titleAnyLanguage": "Trier par {name}",
-        "newest": "Plus récents en premier en {language}",
-        "newestAnyLanguage": "Plus récents en premier",
-        "description": "Ajoutez un signe moins avant un champ pour trier par ordre décroissant."
-      },
-      "slug": {
-        "title": "Trouver un enregistrement par son {name}",
-        "description": "Remplacez {slug} par le slug d’un enregistrement."
-      },
-      "singleton": {
-        "title": "Obtenir l’enregistrement",
-        "description": "Un unique a un seul enregistrement ; data vaut null tant qu’il n’est pas publié."
-      },
       "copy": "Copier",
       "copied": "Copié",
       "copyLabel": "Copier le code de « {name} »",

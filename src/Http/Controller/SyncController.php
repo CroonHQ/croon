@@ -28,7 +28,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final readonly class SyncController implements Controller
 {
-    private const array PARAMETERS = ['cursor', 'locale', 'preview', 'limit', 'payload'];
+    private const array PARAMETERS = ['cursor', 'locale', 'preview', 'limit', 'payload', 'placeholders'];
 
     public function __construct(private Container $container) {}
 
@@ -73,6 +73,7 @@ final readonly class SyncController implements Controller
         $preview = $query['preview'] ?? null;
         $limit = $query['limit'] ?? (string) SyncReader::DEFAULT_LIMIT;
         $payload = $query['payload'] ?? 'full';
+        $placeholders = $query['placeholders'] ?? 'false';
         $cursor = null;
 
         if ($preview !== null && ! in_array($preview, ['true', 'false'], true)) {
@@ -85,6 +86,10 @@ final readonly class SyncController implements Controller
 
         if (! in_array($payload, ['full', 'minimal'], true)) {
             $errors['payload'] = 'invalid';
+        }
+
+        if (! in_array($placeholders, ['true', 'false'], true)) {
+            $errors['placeholders'] = 'invalid';
         }
 
         if (is_string($query['cursor'] ?? null)) {
@@ -132,6 +137,7 @@ final readonly class SyncController implements Controller
             static fn(Model $model): bool => $model->publicRead || $token !== null,
             is_string($limit) ? (int) $limit : SyncReader::DEFAULT_LIMIT,
             $payload === 'full',
+            $placeholders === 'true',
         );
 
         return new JsonResponse($body, headers: ContentAccess::CORS + [

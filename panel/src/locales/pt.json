@@ -731,9 +731,52 @@
       "deleteWithRecordsUnknown": "Este modelo tem registos, que são eliminados com ele. Não foi possível contá-los."
     },
     "apiExamples": {
-      "intro": "Pedidos que um site pode copiar, construídos a partir dos campos deste modelo. Leem registos publicados.",
+      "intro": "Construa um pedido a este modelo e copie o seu código. Lê registos publicados, tal como um site.",
       "public": "Este modelo é público: os sites leem-no sem token.",
       "token": "Ler este modelo requer um token de conteúdo. Guarde-o no servidor do site, em {variable}, nunca em código enviado para os navegadores.",
+      "startFrom": "Começar por",
+      "custom": "Consulta personalizada",
+      "list": {
+        "title": "Listar registos publicados"
+      },
+      "filter": {
+        "title": "Filtrar por {name}"
+      },
+      "sort": {
+        "title": "Ordenar por {name} em {language}",
+        "titleAnyLanguage": "Ordenar por {name}",
+        "newest": "Mais recentes primeiro em {language}",
+        "newestAnyLanguage": "Mais recentes primeiro"
+      },
+      "slug": {
+        "title": "Encontrar um registo pelo seu {name}"
+      },
+      "query": "Consulta",
+      "language": "Idioma",
+      "primaryLanguage": "{name} (principal)",
+      "fields": "Campos",
+      "allFields": "Todos",
+      "moreOperators": "A API tem mais condições, para escrever à mão: ne, gte e lte.",
+      "sortBy": "Ordenar por",
+      "defaultOrder": "A ordem do modelo",
+      "dates": {
+        "publishedAt": "Publicação",
+        "firstPublishedAt": "Primeira publicação",
+        "updatedAt": "Última alteração",
+        "createdAt": "Criação"
+      },
+      "position": "Ordem manual",
+      "direction": "Direção",
+      "ascending": "Ascendente",
+      "descending": "Descendente",
+      "limit": "Limite",
+      "limitHint": "Adicione offset ao código para ler a página seguinte.",
+      "limitError": "Introduza um número inteiro de 1 a {maximum}.",
+      "include": "Incluir",
+      "includeHint": "Devolve os registos ligados completos, não só os seus ID.",
+      "placeholders": "Miniaturas desfocadas das imagens",
+      "placeholdersHint": "Uma versão minúscula e desfocada de cada imagem, para mostrar enquanto carrega.",
+      "code": "Código",
       "format": "Formato do código",
       "formats": {
         "curl": "curl",
@@ -748,29 +791,6 @@
         "sveltekit": "SvelteKit"
       },
       "browserOnlyPublic": "Uma aplicação de navegador só pode ler modelos públicos. Torne este modelo público ou leia-o através de um servidor: Next.js, Astro, Nuxt ou SvelteKit.",
-      "list": {
-        "title": "Listar registos publicados",
-        "description": "Dez registos de cada vez; aumente offset para a página seguinte."
-      },
-      "filter": {
-        "title": "Filtrar por {name}",
-        "description": "Só os registos que correspondem. Outros operadores: ne, gt, gte, lt, lte, in e exists."
-      },
-      "sort": {
-        "title": "Ordenar por {name} em {language}",
-        "titleAnyLanguage": "Ordenar por {name}",
-        "newest": "Mais recentes primeiro em {language}",
-        "newestAnyLanguage": "Mais recentes primeiro",
-        "description": "Adicione um sinal de menos antes de um campo para ordenar de forma descendente."
-      },
-      "slug": {
-        "title": "Encontrar um registo pelo seu {name}",
-        "description": "Substitua {slug} pelo slug de um registo."
-      },
-      "singleton": {
-        "title": "Obter o registo",
-        "description": "Um único tem um registo; data é null até ser publicado."
-      },
       "copy": "Copiar",
       "copied": "Copiado",
       "copyLabel": "Copiar o código de «{name}»",

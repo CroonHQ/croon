@@ -29,6 +29,7 @@ use Croon\Validation\ValidationFailed;
  * - `include=author,tags`: relation fields to return as records
  * - `preview=true`: drafts instead of published versions (preview tokens and
  *   preview credentials)
+ * - `placeholders=true`: assets with their `placeholder`
  *
  * Any other parameter is refused (`unknown`), and so are the list's own
  * (`filter`, `sort`, `limit`, `offset`) where one record is read; an empty
@@ -41,7 +42,7 @@ final readonly class ContentQuery
     public const int MAXIMUM_LIMIT = 100;
 
     /** What every request takes. */
-    private const array PARAMETERS = ['locale', 'fields', 'include', 'preview'];
+    private const array PARAMETERS = ['locale', 'fields', 'include', 'preview', 'placeholders'];
 
     /** What only a list takes. */
     private const array LIST_PARAMETERS = ['filter', 'sort', 'limit', 'offset'];
@@ -63,6 +64,7 @@ final readonly class ContentQuery
         public array $include,
         public bool $preview,
         public ?array $ids,
+        public bool $placeholders,
     ) {}
 
     /**
@@ -90,6 +92,12 @@ final readonly class ContentQuery
 
         if (! in_array($preview, ['true', 'false'], true)) {
             $errors['preview'] = 'invalid';
+        }
+
+        $placeholders = self::text($query, 'placeholders') ?? 'false';
+
+        if (! in_array($placeholders, ['true', 'false'], true)) {
+            $errors['placeholders'] = 'invalid';
         }
 
         // Hidden languages are read only in previews, so sites can try them.
@@ -156,7 +164,7 @@ final readonly class ContentQuery
             throw new ValidationFailed($errors);
         }
 
-        return new self($locale, $fields, $conditions, $sorts, $limit, $offset, $include, $preview === 'true', $ids);
+        return new self($locale, $fields, $conditions, $sorts, $limit, $offset, $include, $preview === 'true', $ids, $placeholders === 'true');
     }
 
     /**

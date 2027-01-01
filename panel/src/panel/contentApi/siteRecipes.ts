@@ -1170,7 +1170,7 @@ export function agentPrompt(
     `- Content API: \`GET ${baseUrl}/api/content/{model}\`, and \`/{id}\` for one record. Lists answer \`{ data, meta: { total, limit, offset } }\`.`,
     `- Access: send \`Authorization: Bearer \` with the token in \`${TOKEN_VARIABLE}\`. Public models need no token.`,
     `- Languages: ${publicLocales.map((locale) => locale.code).join(', ') || 'none public yet'}. Ask for one with \`locale=\`; the first is the default.`,
-    '- Query parameters: `filter[field]`, `sort`, `limit` (up to 100), `offset`, `fields`, `include`.',
+    '- Query parameters: `filter[field]`, `sort`, `limit` (up to 100), `offset`, `fields`, `include`, and `placeholders=true` for a tiny version of each image (`placeholder`, a data URI or null) to show while it loads.',
     '',
     '## Models',
     '',

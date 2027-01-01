@@ -1,22 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Field, Locale, Model } from '../schema/types'
-import { apiExamples, exampleCode, hasCode, queryString, type ApiExample } from './examples'
-
-function field(apiKey: string, type: Field['type'], extra: Partial<Field> = {}): Field {
-  return {
-    id: `f_${apiKey}`,
-    apiKey,
-    type,
-    label: apiKey,
-    required: false,
-    localized: false,
-    default: null,
-    settings: {},
-    validations: {},
-    presentation: { help: '', placeholder: '', editor: 'input', width: 100 },
-    ...extra,
-  }
-}
+import type { Model } from '../schema/types'
+import { exampleCode, hasCode, type QueryParameter } from './examples'
 
 function model(extra: Partial<Model> = {}): Model {
   return {
@@ -26,106 +10,18 @@ function model(extra: Partial<Model> = {}): Model {
     label: 'News',
     description: '',
     publicRead: false,
-    fields: [
-      field('body', 'longText'),
-      field('title', 'text', { localized: true }),
-      field('state', 'select', {
-        settings: { options: [{ value: 'done', label: 'Done' }] },
-      }),
-      field('featured', 'boolean'),
-      field('slug', 'slug'),
-    ],
+    fields: [],
     ...extra,
   }
 }
 
-const locales: Locale[] = [
-  { code: 'ca', name: 'Català', status: 'public' },
-  { code: 'es', name: 'Español', status: 'hidden' },
-  { code: 'en', name: 'English', status: 'public' },
-]
 const base = 'https://cms.example.com/site'
 
-function find(examples: ApiExample[], kind: ApiExample['kind']): ApiExample {
-  const example = examples.find((item) => item.kind === kind)
-
-  if (!example) throw new Error(`No ${kind} example`)
-
-  return example
-}
-
-describe('apiExamples', () => {
-  it('lists, filters, sorts in a public language, and finds by slug', () => {
-    const examples = apiExamples(model(), locales)
-
-    expect(examples.map((example) => [example.kind, queryString(example.parameters)])).toEqual([
-      ['list', 'limit=10&offset=0'],
-      ['filter', 'filter%5Bstate%5D=done'],
-      ['sort', 'sort=title&locale=en&limit=10'],
-      ['slug', 'filter%5Bslug%5D=hello-world&limit=1'],
-    ])
-  })
-
-  it('filters by a boolean without a select, or else by any field having a value', () => {
-    const withBoolean = model({ fields: [field('title', 'text'), field('featured', 'boolean')] })
-    const plain = model({ fields: [field('body', 'longText'), field('price', 'number')] })
-
-    expect(find(apiExamples(withBoolean, locales), 'filter').parameters).toEqual([
-      ['filter[featured]', 'true'],
-    ])
-    expect(find(apiExamples(plain, locales), 'filter').parameters).toEqual([
-      ['filter[price][exists]', 'true'],
-    ])
-  })
-
-  it('leaves out what the model cannot do', () => {
-    const examples = apiExamples(
-      model({ fields: [field('body', 'longText')] }),
-      locales.slice(0, 1),
-    )
-
-    expect(examples.map((example) => example.kind)).toEqual(['list', 'sort'])
-    expect(find(examples, 'sort').parameters).toEqual([
-      ['sort', '-publishedAt'],
-      ['locale', 'ca'],
-      ['limit', '10'],
-    ])
-  })
-
-  it('never asks for a hidden language, and asks for none without a public one', () => {
-    const hiddenOnly: Locale[] = [{ code: 'es', name: 'Español', status: 'hidden' }]
-    const primaryOnly: Locale[] = [
-      { code: 'ca', name: 'Català', status: 'public' },
-      { code: 'es', name: 'Español', status: 'hidden' },
-    ]
-
-    expect(find(apiExamples(model(), hiddenOnly), 'sort').parameters).toEqual([
-      ['sort', 'title'],
-      ['limit', '10'],
-    ])
-    expect(find(apiExamples(model(), hiddenOnly), 'sort').locale).toBeUndefined()
-    expect(find(apiExamples(model(), primaryOnly), 'sort').locale).toBe('ca')
-  })
-
-  it('sorts by the title field when it can sort', () => {
-    const titled = model({
-      titleField: 'f_name',
-      fields: [field('heading', 'text'), field('name', 'email')],
-    })
-
-    expect(find(apiExamples(titled, locales), 'sort').field?.apiKey).toBe('name')
-  })
-
-  it('gives a singleton its record only, and blocks nothing', () => {
-    expect(apiExamples(model({ kind: 'singleton' }), locales)).toEqual([
-      { kind: 'singleton', parameters: [] },
-    ])
-    expect(apiExamples(model({ kind: 'block' }), locales)).toEqual([])
-  })
-})
-
 describe('exampleCode', () => {
-  const slug = find(apiExamples(model(), locales), 'slug')
+  const slug: QueryParameter[] = [
+    ['filter[slug]', 'hello-world'],
+    ['limit', '1'],
+  ]
 
   it('writes curl with the token from the environment', () => {
     expect(exampleCode(slug, model(), 'curl', base)).toBe(
@@ -287,9 +183,8 @@ describe('exampleCode', () => {
 
   it('asks Angular for a plain address without parameters', () => {
     const home = model({ apiKey: 'home', kind: 'singleton', publicRead: true })
-    const single = find(apiExamples(home, locales), 'singleton')
 
-    expect(exampleCode(single, home, 'angular', base)).toContain(
+    expect(exampleCode([], home, 'angular', base)).toContain(
       "httpResource<{ data: unknown }>(() => 'https://cms.example.com/site/api/content/home')",
     )
   })
@@ -341,20 +236,17 @@ describe('exampleCode', () => {
 
   it('writes numbers and booleans in query objects as themselves, and text quoted', () => {
     const open = model({ publicRead: true })
-    const typed: ApiExample = {
-      kind: 'filter',
-      parameters: [
-        ['filter[featured]', 'true'],
-        ['filter[price][gte]', '10.5'],
-        ['filter[code]', '007'],
-        ['offset', '0'],
-        ['filter[size]', '1.50'],
-        ['filter[delta]', '-0'],
-        ['filter[serial]', '12345678901234567890'],
-        ['filter[ratio]', 'Infinity'],
-        ['filter[label]', ''],
-      ],
-    }
+    const typed: QueryParameter[] = [
+      ['filter[featured]', 'true'],
+      ['filter[price][gte]', '10.5'],
+      ['filter[code]', '007'],
+      ['offset', '0'],
+      ['filter[size]', '1.50'],
+      ['filter[delta]', '-0'],
+      ['filter[serial]', '12345678901234567890'],
+      ['filter[ratio]', 'Infinity'],
+      ['filter[label]', ''],
+    ]
     const nuxt = exampleCode(typed, open, 'nuxt', base) ?? ''
 
     expect(nuxt).toContain("    'filter[featured]': true,")
@@ -372,12 +264,11 @@ describe('exampleCode', () => {
 
   it('fetches a singleton without parameters', () => {
     const home = model({ apiKey: 'home', kind: 'singleton', publicRead: true })
-    const single = find(apiExamples(home, locales), 'singleton')
 
-    expect(exampleCode(single, home, 'curl', base)).toBe(
+    expect(exampleCode([], home, 'curl', base)).toBe(
       "curl 'https://cms.example.com/site/api/content/home'",
     )
-    expect(exampleCode(single, home, 'fetch', base)).toBe(
+    expect(exampleCode([], home, 'fetch', base)).toBe(
       [
         "const response = await fetch('https://cms.example.com/site/api/content/home')",
         'if (!response.ok) throw new Error(`HTTP ${response.status}`)',
@@ -387,7 +278,7 @@ describe('exampleCode', () => {
   })
 
   it('quotes values for the shell and for JavaScript', () => {
-    const quoted: ApiExample = { kind: 'filter', parameters: [['filter[name]', "it's"]] }
+    const quoted: QueryParameter[] = [['filter[name]', "it's"]]
 
     expect(exampleCode(quoted, model(), 'curl', base)).toContain(
       "--data-urlencode 'filter[name]=it'\\''s'",

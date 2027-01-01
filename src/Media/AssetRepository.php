@@ -208,6 +208,55 @@ final readonly class AssetRepository
         ) === 1;
     }
 
+    /**
+     * Images whose placeholder is still to be made, newest first, so an
+     * upload goes before those that were there; `$after` names the last one
+     * already seen.
+     *
+     * @return list<Asset>
+     */
+    public function withoutPlaceholder(int $limit, ?string $after = null): array
+    {
+        return array_map(Asset::fromRow(...), $this->connection->fetchAll(
+            'SELECT * FROM ' . $this->table() . ' WHERE placeholder_pending = 1 AND kind = :kind'
+                . ($after === null ? '' : ' AND id < :after') . ' ORDER BY id DESC LIMIT ' . max(1, $limit),
+            ['kind' => AssetKind::Image->value, ...($after === null ? [] : ['after' => $after])],
+        ));
+    }
+
+    /**
+     * Takes the making of an image's placeholder, which nobody tries again
+     * from then on; false when another request took it first, or its files
+     * moved to another revision since it was read.
+     */
+    public function claimPlaceholder(Asset $asset): bool
+    {
+        return $this->connection->execute(
+            'UPDATE ' . $this->table() . ' SET placeholder_pending = 0 WHERE id = :id AND revision = :revision AND placeholder_pending = 1',
+            ['id' => $asset->id, 'revision' => $asset->revision],
+        ) === 1;
+    }
+
+    /**
+     * Stores an image's placeholder, only while its file is the one it was
+     * made from.
+     */
+    public function savePlaceholder(Asset $asset, string $placeholder): void
+    {
+        $this->connection->execute(
+            'UPDATE ' . $this->table() . ' SET placeholder = :placeholder, placeholder_pending = 0 WHERE id = :id AND hash = :hash',
+            ['id' => $asset->id, 'hash' => $asset->hash, 'placeholder' => $placeholder],
+        );
+    }
+
+    /**
+     * Drops an image's placeholder and has it made again.
+     */
+    public function renewPlaceholder(string $id): void
+    {
+        $this->connection->execute('UPDATE ' . $this->table() . ' SET placeholder = NULL, placeholder_pending = 1 WHERE id = :id', ['id' => $id]);
+    }
+
     public function delete(string $id): void
     {
         $this->connection->execute('DELETE FROM ' . $this->table() . ' WHERE id = :id', ['id' => $id]);

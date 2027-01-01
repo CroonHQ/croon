@@ -69,11 +69,12 @@ final readonly class AssetPresenter
 
     /**
      * For sites: absolute URLs, and the alt text and title in `$locale`,
-     * or else in `$fallback` (the primary language), or null.
+     * or else in `$fallback` (the primary language), or null. With
+     * `$placeholder`, also the image's placeholder (`Placeholders`).
      *
      * @return array<string, mixed>
      */
-    public function forSite(Asset $asset, string $locale, string $fallback): array
+    public function forSite(Asset $asset, string $locale, string $fallback, bool $placeholder = false): array
     {
         $derivable = $this->derived->derivable($asset);
 
@@ -93,6 +94,7 @@ final readonly class AssetPresenter
             'urlTemplate' => $derivable
                 ? "{$this->base}/media/{$asset->id}/r{$asset->revision}/{variant}/{$asset->stem()}.{format}"
                 : null,
+            ...($placeholder ? ['placeholder' => $asset->placeholder] : []),
         ];
     }
 

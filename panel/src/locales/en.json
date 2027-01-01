@@ -731,9 +731,52 @@
       "deleteWithRecordsUnknown": "This model has records, which are deleted with it. They could not be counted."
     },
     "apiExamples": {
-      "intro": "Requests a site can copy, built from this model's fields. They read published records.",
+      "intro": "Build a request to this model and copy its code. It reads published records, as a site does.",
       "public": "This model is public: sites read it without a token.",
       "token": "Reading this model needs a content token. Keep it on the site's server, in {variable}, never in code sent to browsers.",
+      "startFrom": "Start from",
+      "custom": "Custom query",
+      "list": {
+        "title": "List published records"
+      },
+      "filter": {
+        "title": "Filter by {name}"
+      },
+      "sort": {
+        "title": "Sort by {name} in {language}",
+        "titleAnyLanguage": "Sort by {name}",
+        "newest": "Newest first in {language}",
+        "newestAnyLanguage": "Newest first"
+      },
+      "slug": {
+        "title": "Find a record by its {name}"
+      },
+      "query": "Query",
+      "language": "Language",
+      "primaryLanguage": "{name} (primary)",
+      "fields": "Fields",
+      "allFields": "All",
+      "moreOperators": "The API has more conditions, to write by hand: ne, gte, and lte.",
+      "sortBy": "Sort by",
+      "defaultOrder": "The model's order",
+      "dates": {
+        "publishedAt": "Published",
+        "firstPublishedAt": "First published",
+        "updatedAt": "Last updated",
+        "createdAt": "Created"
+      },
+      "position": "Manual order",
+      "direction": "Direction",
+      "ascending": "Ascending",
+      "descending": "Descending",
+      "limit": "Limit",
+      "limitHint": "Add offset to the code to read the next page.",
+      "limitError": "Enter a whole number from 1 to {maximum}.",
+      "include": "Include",
+      "includeHint": "Returns the whole linked records, not only their IDs.",
+      "placeholders": "Image placeholders",
+      "placeholdersHint": "A tiny blurred version of each image, to show while it loads.",
+      "code": "Code",
       "format": "Code format",
       "formats": {
         "curl": "curl",
@@ -748,29 +791,6 @@
         "sveltekit": "SvelteKit"
       },
       "browserOnlyPublic": "A browser app can read only public models. Make this model public, or read it through a server: Next.js, Astro, Nuxt, or SvelteKit.",
-      "list": {
-        "title": "List published records",
-        "description": "Ten records at a time; raise offset for the next page."
-      },
-      "filter": {
-        "title": "Filter by {name}",
-        "description": "Only the records that match. Other operators: ne, gt, gte, lt, lte, in, and exists."
-      },
-      "sort": {
-        "title": "Sort by {name} in {language}",
-        "titleAnyLanguage": "Sort by {name}",
-        "newest": "Newest first in {language}",
-        "newestAnyLanguage": "Newest first",
-        "description": "Add a minus sign before a field to sort in descending order."
-      },
-      "slug": {
-        "title": "Find a record by its {name}",
-        "description": "Replace {slug} with the slug of a record."
-      },
-      "singleton": {
-        "title": "Get the record",
-        "description": "A singleton has one record; data is null until it is published."
-      },
       "copy": "Copy",
       "copied": "Copied",
       "copyLabel": "Copy the code of “{name}”",

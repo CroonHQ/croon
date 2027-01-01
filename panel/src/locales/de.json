@@ -731,9 +731,52 @@
       "deleteWithRecordsUnknown": "Dieses Modell hat Einträge, die mit ihm gelöscht werden. Sie konnten nicht gezählt werden."
     },
     "apiExamples": {
-      "intro": "Anfragen, die eine Website kopieren kann, aus den Feldern dieses Modells erstellt. Sie lesen veröffentlichte Einträge.",
+      "intro": "Stelle eine Anfrage an dieses Modell zusammen und kopiere ihren Code. Sie liest veröffentlichte Einträge, wie eine Website.",
       "public": "Dieses Modell ist öffentlich: Websites lesen es ohne Token.",
       "token": "Zum Lesen dieses Modells ist ein Content-Token nötig. Bewahre es auf dem Server der Website in {variable} auf, nie in Code, der an Browser gesendet wird.",
+      "startFrom": "Beginnen mit",
+      "custom": "Eigene Abfrage",
+      "list": {
+        "title": "Veröffentlichte Einträge auflisten"
+      },
+      "filter": {
+        "title": "Nach {name} filtern"
+      },
+      "sort": {
+        "title": "Nach {name} in {language} sortieren",
+        "titleAnyLanguage": "Nach {name} sortieren",
+        "newest": "Neueste zuerst in {language}",
+        "newestAnyLanguage": "Neueste zuerst"
+      },
+      "slug": {
+        "title": "Einen Eintrag über sein {name} finden"
+      },
+      "query": "Abfrage",
+      "language": "Sprache",
+      "primaryLanguage": "{name} (Hauptsprache)",
+      "fields": "Felder",
+      "allFields": "Alle",
+      "moreOperators": "Die API kennt weitere Bedingungen, die du von Hand schreibst: ne, gte und lte.",
+      "sortBy": "Sortieren nach",
+      "defaultOrder": "Reihenfolge des Modells",
+      "dates": {
+        "publishedAt": "Veröffentlicht",
+        "firstPublishedAt": "Zuerst veröffentlicht",
+        "updatedAt": "Zuletzt geändert",
+        "createdAt": "Erstellt"
+      },
+      "position": "Manuelle Reihenfolge",
+      "direction": "Richtung",
+      "ascending": "Aufsteigend",
+      "descending": "Absteigend",
+      "limit": "Anzahl",
+      "limitHint": "Ergänze offset im Code, um die nächste Seite zu lesen.",
+      "limitError": "Gib eine ganze Zahl von 1 bis {maximum} ein.",
+      "include": "Einbeziehen",
+      "includeHint": "Gibt die verknüpften Einträge vollständig zurück, nicht nur ihre IDs.",
+      "placeholders": "Unscharfe Bildvorschauen",
+      "placeholdersHint": "Eine winzige, unscharfe Version jedes Bildes, die beim Laden zu sehen ist.",
+      "code": "Code",
       "format": "Codeformat",
       "formats": {
         "curl": "curl",
@@ -748,29 +791,6 @@
         "sveltekit": "SvelteKit"
       },
       "browserOnlyPublic": "Eine Browser-App kann nur öffentliche Modelle lesen. Mache dieses Modell öffentlich oder lies es über einen Server: Next.js, Astro, Nuxt oder SvelteKit.",
-      "list": {
-        "title": "Veröffentlichte Einträge auflisten",
-        "description": "Zehn Einträge auf einmal; erhöhe offset für die nächste Seite."
-      },
-      "filter": {
-        "title": "Nach {name} filtern",
-        "description": "Nur die passenden Einträge. Weitere Operatoren: ne, gt, gte, lt, lte, in und exists."
-      },
-      "sort": {
-        "title": "Nach {name} in {language} sortieren",
-        "titleAnyLanguage": "Nach {name} sortieren",
-        "newest": "Neueste zuerst in {language}",
-        "newestAnyLanguage": "Neueste zuerst",
-        "description": "Setze ein Minuszeichen vor ein Feld, um absteigend zu sortieren."
-      },
-      "slug": {
-        "title": "Einen Eintrag über sein {name} finden",
-        "description": "Ersetze {slug} durch den Slug eines Eintrags."
-      },
-      "singleton": {
-        "title": "Den Eintrag abrufen",
-        "description": "Eine Einzelinstanz hat einen Eintrag; data ist null, bis er veröffentlicht wird."
-      },
       "copy": "Kopieren",
       "copied": "Kopiert",
       "copyLabel": "Code von „{name}“ kopieren",

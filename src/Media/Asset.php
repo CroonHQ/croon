@@ -20,6 +20,8 @@ use UnexpectedValueException;
  * for the library's root), which never touches its files or URLs. `copy`
  * is the reduced working copy of an image too large for the server to
  * process, from which its derived sizes are made (`WorkingCopies`).
+ * `placeholder` is the tiny version of an image that sites show while it
+ * loads, as a data URI (`Placeholders`).
  * `sample` marks a sample file: an image drawn for sample records, or a
  * file uploaded to try a site with, which removing samples takes once
  * nothing uses it.
@@ -52,6 +54,7 @@ final readonly class Asset
         public ?string $folderId = null,
         public ?WorkingCopy $copy = null,
         public bool $sample = false,
+        public ?string $placeholder = null,
     ) {}
 
     /**
@@ -94,6 +97,7 @@ final readonly class Asset
                 ? new WorkingCopy($copyWidth, $copyHeight, $copyMime)
                 : null,
             sample: is_numeric($row['sample'] ?? null) && (int) $row['sample'] === 1,
+            placeholder: is_string($row['placeholder'] ?? null) ? $row['placeholder'] : null,
         );
     }
 

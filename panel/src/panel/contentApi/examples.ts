@@ -1,17 +1,11 @@
-import { fieldType } from '../schema/fieldTypes'
-import { isContentKind } from '../schema/modelKinds'
-import type { Field, FieldTypeName, Locale, Model } from '../schema/types'
-import { useSchema } from '../schema/useSchema'
+import type { Model } from '../schema/types'
 import type { CodeLanguage } from './codeLanguage'
 
 /**
- * Copy-ready Content API examples for one model, built from its own fields
- * and API names (see https://croon.dev/docs/content-api): what each example asks for, and
- * its code in each format. Pure, so the panel only renders what it returns.
+ * The code of a Content API request for one model, ready to copy in each
+ * format (see https://croon.dev/docs/content-api). Pure, so the panel only
+ * renders what it returns.
  */
-
-/** What an example shows: for a singleton, only its record. */
-export type ExampleKind = 'list' | 'filter' | 'sort' | 'slug' | 'singleton'
 
 export const EXAMPLE_FORMATS = [
   'curl',
@@ -56,15 +50,6 @@ export function hasCode(model: Model, format: ExampleFormat): boolean {
 /** One query parameter as the Content API takes it, such as `['filter[slug]', 'hello-world']`. */
 export type QueryParameter = readonly [name: string, value: string]
 
-export interface ApiExample {
-  kind: ExampleKind
-  parameters: QueryParameter[]
-  /** The field the example filters or sorts by, to name it in its description. */
-  field?: Field
-  /** The language it asks for, when it asks for one. */
-  locale?: string
-}
-
 /** The environment variable that holds a content token on the site's server. */
 export const TOKEN_VARIABLE = 'CROON_CONTENT_TOKEN'
 
@@ -74,150 +59,18 @@ const NUXT_TOKEN_KEY = 'croonContentToken'
 /** The variable Nuxt reads that key from at runtime. */
 const NUXT_TOKEN_VARIABLE = 'NUXT_CROON_CONTENT_TOKEN'
 
-/** A slug the slug example looks up; any slug of the model works in its place. */
-export const SAMPLE_SLUG = 'hello-world'
-
-/** Field types the Content API cannot filter or sort by. */
-
-/** Field types that sort by one value, unlike the lists of multi-selects, relations, and galleries. */
-const SORTABLE: readonly FieldTypeName[] = [
-  'text',
-  'number',
-  'boolean',
-  'dateTime',
-  'select',
-  'url',
-  'email',
-  'slug',
-  'color',
-]
-
-const PAGE_SIZE = '10'
-
-/** The model's title field when it can sort, or else its first text field. */
-function titleField(model: Model): Field | undefined {
-  const chosen = model.fields.find((field) => field.id === model.titleField)
-
-  return chosen && SORTABLE.includes(chosen.type)
-    ? chosen
-    : model.fields.find((field) => field.type === 'text')
-}
-
-/**
- * The filter example: equal to a select's first option, or a boolean
- * being true, or else the first field that can be filtered having a value.
- */
-function filterExample(model: Model): ApiExample | undefined {
-  const select = model.fields.find(
-    (field) => field.type === 'select' && firstOption(field) !== undefined,
-  )
-
-  if (select) {
-    return {
-      kind: 'filter',
-      field: select,
-      parameters: [[`filter[${select.apiKey}]`, firstOption(select) ?? '']],
-    }
-  }
-
-  const boolean = model.fields.find((field) => field.type === 'boolean')
-
-  if (boolean) {
-    return { kind: 'filter', field: boolean, parameters: [[`filter[${boolean.apiKey}]`, 'true']] }
-  }
-
-  // A field whose type is missing is not served, so it cannot be filtered by.
-  const { isLocked } = useSchema()
-  const indexed = model.fields.find((field) => fieldType(field.type).indexed && !isLocked(field))
-
-  return indexed
-    ? {
-        kind: 'filter',
-        field: indexed,
-        parameters: [[`filter[${indexed.apiKey}][exists]`, 'true']],
-      }
-    : undefined
-}
-
-function firstOption(field: Field): string | undefined {
-  const options = field.settings.options
-
-  if (!Array.isArray(options)) return undefined
-
-  const value: unknown = (options[0] as { value?: unknown } | undefined)?.value
-
-  return typeof value === 'string' && value !== '' ? value : undefined
-}
-
-/**
- * The examples of a model: a collection lists its published records a
- * page at a time, filters by a field, sorts in a language (the first
- * public one besides the primary, or the primary; none without a public
- * one), and finds a record by its slug when it has a slug field; a
- * singleton only gets its record.
- * Blocks are not served on their own, and forms never are, so they have none.
- */
-export function apiExamples(model: Model, locales: readonly Locale[]): ApiExample[] {
-  if (!isContentKind(model.kind)) return []
-  if (model.kind === 'singleton') return [{ kind: 'singleton', parameters: [] }]
-
-  const examples: ApiExample[] = [
-    {
-      kind: 'list',
-      parameters: [
-        ['limit', PAGE_SIZE],
-        ['offset', '0'],
-      ],
-    },
-  ]
-  const filter = filterExample(model)
-
-  if (filter) examples.push(filter)
-
-  const title = titleField(model)
-  const publicLocales = locales.filter((locale) => locale.status === 'public')
-  // Hidden languages are read only in previews, which sites' examples never are.
-  const locale = (publicLocales[1] ?? publicLocales[0])?.code
-
-  examples.push({
-    kind: 'sort',
-    field: title,
-    locale,
-    parameters: [
-      ['sort', title ? title.apiKey : '-publishedAt'],
-      ...(locale ? [['locale', locale] as const] : []),
-      ['limit', PAGE_SIZE],
-    ],
-  })
-
-  const slug = model.fields.find((field) => field.type === 'slug')
-
-  if (slug) {
-    examples.push({
-      kind: 'slug',
-      field: slug,
-      parameters: [
-        [`filter[${slug.apiKey}]`, SAMPLE_SLUG],
-        ['limit', '1'],
-      ],
-    })
-  }
-
-  return examples
-}
-
 /** The parameters as a query string, without `?`, as `contentApi.query` takes it. */
 export function queryString(parameters: readonly QueryParameter[]): string {
   return new URLSearchParams(parameters.map(([name, value]) => [name, value])).toString()
 }
 
 /** The Content API address of a model on the installation at `baseUrl` (no trailing slash). */
-export function endpoint(baseUrl: string, model: Model): string {
+function endpoint(baseUrl: string, model: Model): string {
   return `${baseUrl}/api/content/${model.apiKey}`
 }
 
 /**
- * The example's code in `format`, for the installation at `baseUrl`, or
+ * The code in `format` of a request with `parameters`, for the installation at `baseUrl`, or
  * null for a browser format on a model that is not public (`hasCode()`).
  * Models that are not public send a content token from the site's server:
  * the shell's environment, Node's `process.env` (in a Next.js server
@@ -226,7 +79,7 @@ export function endpoint(baseUrl: string, model: Model): string {
  * config behind a server route.
  */
 export function exampleCode(
-  example: ApiExample,
+  parameters: readonly QueryParameter[],
   model: Model,
   format: ExampleFormat,
   baseUrl: string,
@@ -238,27 +91,25 @@ export function exampleCode(
 
   switch (format) {
     case 'curl':
-      return curl(url, example.parameters, token)
+      return curl(url, parameters, token)
     case 'fetch':
-      return fetchCode(url, example.parameters, token ? 'process.env' : null)
+      return fetchCode(url, parameters, token ? 'process.env' : null)
     case 'vue':
-      return vueComponent(url, example.parameters)
+      return vueComponent(url, parameters)
     case 'react':
-      return reactComponent(url, example.parameters, model)
+      return reactComponent(url, parameters, model)
     case 'svelte':
-      return svelteComponent(url, example.parameters)
+      return svelteComponent(url, parameters)
     case 'angular':
-      return angularComponent(url, example.parameters, model)
+      return angularComponent(url, parameters, model)
     case 'sveltekit':
-      return svelteKitLoad(url, example.parameters, model, token)
+      return svelteKitLoad(url, parameters, model, token)
     case 'next':
-      return nextPage(url, example.parameters, model, token)
+      return nextPage(url, parameters, model, token)
     case 'astro':
-      return astroFrontmatter(url, example.parameters, token)
+      return astroFrontmatter(url, parameters, token)
     case 'nuxt':
-      return token
-        ? nuxtServer(url, example.parameters, model)
-        : nuxtPublic(url, example.parameters)
+      return token ? nuxtServer(url, parameters, model) : nuxtPublic(url, parameters)
   }
 }
 

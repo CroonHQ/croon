@@ -129,6 +129,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
   display: grid;
   gap: var(--space-xs);
   min-width: 0;
+  container-type: inline-size;
 
   // Scrolls as a whole when a caller caps its height, so the numbers stay beside their lines.
   &__frame {
@@ -142,6 +143,11 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
     background: var(--color-input);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-m);
+
+    // In a narrow column, Copy has a strip of its own instead of covering the first line.
+    @container (width < 32rem) {
+      padding-top: calc(var(--control-height) + var(--space-xs));
+    }
   }
 
   &__numbers {
@@ -162,6 +168,10 @@ onBeforeUnmount(() => clearTimeout(copiedTimer))
     padding-right: 7rem;
     overflow-x: auto;
     font: inherit;
+
+    @container (width < 32rem) {
+      padding-right: var(--space-m);
+    }
   }
 
   // CodeMirror's colours for each kind of piece, light or dark with the theme.

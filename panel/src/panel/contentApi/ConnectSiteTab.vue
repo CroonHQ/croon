@@ -11,7 +11,8 @@ import TabIntro from '../components/TabIntro.vue'
 import { useSchema } from '../schema/useSchema'
 import CodeBlock from './CodeBlock.vue'
 import { languageOfFile } from './codeLanguage'
-import { apiExamples, EXAMPLE_LANGUAGES, exampleCode } from './examples'
+import { queryParameters, startingQueries } from './contentQuery'
+import { EXAMPLE_LANGUAGES, exampleCode } from './examples'
 import {
   agentPrompt,
   environmentFile,
@@ -96,9 +97,14 @@ const queryFormat = computed(() =>
 )
 const firstQuery = computed(() => {
   const current = model.value
-  const example = current ? apiExamples(current, locales.value)[0] : undefined
+  const start = current ? startingQueries(current, locales.value)[0] : undefined
 
-  return current && example ? (exampleCode(example, current, queryFormat.value, baseUrl) ?? '') : ''
+  if (!current || !start) return ''
+
+  // The first query filters by no day, so any time zone gives the same.
+  const parameters = queryParameters(start.query, current, locales.value, 'UTC')
+
+  return exampleCode(parameters, current, queryFormat.value, baseUrl) ?? ''
 })
 const files = computed(() => recipeFiles(choice.value, recipeModel.value))
 const previewRoutes = previewFiles()

@@ -183,6 +183,7 @@ final readonly class AssetLibrary
             $asset->folderId,
             $asset->copy,
             $asset->sample && ($this->keepsSamples || $unchanged),
+            $asset->placeholder,
         );
 
         return $this->connection->transaction(function () use ($asset, $updated, $moved): Asset {
@@ -198,6 +199,11 @@ final readonly class AssetLibrary
             $this->reserveRevision($asset, $updated);
             $this->files->copyOriginal($asset, $updated);
             $this->assets->update($updated);
+
+            // Its making may have been reading the file that goes with the old revision.
+            if ($asset->placeholder === null) {
+                $this->assets->renewPlaceholder($asset->id);
+            }
 
             // A new revision: crops of the old focal point go, once nothing can bring it back.
             $this->connection->afterCommit(fn() => $this->files->removeEarlierRevisions($updated));
@@ -277,6 +283,7 @@ final readonly class AssetLibrary
             $this->reserveRevision($asset, $next);
             $replaced = $this->storeFiles($next, $upload, $type, $copy);
             $this->assets->update($replaced);
+            $this->assets->renewPlaceholder($replaced->id);
             // The new file has a revision of its own: the earlier one and its sizes go, and
             // the uploads, once the change is saved; until then a retry can use them again.
             $this->connection->afterCommit(fn() => $this->files->removeEarlierRevisions($replaced));

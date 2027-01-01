@@ -25,7 +25,7 @@ use Throwable;
  */
 final readonly class Application
 {
-    public const string VERSION = '1.3.1';
+    public const string VERSION = '1.4.0';
 
     private Kernel $kernel;
 
@@ -60,14 +60,14 @@ final readonly class Application
 
     /**
      * Runs after the response was sent (`index.php`): checks for scheduled
-     * publications that are due (at most once a minute), then delivers
-     * webhooks. Where PHP-FPM or LiteSpeed already finished the response,
-     * the client no longer waits for this, so any request that used the
-     * database does it; elsewhere it adds to the request's time, so only
-     * admin API requests, the calls of agents (MCP), the scheduler's
-     * address, and deploys' report addresses, which no site waits on, do
-     * it, never a site's Content API reads. A failure is logged and
-     * never reaches anyone.
+     * publications that are due (at most once a minute), makes a few of the
+     * images' placeholders still to be made, then delivers webhooks. Where
+     * PHP-FPM or LiteSpeed already finished the response, the client no
+     * longer waits for this, so any request that used the database does it;
+     * elsewhere it adds to the request's time, so only admin API requests,
+     * the calls of agents (MCP), the scheduler's address, and deploys'
+     * report addresses, which no site waits on, do it, never a site's
+     * Content API reads. A failure is logged and never reaches anyone.
      */
     public function terminate(Request $request): void
     {
