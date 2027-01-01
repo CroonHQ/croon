@@ -769,6 +769,7 @@
       "direction": "Direcció",
       "ascending": "Ascendent",
       "descending": "Descendent",
+      "sortHint": "Per ordenar per més camps, afegeix-los a sort al codi, separats per comes.",
       "limit": "Límit",
       "limitHint": "Afegeix offset al codi per llegir la pàgina següent.",
       "limitError": "Escriu un nombre enter de l’1 al {maximum}.",

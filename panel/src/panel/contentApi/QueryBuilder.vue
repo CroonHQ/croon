@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import AppButton from '../../shared/components/AppButton.vue'
 import AppIcon from '../../shared/components/AppIcon.vue'
 import AppSwitch from '../../shared/components/AppSwitch.vue'
+import SegmentedControl from '../../shared/components/SegmentedControl.vue'
 import RecordFilterChips from '../components/RecordFilterChips.vue'
 import RecordFilterDialog from '../components/RecordFilterDialog.vue'
 import { addFilter, filterTargets } from '../content/recordFilters'
@@ -23,13 +24,14 @@ import {
   type ContentQuery,
 } from './contentQuery'
 import FieldChoice from './FieldChoice.vue'
+import OptionList from './OptionList.vue'
 import QueryRow from './QueryRow.vue'
 
 /**
- * A Content API query on one model, a row per part: language, fields,
+ * A Content API query on one model, a button per part: language, fields,
  * filters (the ones of record lists, on fields only), order, limit,
- * relations to include, and image placeholders. Each row says what is
- * chosen and opens to change it. It shows only when the model has something
+ * relations to include, and image placeholders. Each says what is chosen
+ * and drops its controls down. It shows only when the model has something
  * to choose, and a singleton has no list to narrow.
  * The query is always one the API takes: a limit out of range stays in its
  * field, with its error, and never reaches it.
@@ -50,7 +52,16 @@ const otherLocales = computed(() => otherPublicLocales(locales.value))
 const primaryLocaleName = computed(() =>
   t('panel.apiExamples.primaryLanguage', { name: locales.value[0]?.name ?? '' }),
 )
+const localeOptions = computed(() => [
+  { value: '', label: primaryLocaleName.value },
+  ...otherLocales.value.map((locale) => ({ value: locale.code, label: locale.name })),
+])
+const directions = computed(() => [
+  { value: 'asc', label: t('panel.apiExamples.ascending') },
+  { value: 'desc', label: t('panel.apiExamples.descending') },
+])
 const sortOptions = computed(() => [
+  { value: '', label: t('panel.apiExamples.defaultOrder') },
   ...(hasManualOrder(props.model)
     ? [{ value: SORT_POSITION, label: t('panel.apiExamples.position') }]
     : []),
@@ -123,23 +134,20 @@ function typeLimit(event: Event): void {
       :label="t('panel.apiExamples.language')"
       :value="localeName"
     >
-      <select
-        class="query-builder__select"
-        :aria-label="t('panel.apiExamples.language')"
-        :value="query.locale"
-        @change="change({ locale: ($event.target as HTMLSelectElement).value })"
-      >
-        <option value="">{{ primaryLocaleName }}</option>
-        <option v-for="locale in otherLocales" :key="locale.code" :value="locale.code">
-          {{ locale.name }}
-        </option>
-      </select>
+      <OptionList
+        name="query-language"
+        :label="t('panel.apiExamples.language')"
+        :options="localeOptions"
+        :model-value="query.locale"
+        @update:model-value="(value) => change({ locale: value })"
+      />
     </QueryRow>
 
     <QueryRow
       v-if="fields.length > 0"
       :label="t('panel.apiExamples.fields')"
       :value="names(fields, query.fields, t('panel.apiExamples.allFields'))"
+      wide
     >
       <FieldChoice
         :model-value="query.fields"
@@ -179,27 +187,23 @@ function typeLimit(event: Event): void {
       </QueryRow>
 
       <QueryRow :label="t('panel.apiExamples.sortBy')" :value="sortName">
-        <select
-          class="query-builder__select"
-          :aria-label="t('panel.apiExamples.sortBy')"
-          :value="query.sort"
-          @change="change({ sort: ($event.target as HTMLSelectElement).value })"
-        >
-          <option value="">{{ t('panel.apiExamples.defaultOrder') }}</option>
-          <option v-for="option in sortOptions" :key="option.value" :value="option.value">
-            {{ option.label }}
-          </option>
-        </select>
-        <select
-          v-if="query.sort !== ''"
-          class="query-builder__select"
-          :aria-label="t('panel.apiExamples.direction')"
-          :value="query.descending ? 'desc' : 'asc'"
-          @change="change({ descending: ($event.target as HTMLSelectElement).value === 'desc' })"
-        >
-          <option value="asc">{{ t('panel.apiExamples.ascending') }}</option>
-          <option value="desc">{{ t('panel.apiExamples.descending') }}</option>
-        </select>
+        <template v-if="query.sort !== ''">
+          <p class="query-builder__hint">{{ t('panel.apiExamples.sortHint') }}</p>
+          <SegmentedControl
+            name="query-direction"
+            :label="t('panel.apiExamples.direction')"
+            :options="directions"
+            :model-value="query.descending ? 'desc' : 'asc'"
+            @update:model-value="(value) => change({ descending: value === 'desc' })"
+          />
+        </template>
+        <OptionList
+          name="query-sort"
+          :label="t('panel.apiExamples.sortBy')"
+          :options="sortOptions"
+          :model-value="query.sort"
+          @update:model-value="(value) => change({ sort: value })"
+        />
       </QueryRow>
 
       <QueryRow
@@ -279,12 +283,14 @@ function typeLimit(event: Event): void {
 @use '../../styles/controls' as *;
 
 .query-builder {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1px;
   min-width: 0;
-
-  &__select {
-    @include text-control;
-    @include select-chevron;
-  }
+  overflow: hidden;
+  container-type: inline-size;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
 
   &__input {
     @include text-control;

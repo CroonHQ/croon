@@ -769,6 +769,7 @@
       "direction": "Direction",
       "ascending": "Ascending",
       "descending": "Descending",
+      "sortHint": "For more fields, add them to sort in the code, separated by commas.",
       "limit": "Limit",
       "limitHint": "Add offset to the code to read the next page.",
       "limitError": "Enter a whole number from 1 to {maximum}.",

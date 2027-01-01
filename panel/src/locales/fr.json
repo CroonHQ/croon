@@ -769,6 +769,7 @@
       "direction": "Sens",
       "ascending": "Croissant",
       "descending": "Décroissant",
+      "sortHint": "Pour trier par plusieurs champs, ajoutez-les à sort dans le code, séparés par des virgules.",
       "limit": "Limite",
       "limitHint": "Ajoutez offset au code pour lire la page suivante.",
       "limitError": "Saisissez un nombre entier de 1 à {maximum}.",

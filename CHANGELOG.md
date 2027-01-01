@@ -6,6 +6,16 @@ Every release of Croon, newest first. Each one is also on
 sites and extensions rely on, a minor version adds features, and a patch
 version fixes bugs.
 
+## 1.4.1 — 2027-01-01
+
+The query builder of a model's API tab is easier to read.
+
+- The query sits above its code, both as wide as the page, with each part
+  in its own cell. Its options drop down from the cell and move nothing
+  else.
+- Sort by says how to sort by several fields: add them to `sort` in the
+  code, separated by commas.
+
 ## 1.4.0 — 2027-01-01
 
 Images with a blurred placeholder while they load, and a query builder in

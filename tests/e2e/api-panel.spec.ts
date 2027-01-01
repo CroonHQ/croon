@@ -161,7 +161,7 @@ test.describe.serial('API panel', () => {
     // It opens with a list ready to copy.
     const code = page.getByRole('region', { name: 'Code' }).locator('pre code').first()
     const start = page.getByLabel('Start from')
-    const row = (name: string) => page.locator('summary').filter({ hasText: name })
+    const row = (name: string) => page.locator('.query-row').filter({ hasText: name })
     await expect(start.locator('option:checked')).toHaveText('List published records')
     await expect(row('Fields')).toContainText('All')
     // Dispatches are not public: the token comes from the site's server.
@@ -208,6 +208,7 @@ test.describe.serial('API panel', () => {
     await dialog.getByLabel('Value').fill('market')
     await dialog.getByRole('button', { name: 'Add filter' }).click()
     await expect(code).toContainText("'filter[headline][contains]=market'")
+    // The filters stay open under the dialog, so the one just added shows.
     await page.getByRole('button', { name: 'Remove filter: Address is hello-world' }).click()
     await expect(code).not.toContainText('hello-world')
     await expect(start.locator('option:checked')).toHaveText('Custom query')
@@ -217,11 +218,23 @@ test.describe.serial('API panel', () => {
       .getByRole('button', { name: 'Headline' })
       .click()
     await row('Sort by').click()
-    await page.getByLabel('Sort by').selectOption('Published')
-    await page.getByLabel('Direction').selectOption('Descending')
+    await page.getByRole('radio', { name: 'Published', exact: true }).check()
+    await page.getByRole('radio', { name: 'Descending' }).check()
+    await expect(page.getByText('add them to sort in the code')).toBeVisible()
     await expect(row('Sort by')).toContainText('Published · Descending')
     await expect(code).toContainText("'sort=-publishedAt'")
     await expect(code).toContainText("'fields=headline'")
+    // Escape closes the controls and goes back to their cell.
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('radio', { name: 'Descending' })).toHaveCount(0)
+    await expect(row('Sort by')).toBeFocused()
+    // So does Tab past the last control, which opened on what is chosen.
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('radio', { name: 'Descending' })).toBeFocused()
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
+    await expect(row('Sort by')).toBeFocused()
+    await expect(page.getByRole('radio', { name: 'Descending' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Try it' }).click()
     await expect(response).toContainText('HTTP 200')
     await expect(response).toContainText('Market day')
@@ -229,10 +242,13 @@ test.describe.serial('API panel', () => {
 
     // A limit the API refuses stays in its field, and never reaches the code.
     await row('Limit').click()
-    await page.getByLabel('Limit').fill('500')
+    await page.getByRole('textbox', { name: 'Limit' }).fill('500')
     await expect(page.getByText('Enter a whole number from 1 to 100.')).toBeVisible()
     await expect(code).toContainText("'limit=1'")
-    await page.getByLabel('Limit').fill('25')
+    await page.keyboard.press('Escape')
+    await row('Limit').click()
+    await expect(page.getByRole('textbox', { name: 'Limit' })).toHaveValue('1')
+    await page.getByRole('textbox', { name: 'Limit' }).fill('25')
     await expect(code).toContainText("'limit=25'")
 
     // A reload keeps the tab, and the fields tab is one click away.

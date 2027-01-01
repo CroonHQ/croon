@@ -230,7 +230,6 @@ async function tryQuery(): Promise<void> {
   display: grid;
   gap: var(--space-l);
   padding-bottom: var(--space-xl);
-  container-type: inline-size;
 
   &__intro,
   &__browser,
@@ -250,15 +249,10 @@ async function tryQuery(): Promise<void> {
     color: var(--color-muted);
   }
 
-  // The query beside its code, or above it where both do not fit.
+  // The query above its code, each across the whole width.
   &__workspace {
     display: grid;
-    gap: var(--space-xl);
-    align-items: start;
-
-    @container (width >= 44rem) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    gap: var(--space-l);
   }
 
   &__column {
@@ -267,12 +261,9 @@ async function tryQuery(): Promise<void> {
     min-width: 0;
   }
 
-  // The code stays in sight while the rows beside it are changed.
-  &__column--code {
-    @container (width >= 44rem) {
-      position: sticky;
-      top: calc(var(--sticky-blocks-top, 0px) + var(--space-m));
-    }
+  // Long code scrolls inside its block, so Try it stays near the query.
+  &__column--code :deep(.code-block__frame) {
+    max-height: 22rem;
   }
 
   &__header {

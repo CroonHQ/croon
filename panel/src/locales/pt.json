@@ -769,6 +769,7 @@
       "direction": "Direção",
       "ascending": "Ascendente",
       "descending": "Descendente",
+      "sortHint": "Para ordenar por mais campos, adicione-os a sort no código, separados por vírgulas.",
       "limit": "Limite",
       "limitHint": "Adicione offset ao código para ler a página seguinte.",
       "limitError": "Introduza um número inteiro de 1 a {maximum}.",

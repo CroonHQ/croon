@@ -769,6 +769,7 @@
       "direction": "Richtung",
       "ascending": "Aufsteigend",
       "descending": "Absteigend",
+      "sortHint": "Für weitere Felder ergänze sie im Code bei sort, durch Kommas getrennt.",
       "limit": "Anzahl",
       "limitHint": "Ergänze offset im Code, um die nächste Seite zu lesen.",
       "limitError": "Gib eine ganze Zahl von 1 bis {maximum} ein.",
